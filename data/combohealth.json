@@ -1,65 +1,65 @@
 {
   "activeStats": [],
-  "at": "2026-12-02T23:47:03Z",
-  "before": "2026-12-02",
+  "at": "2026-12-03T16:56:00Z",
+  "before": "2026-12-03",
   "byStat": {
     "pa": {
-      "eligibleDates": 12,
-      "eligibleRows": 796,
+      "eligibleDates": 13,
+      "eligibleRows": 893,
       "evaluationDates": 7,
-      "evaluationRows": 447,
+      "evaluationRows": 494,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 349
+      "trainingRows": 399
     },
     "pr": {
-      "eligibleDates": 12,
-      "eligibleRows": 951,
+      "eligibleDates": 13,
+      "eligibleRows": 1058,
       "evaluationDates": 7,
-      "evaluationRows": 543,
+      "evaluationRows": 581,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 408
+      "trainingRows": 477
     },
     "pra": {
-      "eligibleDates": 12,
-      "eligibleRows": 828,
+      "eligibleDates": 13,
+      "eligibleRows": 927,
       "evaluationDates": 7,
-      "evaluationRows": 463,
+      "evaluationRows": 510,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 365
+      "trainingRows": 417
     },
     "ra": {
-      "eligibleDates": 12,
-      "eligibleRows": 783,
+      "eligibleDates": 13,
+      "eligibleRows": 876,
       "evaluationDates": 7,
-      "evaluationRows": 438,
+      "evaluationRows": 482,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 345
+      "trainingRows": 394
     }
   },
-  "calibratedLogLoss": 0.693608245994171,
-  "eligibleDates": 12,
-  "eligibleRows": 3358,
+  "calibratedLogLoss": 0.6971448496515583,
+  "eligibleDates": 13,
+  "eligibleRows": 3754,
   "evaluationDates": 7,
-  "evaluationRows": 1891,
+  "evaluationRows": 2067,
   "evidenceUnit": "date-clustered paired log-loss improvement; each slate counts once",
   "excluded": {
     "different model version": 2089,
-    "final actuals pending or identity review": 206,
-    "quote timing or book checks": 738
+    "final actuals pending or identity review": 223,
+    "quote timing or book checks": 824
   },
-  "gainVsBook": 0.0009788061473855905,
-  "loadedRows": 6391,
+  "gainVsBook": -0.0022434993264591647,
+  "loadedRows": 6890,
   "qualifiedStats": [],
-  "rawLogLoss": 0.700042916561726,
+  "rawLogLoss": 0.7112074966574864,
   "status": "More forward data needed",
-  "trainingRows": 1467,
-  "zVsBook": 0.4089794841827
+  "trainingRows": 1687,
+  "zVsBook": -1.1490729033437244
 }
