@@ -33,6 +33,7 @@ type rotationForecast struct {
 	fallback    bool
 	contextual  bool
 	guarded     bool // rotation-v5: supported-only capped minutes and 3PA-based 3PM
+	adjustmentCache map[*feat.Row]predictor.Adjustments
 	fastDetails bool // skip costly descriptive scenarios, not the actual predictions or replay context
 	gameMinutes *gamecontext.Model
 	primary     *predictor.Model
@@ -222,6 +223,8 @@ func (f *rotationForecast) target(a rotation.Allocation, pid int) (float64, bool
 // Avoid stacking research rates on an already fitted absence-feature model.
 func (f *rotationForecast) configureProduction(m *predictor.Model) {
 	f.primary = m
+	f.adjustmentCache = nil
+ if f.contextual { f.adjustmentCache=map[*feat.Row]predictor.Adjustments{} }
 	if !f.strict {
 		return
 	}
@@ -282,7 +285,7 @@ func (f *rotationForecast) rateImpacts(row *feat.Row) []lineup.Impact {
 	f.impactCache[row.G.PlayerID] = result
 	return result
 }
-func (f *rotationForecast) adjustments(row *feat.Row) predictor.Adjustments {
+func (f *rotationForecast) computeAdjustments(row *feat.Row) predictor.Adjustments {
 	a := predictor.Adjustments{}
 	if target, ok := f.target(f.teams[row.G.TeamID], row.G.PlayerID); ok {
 		a.TargetMinutes = &target
@@ -362,7 +365,7 @@ func (f *rotationForecast) context(s scored, base predictor.Pred, row *feat.Row,
 		if !f.fastDetails { c.TrackingProfile = f.impacts.StylesFor(row.G.PlayerID, f.date) }
 		e := f.gameEstimate(row)
 		c.GameContext = &e
-		if !f.fastDetails { c.WorkloadScenarios = f.workloadScenarios(s, base, row, market, weight, corr) }
+		if !f.fastDetails || !s.Stat.IsCombo() { c.WorkloadScenarios = f.workloadScenarios(s, base, row, market, weight, corr) }
 		for _, scenario := range c.WorkloadScenarios {
 			if scenario.Player == "Primary minutes forecast" && scenario.Probability != nil && !s.Stat.IsCombo() {
 				c.WorkloadReview = &rotation.WorkloadReview{Policy: "minutes-sensitivity-v1", BaselineMinutes: scenario.Minutes, BaselineProbability: *scenario.Probability, DirectionChanges: *scenario.Probability < .5}
@@ -748,6 +751,7 @@ func (f *rotationForecast) configureContext(dir string, rows []data.PlayerGame, 
 	}
 	f.impactCache = map[int][]lineup.Impact{}
 	f.impacts.SetProjectedRoles(f.positions)
+	f.adjustmentCache = map[*feat.Row]predictor.Adjustments{}
 	fmt.Printf("Context opportunities loaded: %v; projected/confirmed pregame lineups: %d teams.\n", op.Coverage, len(f.pregame))
 	return nil
 }
@@ -807,6 +811,7 @@ func (f *rotationForecast) workloadScenarios(s scored, base predictor.Pred, row 
 		{"Lower minutes scenario", p.WithMinutes(quant(.1))},
 		{"Higher minutes scenario", p.WithMinutes(quant(.9))},
 	}
+	if f.fastDetails { trials = nil }
 	// Keep the V2 per-minute rates and quote unchanged. Only replace the
 	// allocation's minutes distribution with the primary model's workload.
 	if f.contextual && base.Minutes > 0 && base.Minutes <= 48 && math.Abs(p.Minutes-base.Minutes) > 1e-6 {
@@ -840,4 +845,12 @@ func (f *rotationForecast) workloadScenarios(s scored, base predictor.Pred, row 
 		out = append(out, rotation.Scenario{Player: label, Minutes: trial.Minutes, Projection: &projection, Probability: &value})
 	}
 	return out
+}
+
+// Cache only within an initialized immutable slate; reset on model/context setup.
+func (f *rotationForecast) adjustments(row *feat.Row) predictor.Adjustments {
+ a,ok:=f.adjustmentCache[row]
+ if !ok { a=f.computeAdjustments(row);if f.adjustmentCache!=nil {f.adjustmentCache[row]=a} }
+ if a.TargetMinutes!=nil { value:=*a.TargetMinutes;a.TargetMinutes=&value }
+ return a
 }

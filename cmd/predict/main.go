@@ -1004,6 +1004,11 @@ func main() {
 		if rotations != nil {
 			rules.EdgeBar = 0
 		}
+		if rotations != nil {
+ _,settledFile:=rotation.Files(rotations.policy())
+ history,err:=picklog.LoadSettled(filepath.Join(*dir,settledFile))
+ if err!=nil { fatal(fmt.Errorf("V2 evidence: %w",err)) };v2gates=rotationConfidence(history,*date);rules.Gates=v2gates
+ }
 		var drops V2Drops
 		v2Plays, drops = v2Select(v2all, rules)
 		captureSelection(rotationRecords, v2all, v2Plays, rules)

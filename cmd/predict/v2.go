@@ -352,6 +352,8 @@ func v2Score(s scored, baseWhy string, pred predictor.Pred, l props.Line, f v2Fi
 
 // V2Gate is V2's record on one stat and side over every graded line in the market log.
 type V2Gate struct {
+ Caution bool `json:"caution,omitempty"`
+ ConfidenceZ float64 `json:"overconfidence_z,omitempty"`
 	Stat   string  `json:"stat"`
 	Side   string  `json:"side"`
 	Days   int     `json:"days"`
@@ -479,7 +481,7 @@ func v2Tier(s scored, r v2Rules) (tier, drop string) {
 	if g.State == gateFailed {
 		return "", "failed"
 	}
-	if workloadDirectionChanges(s) {
+	if g.Caution || workloadDirectionChanges(s) {
 		return tierLean, ""
 	}
 	gap := s.ProbRaw - s.Mkt
@@ -568,6 +570,7 @@ func v2Select(all []scored, r v2Rules) ([]scored, V2Drops) {
 func v2LeanWhy(s scored, gates map[string]V2Gate) string {
 	g := gateOf(gates, string(s.Stat), s.Side)
 	var parts []string
+ if g.Caution { parts=append(parts,g.Reason) }
 	if workloadDirectionChanges(s) {
 		r := s.Rotation.WorkloadReview
 		parts = append(parts, fmt.Sprintf("this side falls to %.1f%% at the primary minutes forecast of %.1f; direction depends on the V2 workload change", 100*r.BaselineProbability, r.BaselineMinutes))

@@ -1,0 +1,179 @@
+{
+  "sourceGeneratedAt": "2026-12-03T22:13:10Z",
+  "policy": "rotation-v5",
+  "stats": [
+    {
+      "name": "points",
+      "picks": 198,
+      "wins": 111,
+      "losses": 87,
+      "pushes": 0,
+      "hitRate": 0.5606060606060606,
+      "predicted": 0.60124430809467,
+      "units": 2.6782523266924496,
+      "avgClv": 0,
+      "clvN": 0
+    },
+    {
+      "name": "rebounds",
+      "picks": 163,
+      "wins": 96,
+      "losses": 67,
+      "pushes": 0,
+      "hitRate": 0.588957055214724,
+      "predicted": 0.6166382467996999,
+      "units": 0.9667120206123707,
+      "avgClv": 0,
+      "clvN": 0
+    },
+    {
+      "name": "assists",
+      "picks": 175,
+      "wins": 83,
+      "losses": 92,
+      "pushes": 0,
+      "hitRate": 0.4742857142857143,
+      "predicted": 0.626655407835312,
+      "units": -34.345353109796704,
+      "avgClv": 0,
+      "clvN": 0
+    },
+    {
+      "name": "threes",
+      "picks": 56,
+      "wins": 28,
+      "losses": 28,
+      "pushes": 0,
+      "hitRate": 0.5,
+      "predicted": 0.6111135304767189,
+      "units": -9.055253235256586,
+      "avgClv": 0,
+      "clvN": 0
+    }
+  ],
+  "sides": [
+    {
+      "name": "OVER",
+      "picks": 207,
+      "wins": 113,
+      "losses": 94,
+      "pushes": 0,
+      "hitRate": 0.5458937198067633,
+      "predicted": 0.6125035342326416,
+      "units": -11.248512471206006,
+      "avgClv": 0,
+      "clvN": 0
+    },
+    {
+      "name": "UNDER",
+      "picks": 385,
+      "wins": 205,
+      "losses": 180,
+      "pushes": 0,
+      "hitRate": 0.5324675324675324,
+      "predicted": 0.6146941031761426,
+      "units": -28.50712952654246,
+      "avgClv": 0,
+      "clvN": 0
+    }
+  ],
+  "postedEvidence": {
+    "assists|OVER": {
+      "stat": "assists",
+      "side": "OVER",
+      "days": 10,
+      "z": 1.5733975474952389,
+      "n": 68,
+      "hit": 0.5294117647058824,
+      "brier": 0.2472102618549383,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 68 questions / 10 dates, 52.9% hit; not independent validation"
+    },
+    "assists|UNDER": {
+      "caution": true,
+      "stat": "assists",
+      "side": "UNDER",
+      "days": 10,
+      "z": 3.6888850067893757,
+      "n": 107,
+      "hit": 0.4392523364485981,
+      "brier": 0.27868088134572794,
+      "base": 0,
+      "state": "unproven",
+      "reason": "calibration caution: earlier estimates exceeded results by 18.9 percentage points (date-clustered z 3.69); retained as a lean"
+    },
+    "points|OVER": {
+      "stat": "points",
+      "side": "OVER",
+      "days": 10,
+      "z": 0.31906593847462766,
+      "n": 59,
+      "hit": 0.576271186440678,
+      "brier": 0.24747444535974167,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 59 questions / 10 dates, 57.6% hit; not independent validation"
+    },
+    "points|UNDER": {
+      "stat": "points",
+      "side": "UNDER",
+      "days": 10,
+      "z": 1.1188562505728283,
+      "n": 139,
+      "hit": 0.5539568345323741,
+      "brier": 0.24914054168848657,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 139 questions / 10 dates, 55.4% hit; not independent validation"
+    },
+    "rebounds|OVER": {
+      "stat": "rebounds",
+      "side": "OVER",
+      "days": 10,
+      "z": 0.9072551330429899,
+      "n": 66,
+      "hit": 0.5454545454545454,
+      "brier": 0.24823417446735327,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 66 questions / 10 dates, 54.5% hit; not independent validation"
+    },
+    "rebounds|UNDER": {
+      "stat": "rebounds",
+      "side": "UNDER",
+      "days": 10,
+      "z": 0.04500062584647783,
+      "n": 97,
+      "hit": 0.6185567010309279,
+      "brier": 0.238512624386289,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 97 questions / 10 dates, 61.9% hit; not independent validation"
+    },
+    "threes|OVER": {
+      "stat": "threes",
+      "side": "OVER",
+      "days": 7,
+      "z": 0.46529849472169493,
+      "n": 14,
+      "hit": 0.5,
+      "brier": 0.2630837556027516,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 14 questions / 7 dates, 50.0% hit; not independent validation"
+    },
+    "threes|UNDER": {
+      "stat": "threes",
+      "side": "UNDER",
+      "days": 9,
+      "z": 1.4262033049318785,
+      "n": 42,
+      "hit": 0.5,
+      "brier": 0.2571189673674395,
+      "base": 0,
+      "state": "unproven",
+      "reason": "posted-policy record: 42 questions / 9 dates, 50.0% hit; not independent validation"
+    }
+  }
+}
