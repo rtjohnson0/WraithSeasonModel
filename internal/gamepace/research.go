@@ -7,6 +7,7 @@ import (
 )
 
 type Context struct {
+	EmpiricalSpreads []EmpiricalSpread `json:"empiricalSpreads,omitempty"`
 	Calibration   map[string]MarketFit `json:"calibration"`
 	AsOf          string               `json:"asOf"`
 	Date          string               `json:"date"`
@@ -18,6 +19,11 @@ type Context struct {
 	LineupAt      string               `json:"lineupAt,omitempty"`
 	Reason        string               `json:"reason"`
 	Scenarios     []Scenario           `json:"scenarios,omitempty"`
+}
+type EmpiricalSpread struct {
+ Book string `json:"book"`
+ Line float64 `json:"line"`
+ Distribution MarginDistribution `json:"distribution"`
 }
 type Scenario struct {
 	Player   string  `json:"player"`
