@@ -175,6 +175,7 @@ func main() {
 		g.TotalLow = f.Total - 1.28155*model.TotalSigma
 		g.TotalHigh = f.Total + 1.28155*model.TotalSigma
 		quotes := []gameboard.Quote{}
+ empiricalCache:=map[float64]gamepace.MarginDistribution{}
 		for _, q := range g.Quotes {
 			if !fresh(q, asof, tip) || len(q.Sides) != 2 {
 				continue
@@ -182,6 +183,9 @@ func main() {
 			var ph, pa, push float64
 			switch q.Market {
 			case "spread":
+				alternative,exists:=empiricalCache[q.Line]
+ if !exists {alternative=gamepace.EmpiricalMargin(study.Replays,*date,f.Margin,q.Line);empiricalCache[q.Line]=alternative}
+				if alternative.Available { ctx.EmpiricalSpreads=append(ctx.EmpiricalSpreads,gamepace.EmpiricalSpread{Book:q.Book,Line:q.Line,Distribution:alternative}) }
 				ph, pa, push = gameboard.TotalProb(f.Margin, model.MarginSigma, -q.Line)
 			case "total":
 				ph, pa, push = gameboard.TotalProb(f.Total, model.TotalSigma, q.Line)

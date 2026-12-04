@@ -13,6 +13,7 @@ python3 scripts/accuracy_report.py
 go run ./cmd/combos calibrate || echo "combo calibration unavailable; comparison mode retained"
 # V2.2 rotation-v5 actually changes V2 projections; revert with WRAITH_V2_ROTATION_POLICY=rotation-v4.
 go run ./cmd/predict -rotationpolicy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}"
+go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live V2 retained"
 # Read-only evidence: neither command changes picks, prices, or public site data.
 python3 scripts/archive_forward_evidence.py || echo "Versioned evidence archive unavailable"
 python3 scripts/closing_line_audit.py || echo "Closing-line coverage audit unavailable"
