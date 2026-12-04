@@ -5,10 +5,10 @@
     "rebounds: 4 Overs reach the probability bar, but none beat the exact price by the required margin.",
     "assists: 5 Overs reach the probability bar, but none beat the exact price by the required margin.",
     "assists: minutes average 2.2 below normal; 1 Under markets have cuts of at least four minutes. Check actual minutes errors before trusting this pattern.",
-    "threes: 6 Overs reach the probability bar, but none beat the exact price by the required margin."
+    "threes: 7 Overs reach the probability bar, but none beat the exact price by the required margin."
   ],
   "date": "2026-12-04",
-  "at": "2026-12-04T22:13:40.658247942Z",
+  "at": "2026-12-04T22:40:04.230337986Z",
   "hi": 0.55,
   "minEdge": 0.01,
   "rows": [
@@ -25,8 +25,8 @@
       "underEdgeBar": 0,
       "postedOver": 0,
       "postedUnder": 0,
-      "avgProjectionGap": 0.3064595998739032,
-      "avgMinutesShift": -1.5677599184152682,
+      "avgProjectionGap": 0.30645959987390325,
+      "avgMinutesShift": -1.5677599184152684,
       "minutesDrivenUnders": 2
     },
     {
@@ -37,7 +37,7 @@
       "finalOver": 9,
       "finalUnder": 17,
       "overProbBar": 4,
-      "underProbBar": 8,
+      "underProbBar": 9,
       "overEdgeBar": 0,
       "underEdgeBar": 1,
       "postedOver": 0,
@@ -60,25 +60,25 @@
       "postedOver": 0,
       "postedUnder": 1,
       "avgProjectionGap": 0.3814194795186439,
-      "avgMinutesShift": -2.188928920070679,
+      "avgMinutesShift": -2.1889289200706785,
       "minutesDrivenUnders": 1
     },
     {
       "stat": "threes",
       "markets": 23,
-      "rawOver": 7,
-      "rawUnder": 16,
-      "finalOver": 7,
-      "finalUnder": 16,
-      "overProbBar": 6,
-      "underProbBar": 13,
+      "rawOver": 8,
+      "rawUnder": 15,
+      "finalOver": 8,
+      "finalUnder": 15,
+      "overProbBar": 7,
+      "underProbBar": 12,
       "overEdgeBar": 0,
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 3,
-      "avgProjectionGap": 0.03379386013670513,
-      "avgMinutesShift": -1.8045371446520118,
-      "minutesDrivenUnders": 1
+      "avgProjectionGap": 0.07727212100627036,
+      "avgMinutesShift": -1.8045371446520115,
+      "minutesDrivenUnders": 0
     }
   ],
   "note": "One quote nearest the market median per player/game/stat. Side counts diagnose model and selection behavior; they do not establish profitable bets. Refit only after actual-stat corrections and chronological validation; no forced Over quota."

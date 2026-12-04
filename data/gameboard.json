@@ -1,7 +1,7 @@
 {
   "policy": "game-v2",
   "date": "2026-12-04",
-  "at": "2026-12-04T22:15:04.482114006Z",
+  "at": "2026-12-04T22:41:02.3841494Z",
   "games": [
     {
       "homeId": 1,
@@ -109,8 +109,8 @@
           "market": "spread",
           "book": "ballybet",
           "line": 0.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:15.525Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:15.512Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -142,8 +142,8 @@
           "market": "total",
           "book": "ballybet",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:15.525Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:15.512Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -175,8 +175,8 @@
           "market": "moneyline",
           "book": "ballybet",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:15.525Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:15.512Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -208,32 +208,32 @@
           "market": "spread",
           "book": "betmgm",
           "line": 1.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.685Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.427Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
             {
               "label": "ATL",
-              "odds": -120,
+              "odds": -112,
               "win": 0.4991691565644124,
               "push": 0,
               "conditional": 0.4991691565644124,
-              "breakEven": 0.5454545454545454,
-              "market": 0.5217391304347826,
-              "edge": -0.046285388890133006,
-              "ev": -0.08485654629857725
+              "breakEven": 0.5283018867924528,
+              "market": 0.5199275362318841,
+              "edge": -0.029132730228040415,
+              "ev": -0.0551440965030765
             },
             {
               "label": "PHI",
-              "odds": 100,
+              "odds": 105,
               "win": 0.5008308434355876,
               "push": 0,
               "conditional": 0.5008308434355876,
-              "breakEven": 0.5,
-              "market": 0.4782608695652174,
-              "edge": 0.0008308434355875916,
-              "ev": 0.001661686871175183
+              "breakEven": 0.4878048780487805,
+              "market": 0.48007246376811596,
+              "edge": 0.013025965386807115,
+              "ev": 0.026703229042954635
             }
           ]
         },
@@ -241,8 +241,8 @@
           "market": "total",
           "book": "betmgm",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.685Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.427Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -274,32 +274,32 @@
           "market": "moneyline",
           "book": "betmgm",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.685Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.427Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
             {
               "label": "ATL",
-              "odds": -108,
+              "odds": -105,
               "win": 0.45710814021573,
               "push": 0,
               "conditional": 0.45710814021573,
-              "breakEven": 0.5192307692307693,
-              "market": 0.4978050921861282,
-              "edge": -0.06212262901503929,
-              "ev": -0.11964358180674223
+              "breakEven": 0.5121951219512195,
+              "market": 0.4922600619195047,
+              "edge": -0.05508698173548954,
+              "ev": -0.10755077386452722
             },
             {
               "label": "PHI",
-              "odds": -110,
+              "odds": -112,
               "win": 0.54289185978427,
               "push": 0,
               "conditional": 0.54289185978427,
-              "breakEven": 0.5238095238095238,
-              "market": 0.5021949078138718,
-              "edge": 0.01908233597474618,
-              "ev": 0.036429914133606356
+              "breakEven": 0.5283018867924528,
+              "market": 0.5077399380804954,
+              "edge": 0.01458997299181719,
+              "ev": 0.02761673459165398
             }
           ]
         },
@@ -307,8 +307,8 @@
           "market": "spread",
           "book": "betparx",
           "line": 0.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:35.616Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:35.678Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -340,8 +340,8 @@
           "market": "total",
           "book": "betparx",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:35.616Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:35.678Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -373,8 +373,8 @@
           "market": "moneyline",
           "book": "betparx",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:35.616Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:35.678Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -406,8 +406,8 @@
           "market": "spread",
           "book": "betrivers",
           "line": 0.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:05.458Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:05.438Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -439,8 +439,8 @@
           "market": "total",
           "book": "betrivers",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:05.458Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:05.438Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -472,8 +472,8 @@
           "market": "moneyline",
           "book": "betrivers",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:05.458Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:05.438Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -505,8 +505,8 @@
           "market": "spread",
           "book": "betway",
           "line": 1.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:26.726Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:26.922Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -538,8 +538,8 @@
           "market": "total",
           "book": "betway",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:26.726Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:26.922Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -571,8 +571,8 @@
           "market": "moneyline",
           "book": "betway",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:26.726Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:26.922Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -604,8 +604,8 @@
           "market": "spread",
           "book": "caesars",
           "line": 1.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.517Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.343Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -637,8 +637,8 @@
           "market": "total",
           "book": "caesars",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.517Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.343Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -670,8 +670,8 @@
           "market": "moneyline",
           "book": "caesars",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.517Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.343Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -703,8 +703,8 @@
           "market": "spread",
           "book": "draftkings",
           "line": 1.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:01.530Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:01.094Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -736,8 +736,8 @@
           "market": "total",
           "book": "draftkings",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:01.530Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:01.094Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -769,8 +769,8 @@
           "market": "moneyline",
           "book": "draftkings",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:01.530Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:01.094Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -802,8 +802,8 @@
           "market": "spread",
           "book": "fanatics",
           "line": 1,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.345Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.253Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -835,8 +835,8 @@
           "market": "total",
           "book": "fanatics",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.345Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.253Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -868,8 +868,8 @@
           "market": "moneyline",
           "book": "fanatics",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.345Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.253Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -901,8 +901,8 @@
           "market": "spread",
           "book": "fanduel",
           "line": 1.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:20.512Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:20.522Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -934,8 +934,8 @@
           "market": "total",
           "book": "fanduel",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:20.512Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:20.522Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -967,8 +967,8 @@
           "market": "moneyline",
           "book": "fanduel",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:20.512Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:20.522Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -1000,8 +1000,8 @@
           "market": "spread",
           "book": "rebet",
           "line": 1,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:45.498Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:45.534Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -1033,8 +1033,8 @@
           "market": "total",
           "book": "rebet",
           "line": 226.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:45.498Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:45.534Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -1066,8 +1066,8 @@
           "market": "moneyline",
           "book": "rebet",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:45.498Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:45.534Z",
           "tip": "2026-12-05T00:00:00Z",
           "bookCount": 10,
           "sides": [
@@ -1203,8 +1203,8 @@
           "market": "spread",
           "book": "ballybet",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:15.525Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:15.512Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1236,10 +1236,10 @@
           "market": "total",
           "book": "ballybet",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:15.525Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:15.512Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1269,8 +1269,8 @@
           "market": "moneyline",
           "book": "ballybet",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:15.525Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:15.512Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1302,8 +1302,8 @@
           "market": "spread",
           "book": "betmgm",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.685Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.427Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1335,10 +1335,10 @@
           "market": "total",
           "book": "betmgm",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.685Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.427Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1368,8 +1368,8 @@
           "market": "moneyline",
           "book": "betmgm",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.685Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.427Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1401,8 +1401,8 @@
           "market": "spread",
           "book": "betparx",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:35.616Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:35.678Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1434,10 +1434,10 @@
           "market": "total",
           "book": "betparx",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:35.616Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:35.678Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1467,8 +1467,8 @@
           "market": "moneyline",
           "book": "betparx",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:35.616Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:35.678Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1500,8 +1500,8 @@
           "market": "spread",
           "book": "betrivers",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:05.458Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:05.438Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1533,10 +1533,10 @@
           "market": "total",
           "book": "betrivers",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:05.458Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:05.438Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1566,8 +1566,8 @@
           "market": "moneyline",
           "book": "betrivers",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:05.458Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:05.438Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1599,8 +1599,8 @@
           "market": "spread",
           "book": "betway",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:26.726Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:26.922Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1632,10 +1632,10 @@
           "market": "total",
           "book": "betway",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:26.726Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:26.922Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1665,8 +1665,8 @@
           "market": "moneyline",
           "book": "betway",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:26.726Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:26.922Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1698,32 +1698,32 @@
           "market": "spread",
           "book": "caesars",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.517Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.343Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
             {
               "label": "DAL",
-              "odds": -110,
+              "odds": -115,
               "win": 0.4919201686953938,
               "push": 0,
               "conditional": 0.4919201686953938,
-              "breakEven": 0.5238095238095238,
-              "market": 0.5,
-              "edge": -0.03188935511413005,
-              "ev": -0.06087967794515731
+              "breakEven": 0.5348837209302325,
+              "market": 0.5108342361863488,
+              "edge": -0.04296355223483872,
+              "ev": -0.08032316287382901
             },
             {
               "label": "SAS",
-              "odds": -110,
+              "odds": -105,
               "win": 0.5080798313046062,
               "push": 0,
               "conditional": 0.5080798313046062,
-              "breakEven": 0.5238095238095238,
-              "market": 0.5,
-              "edge": -0.015729692504917625,
-              "ev": -0.030029412963933633
+              "breakEven": 0.5121951219512195,
+              "market": 0.4891657638136511,
+              "edge": -0.004115290646613312,
+              "ev": -0.00803461507195935
             }
           ]
         },
@@ -1731,10 +1731,10 @@
           "market": "total",
           "book": "caesars",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.517Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.343Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1764,8 +1764,8 @@
           "market": "moneyline",
           "book": "caesars",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.517Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.343Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1797,8 +1797,8 @@
           "market": "spread",
           "book": "draftkings",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:01.530Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:01.094Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1830,10 +1830,10 @@
           "market": "total",
           "book": "draftkings",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:01.530Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:01.094Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -1863,8 +1863,8 @@
           "market": "moneyline",
           "book": "draftkings",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:01.530Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:01.094Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1896,8 +1896,8 @@
           "market": "spread",
           "book": "fanatics",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.345Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.253Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1926,44 +1926,11 @@
           ]
         },
         {
-          "market": "total",
-          "book": "fanatics",
-          "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.345Z",
-          "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
-          "sides": [
-            {
-              "label": "Over",
-              "odds": -110,
-              "win": 0.5113891223035719,
-              "push": 0,
-              "conditional": 0.5113891223035719,
-              "breakEven": 0.5238095238095238,
-              "market": 0.5,
-              "edge": -0.012420401505951917,
-              "ev": -0.02371167560227183
-            },
-            {
-              "label": "Under",
-              "odds": -110,
-              "win": 0.4886108776964281,
-              "push": 0,
-              "conditional": 0.4886108776964281,
-              "breakEven": 0.5238095238095238,
-              "market": 0.5,
-              "edge": -0.035198646113095755,
-              "ev": -0.06719741530681911
-            }
-          ]
-        },
-        {
           "market": "moneyline",
           "book": "fanatics",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:12:02.345Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:36:02.253Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -1995,8 +1962,8 @@
           "market": "spread",
           "book": "fanduel",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:20.512Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:20.522Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -2028,10 +1995,10 @@
           "market": "total",
           "book": "fanduel",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:20.512Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:20.522Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -2061,8 +2028,8 @@
           "market": "moneyline",
           "book": "fanduel",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:20.512Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:20.522Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -2094,8 +2061,8 @@
           "market": "spread",
           "book": "rebet",
           "line": 8.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:45.498Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:45.534Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [
@@ -2127,10 +2094,10 @@
           "market": "total",
           "book": "rebet",
           "line": 224.5,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:45.498Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:45.534Z",
           "tip": "2026-12-05T02:30:00Z",
-          "bookCount": 10,
+          "bookCount": 9,
           "sides": [
             {
               "label": "Over",
@@ -2160,8 +2127,8 @@
           "market": "moneyline",
           "book": "rebet",
           "line": 0,
-          "quoteAt": "2026-12-04T22:15:00Z",
-          "sourceUpdatedAt": "2026-12-04T22:14:45.498Z",
+          "quoteAt": "2026-12-04T22:40:59Z",
+          "sourceUpdatedAt": "2026-12-04T22:40:45.534Z",
           "tip": "2026-12-05T02:30:00Z",
           "bookCount": 10,
           "sides": [

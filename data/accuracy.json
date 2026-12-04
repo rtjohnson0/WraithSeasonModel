@@ -34,7 +34,7 @@
         "existingLogLoss": 0.6906624539752191,
         "marketLogLoss": 0.6896657240180498,
         "gainVsExisting": 0.0022654173422925164,
-        "dateClusteredZ": 0.9044313418902169,
+        "dateClusteredZ": 0.904431341890217,
         "supported": false
       },
       {
@@ -50,14 +50,14 @@
       }
     ]
   },
-  "at": "2026-12-04T22:08:20Z",
+  "at": "2026-12-04T22:36:14Z",
   "through": "2026-12-03",
   "config": "pregame-7af6e4",
   "modelVersion": 6,
   "accepted": 5005,
   "excluded": {
     "final_identity_or_source_unverified": 244,
-    "not_completed_date": 96,
+    "not_completed_date": 192,
     "training_cutoff_or_configuration_invalid": 6411
   },
   "slices": [
@@ -523,7 +523,7 @@
       "logLoss": 0.7341040649343519,
       "marketLogLoss": 0.7041876084654708,
       "gain": -0.02991645646888093,
-      "dateClusteredZ": -2.515953146518772,
+      "dateClusteredZ": -2.5159531465187714,
       "actualMinusProjected": 0.5679674656338378,
       "mae": 1.3950890795919304,
       "minutesBias": 3.9055089652663306,
