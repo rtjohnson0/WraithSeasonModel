@@ -1,6 +1,6 @@
 {
   "findings": [
-    "points: none of the 7 calibrated Over leans reach the probability threshold.",
+    "points: none of the 9 calibrated Over leans reach the probability threshold.",
     "rebounds: already Under-heavy before calibration (19/26 markets); investigate rate and minutes levels first.",
     "rebounds: 4 Overs reach the probability bar, but none beat the exact price by the required margin.",
     "assists: 5 Overs reach the probability bar, but none beat the exact price by the required margin.",
@@ -8,25 +8,25 @@
     "threes: 7 Overs reach the probability bar, but none beat the exact price by the required margin."
   ],
   "date": "2026-12-04",
-  "at": "2026-12-04T22:40:04.230337986Z",
+  "at": "2026-12-04T23:22:22.25164181Z",
   "hi": 0.55,
   "minEdge": 0.01,
   "rows": [
     {
       "stat": "points",
       "markets": 27,
-      "rawOver": 11,
-      "rawUnder": 16,
-      "finalOver": 7,
-      "finalUnder": 20,
+      "rawOver": 10,
+      "rawUnder": 17,
+      "finalOver": 9,
+      "finalUnder": 18,
       "overProbBar": 0,
       "underProbBar": 0,
       "overEdgeBar": 0,
       "underEdgeBar": 0,
       "postedOver": 0,
       "postedUnder": 0,
-      "avgProjectionGap": 0.30645959987390325,
-      "avgMinutesShift": -1.5677599184152684,
+      "avgProjectionGap": 0.27298096514558773,
+      "avgMinutesShift": -1.5737299699857221,
       "minutesDrivenUnders": 2
     },
     {
@@ -42,8 +42,8 @@
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 3,
-      "avgProjectionGap": -0.0708682010260126,
-      "avgMinutesShift": -1.5824934633092609,
+      "avgProjectionGap": -0.07106780167545208,
+      "avgMinutesShift": -1.5881426202419864,
       "minutesDrivenUnders": 2
     },
     {
@@ -59,8 +59,8 @@
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 1,
-      "avgProjectionGap": 0.3814194795186439,
-      "avgMinutesShift": -2.1889289200706785,
+      "avgProjectionGap": 0.38337235013907894,
+      "avgMinutesShift": -2.195041529564538,
       "minutesDrivenUnders": 1
     },
     {
@@ -76,8 +76,8 @@
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 3,
-      "avgProjectionGap": 0.07727212100627036,
-      "avgMinutesShift": -1.8045371446520115,
+      "avgProjectionGap": 0.07815421992155457,
+      "avgMinutesShift": -1.8110980426571317,
       "minutesDrivenUnders": 0
     }
   ],
