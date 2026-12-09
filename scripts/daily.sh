@@ -31,6 +31,7 @@ go run ./cmd/lines || echo "lines report skipped"
 go run ./cmd/v2 settle || echo "v2 settle skipped"
 go run ./cmd/comboaudit -policy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}" || echo "Combo diagnostic unavailable; forecasts unchanged"
 go run ./cmd/comboaudit -singles -policy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}" -out run_evidence/v2-singles-audit/report.json || echo "V2 single-stat diagnostic unavailable"
+python3 scripts/v22_rolling_audit.py || echo "Rolling V2 diagnostic unavailable; forecasts unchanged"
 echo "== review yesterday (csv) =="
 go run ./cmd/review || echo "review skipped"
 if [ "$SKIP" = 0 ]; then

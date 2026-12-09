@@ -48,6 +48,7 @@ Run "grade every logged line"      { go run ./cmd/lines } -Optional
 Run "grade the V2 challenger"      { go run ./cmd/v2 settle } -Optional
 Run "combo projection diagnostic" { go run ./cmd/comboaudit -policy $rotationPolicy } -Optional
 Run "V2 single-stat diagnostic" { go run ./cmd/comboaudit -singles -policy $rotationPolicy -out run_evidence/v2-singles-audit/report.json } -Optional
+Run "rolling V2 calibration diagnostic" { python scripts/v22_rolling_audit.py } -Optional
 Run "review yesterday (csv)"        { go run ./cmd/review } -Optional
 
 if (-not $SkipTrain) {
