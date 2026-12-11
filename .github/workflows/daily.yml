@@ -235,6 +235,11 @@ jobs:
           go run ./cmd/rotationaudit -policy rotation-v4 -v21lab -out run_evidence/context-audit || echo "V2.1 evidence unavailable; publish last verified aggregate if present"
           go run ./cmd/rotationaudit -policy rotation-v5 -out run_evidence/guarded-v5 || echo "V5 future evidence unavailable"
 
+      - name: Rolling V2 calibration diagnostics
+        if: steps.mode.outputs.active == 'true'
+        continue-on-error: true
+        run: python3 scripts/v22_rolling_audit.py
+
       # Runs even after a failed model step/push. These are actual recoverable run
       # outputs, including quote evidence; a failed push must never lose the logs.
       - name: Retain current-season final stat inputs

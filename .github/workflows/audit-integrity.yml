@@ -2,6 +2,9 @@ name: Audit integrity checks
 on:
   pull_request:
     paths:
+      - 'scripts/v22_rolling_audit.py'
+      - 'scripts/test_v22_rolling_audit.py'
+      - 'scripts/daily.ps1'
       - 'scripts/archive_forward_evidence.py'
       - 'cmd/predict/**'
       - 'cmd/halftime/**'

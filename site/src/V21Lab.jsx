@@ -103,9 +103,10 @@ export default function V21Lab() {
         </div>
 
         <div className="v21-section-head">
-          <div><p className="v21-eyebrow">A / HEAD TO HEAD</p><h2>Minutes challengers</h2></div>
+          <div><p className="v21-eyebrow">A / HEAD TO HEAD</p><h2>Historical V4 minutes challengers</h2></div>
           <span className="v21-muted">Lower scores are better</span>
         </div>
+        <p className="v21-caption">This frozen rotation-v4 comparison ends on {fmtDate(data.through)}. It does not measure today’s V5 board. The separate V5 evidence below uses its own verified forecasts and dates.</p>
         <div className="v21-cards">{candidates.map(candidate => <ScoreCard key={candidate.id} candidate={candidate} minimum={minimum} />)}</div>
 
         <div className="v21-section-head"><div><p className="v21-eyebrow">B / THE VERDICT</p><h2>Is V2.1 ready?</h2></div></div>
