@@ -1,14 +1,15 @@
 {
   "findings": [
     "points: already Under-heavy before calibration (11/11 markets); investigate rate and minutes levels first.",
+    "points: none of the 2 calibrated Over leans reach the probability threshold.",
     "rebounds: 2 Overs reach the probability bar, but none beat the exact price by the required margin.",
-    "assists: none of the 4 calibrated Over leans reach the probability threshold.",
+    "assists: 1 Overs reach the probability bar, but none beat the exact price by the required margin.",
     "assists: minutes average 2.1 below normal; 0 Under markets have cuts of at least four minutes. Check actual minutes errors before trusting this pattern.",
     "threes: 2 Overs reach the probability bar, but none beat the exact price by the required margin.",
     "threes: minutes average 2.1 below normal; 0 Under markets have cuts of at least four minutes. Check actual minutes errors before trusting this pattern."
   ],
   "date": "2026-12-11",
-  "at": "2026-12-11T10:22:34.836767069Z",
+  "at": "2026-12-11T12:08:29.43396757Z",
   "hi": 0.55,
   "minEdge": 0.01,
   "rows": [
@@ -17,16 +18,16 @@
       "markets": 11,
       "rawOver": 0,
       "rawUnder": 11,
-      "finalOver": 0,
-      "finalUnder": 11,
+      "finalOver": 2,
+      "finalUnder": 9,
       "overProbBar": 0,
       "underProbBar": 0,
       "overEdgeBar": 0,
       "underEdgeBar": 0,
       "postedOver": 0,
       "postedUnder": 0,
-      "avgProjectionGap": -1.381500357303041,
-      "avgMinutesShift": -1.8474235169582764,
+      "avgProjectionGap": -1.2883016836620322,
+      "avgMinutesShift": -1.8704269310604005,
       "minutesDrivenUnders": 0
     },
     {
@@ -42,25 +43,25 @@
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 1,
-      "avgProjectionGap": -0.06070136792091218,
-      "avgMinutesShift": -1.8474235169582764,
+      "avgProjectionGap": -0.06443837039556714,
+      "avgMinutesShift": -1.8704269310604005,
       "minutesDrivenUnders": 0
     },
     {
       "stat": "assists",
       "markets": 10,
-      "rawOver": 3,
-      "rawUnder": 7,
+      "rawOver": 4,
+      "rawUnder": 6,
       "finalOver": 4,
       "finalUnder": 6,
-      "overProbBar": 0,
+      "overProbBar": 1,
       "underProbBar": 4,
       "overEdgeBar": 0,
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 1,
-      "avgProjectionGap": 0.07918084859678212,
-      "avgMinutesShift": -2.0573041810912867,
+      "avgProjectionGap": 0.18155706381838596,
+      "avgMinutesShift": -2.0840590007725277,
       "minutesDrivenUnders": 0
     },
     {
@@ -76,8 +77,8 @@
       "underEdgeBar": 1,
       "postedOver": 0,
       "postedUnder": 1,
-      "avgProjectionGap": -0.05542847689617389,
-      "avgMinutesShift": -2.0956589797278795,
+      "avgProjectionGap": -0.054047038705702675,
+      "avgMinutesShift": -2.125663370055603,
       "minutesDrivenUnders": 0
     }
   ],
