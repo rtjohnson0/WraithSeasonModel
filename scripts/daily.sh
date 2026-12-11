@@ -63,7 +63,8 @@ go run ./cmd/rotationaudit -policy rotation-v3 -out run_evidence/absence-fallbac
 echo "== game lines =="
 go run ./cmd/rotationaudit -policy rotation-v4 -phase3 -v21lab -out run_evidence/context-audit || echo "Context evaluation unavailable"
 # Independent v5 cohort: don't mix it with the three-date v4 evaluation.
-go run ./cmd/rotationaudit -policy rotation-v5 -out run_evidence/guarded-v5 || echo "Guarded V5 evaluation unavailable"
+go run ./cmd/rotationaudit -policy rotation-v5 -v22study -out run_evidence/guarded-v5 || echo "Guarded V5 evaluation unavailable"
+python3 scripts/v22_minutes_points.py || echo "V2.2 minutes diagnostic unavailable; live forecasts unchanged"
 # The private question file is consumed and deleted by the following aggregate-only shadow report.
 python3 scripts/phase3_v2_shadow.py || echo "Phase 3 shadow unavailable; production board unchanged"
 go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; stale prices remain ineligible"

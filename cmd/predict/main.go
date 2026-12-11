@@ -1157,6 +1157,14 @@ func main() {
 			if err = replay.Append(captureDir, *date, rotationRecords); err != nil {
 				fatal(err)
 			}
+			if rotations.policy() == rotation.GuardedPolicy {
+				n, skipped, err := captureV22Shadow(*dir, m, rotationRecords, time.Now().UTC())
+				if err != nil {
+					fmt.Println("note: V2.2 shadow capture unavailable:", err)
+				} else {
+					fmt.Printf("V2.2 minutes shadow: %d frozen forecasts, %d ineligible; live picks unchanged.\n", n, skipped)
+				}
+			}
 			if len(fallbackRecords) > 0 {
 				shadowDir := filepath.Join(*dir, rotation.EvidenceDirectory(rotation.FallbackPolicy))
 				id, err := replay.Checkpoint(shadowDir, m)
