@@ -61,6 +61,7 @@ type GameContext struct {
 	MinutesMAE  float64
 }
 type Report struct {
+ V22Questions []V22Question `json:"-"`
  V5Ablations []AblationSlice `json:"v5Ablations,omitempty"`
 	Lab *LabSummary `json:"-"`
 	Phase3 []Phase3Question `json:"-"`
@@ -268,6 +269,10 @@ func collectPolicy(dir, before, cohort, policy string) (Report, error) {
 		s.N++
         if policy == rotation.GuardedPolicy {
             if err := ablations.observe(r, base, grade.Actual); err != nil { return out, err }
+            q, err := v22Question(r, base, p, grade.Actual, mins)
+            if err != nil { return out, err }
+            q.PlayerGame=pk
+            out.V22Questions=append(out.V22Questions,q)
         }
 		out.Questions++
 		selection.observe(r, grade.Actual, mins, p.Mean(r.Stat), p.Minutes)
@@ -342,6 +347,7 @@ func main() {
 	cohort := flag.String("cohort", "all", "all, no-confirmed-out, irrelevant-outs, supported-joint-absence, or unsupported-fallback")
 	policy := flag.String("policy", rotation.Policy, "rotation-v1, rotation-v2, rotation-v3 or rotation-v4; evidence and results remain separate")
 	phase3 := flag.Bool("phase3", false, "write verified rotation-v4 questions to gitignored private/ for an aggregate-only shadow audit")
+	v22study := flag.Bool("v22study", false, "write private verified V5 questions for minutes and points diagnostics")
 	v21lab := flag.Bool("v21lab", false, "write aggregate-only V2.1 minutes experiment to data/v21_lab.json; never change picks")
 	flag.Parse()
 	if !rotation.KnownPolicy(*policy) {
@@ -388,7 +394,15 @@ func main() {
 	if e = os.MkdirAll(*dest, 0755); e != nil {
 		fatal(e)
 	}
-	b, _ := json.MarshalIndent(r, "", "  ")
+	if *v22study {
+        if *policy != rotation.GuardedPolicy { fatal(fmt.Errorf("-v22study requires rotation-v5")) }
+        file, err := os.Create(filepath.Join(*dest,"v22_questions.jsonl"))
+        if err != nil { fatal(err) }
+        enc:=json.NewEncoder(file)
+        for _,q:=range r.V22Questions { if err=enc.Encode(q); err!=nil { break } }
+        closeErr:=file.Close(); if err!=nil { fatal(err) }; if closeErr!=nil { fatal(closeErr) }
+    }
+    b, _ := json.MarshalIndent(r, "", "  ")
 	if e = os.WriteFile(filepath.Join(*dest, "report.json"), b, 0644); e != nil {
 		fatal(e)
 	}

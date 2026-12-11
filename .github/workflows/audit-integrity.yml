@@ -2,6 +2,9 @@ name: Audit integrity checks
 on:
   pull_request:
     paths:
+      - 'scripts/v22_minutes_points.py'
+      - 'scripts/test_v22_minutes_points.py'
+      - 'internal/v22shadow/**'
       - 'scripts/v22_rolling_audit.py'
       - 'scripts/test_v22_rolling_audit.py'
       - 'scripts/daily.ps1'
@@ -96,6 +99,7 @@ jobs:
       - name: Run synthetic audit tests (no customer data)
         run: |
           python3 -m unittest discover -s scripts -p 'test_*audit*.py' -v
+          python3 -m unittest discover -s scripts -p test_v22_minutes_points.py -v
           python3 -m unittest discover -s scripts -p test_near_tip_minutes_context.py -v
           python3 -m unittest discover -s scripts -p test_phase3_v2_shadow.py -v
           python3 -m unittest discover -s scripts -p test_prop_history_cache.py -v

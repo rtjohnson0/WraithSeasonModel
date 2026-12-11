@@ -151,14 +151,16 @@ jobs:
           path: |
             data/replay
             data/v2_rotation
+            data/v22_shadow
             data/tail_shadow/replay
             data/tail_shadow/picklog.jsonl
             data/tail_shadow/settled.jsonl
             data/value_shadow/replay
             data/value_shadow/picklog.jsonl
             data/value_shadow/settled.jsonl
-          key: decisions-v2-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: decisions-v3-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            decisions-v3-${{ github.ref_name }}-
             decisions-v2-${{ github.ref_name }}-
             decisions-v1-${{ github.ref_name }}-
 
@@ -233,7 +235,8 @@ jobs:
         if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode == 'site'
         run: |
           go run ./cmd/rotationaudit -policy rotation-v4 -v21lab -out run_evidence/context-audit || echo "V2.1 evidence unavailable; publish last verified aggregate if present"
-          go run ./cmd/rotationaudit -policy rotation-v5 -out run_evidence/guarded-v5 || echo "V5 future evidence unavailable"
+          go run ./cmd/rotationaudit -policy rotation-v5 -v22study -out run_evidence/guarded-v5 || echo "V5 future evidence unavailable"
+          python3 scripts/v22_minutes_points.py || echo "V2.2 minutes diagnostic unavailable"
 
       - name: Rolling V2 calibration diagnostics
         if: steps.mode.outputs.active == 'true'
@@ -263,6 +266,7 @@ jobs:
             data/snapshots
             data/replay
             data/v2_rotation
+            data/v22_shadow
             data/*audit*.json
             data/context/passing_*.jsonl
             data/context/rebounding_*.jsonl
@@ -292,13 +296,14 @@ jobs:
           path: |
             data/replay
             data/v2_rotation
+            data/v22_shadow
             data/tail_shadow/replay
             data/tail_shadow/picklog.jsonl
             data/tail_shadow/settled.jsonl
             data/value_shadow/replay
             data/value_shadow/picklog.jsonl
             data/value_shadow/settled.jsonl
-          key: decisions-v2-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: decisions-v3-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save downloaded inputs
         if: always() && steps.mode.outputs.active == 'true'
