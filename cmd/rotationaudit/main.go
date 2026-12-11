@@ -61,6 +61,7 @@ type GameContext struct {
 	MinutesMAE  float64
 }
 type Report struct {
+ V5Ablations []AblationSlice `json:"v5Ablations,omitempty"`
 	Lab *LabSummary `json:"-"`
 	Phase3 []Phase3Question `json:"-"`
 	GameContexts                           map[string]*GameContext
@@ -178,6 +179,7 @@ func collectPolicy(dir, before, cohort, policy string) (Report, error) {
 	statDates := map[string]map[string]bool{}
 	lab := newMinutesLab()
 	selection := selectionAudit{}
+ ablations := v5Ablations{}
 	for _, k := range keys {
 		r := chosen[k]
 		validProduction := validProductionCapture(r)
@@ -264,6 +266,9 @@ func collectPolicy(dir, before, cohort, policy string) (Report, error) {
 			statDates[st] = map[string]bool{}
 		}
 		s.N++
+        if policy == rotation.GuardedPolicy {
+            if err := ablations.observe(r, base, grade.Actual); err != nil { return out, err }
+        }
 		out.Questions++
 		selection.observe(r, grade.Actual, mins, p.Mean(r.Stat), p.Minutes)
 		out.ModelVersions[m.Version]++
@@ -326,6 +331,7 @@ func collectPolicy(dir, before, cohort, policy string) (Report, error) {
 		out.Slices = append(out.Slices, *s)
 	}
 	out.SelectionSlices = selection.snapshot()
+ if policy == rotation.GuardedPolicy { out.V5Ablations = ablations.snapshot() }
 	if policy == rotation.ContextPolicy { out.Lab = lab.snapshot(out.Through) }
 	return out, nil
 }
@@ -409,6 +415,14 @@ func main() {
 		fmt.Fprintf(&md, "| %s | %+.3f | %+.3f |\n", s.Stat, s.MinutesContribution, s.RateContribution)
 	}
 
+    if len(r.V5Ablations) > 0 {
+        fmt.Fprintln(&md, "\n## Frozen V5 component comparisons\n\nIdentical verified questions, frozen model, quote and blend. Positive log-loss gain favors the variant over baseline. These retrospective sensitivity checks do not establish a winning selection rule or causal absence effects. No automatic promotion.\n\n| Stat | Variant | Questions / dates | Log loss | Gain vs baseline | Date-clustered SE |\n|---|---|---:|---:|---:|---:|")
+        for _, a := range r.V5Ablations {
+            se := "unavailable"
+            if a.DateClusteredSE != nil { se = fmt.Sprintf("%.6f", *a.DateClusteredSE) }
+            fmt.Fprintf(&md, "| %s | %s | %d / %d | %.6f | %+.6f | %s |\n", a.Stat, a.Variant, a.Questions, a.Dates, a.LogLoss, a.GainVsBaseline, se)
+        }
+    }
 	if e = os.WriteFile(filepath.Join(*dest, "report.md"), []byte(md.String()), 0644); e != nil {
 		fatal(e)
 	}

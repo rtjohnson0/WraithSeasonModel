@@ -72,6 +72,7 @@ Run "Over and Under price comparison" { go run ./cmd/priceaudit } -Optional
 Run "prior V2 rotation comparison" { go run ./cmd/rotationaudit -policy rotation-v2 -out run_evidence/rotation-v2 } -Optional
 Run "absence fallback comparison" { go run ./cmd/rotationaudit -policy rotation-v3 -out run_evidence/absence-fallback } -Optional
 Run "V2 context comparison" { go run ./cmd/rotationaudit -policy rotation-v4 -out run_evidence/context-audit } -Optional
+Run "guarded V5 component comparison" { go run ./cmd/rotationaudit -policy rotation-v5 -out run_evidence/guarded-v5 } -Optional
 Run "game lines"                   { go run ./cmd/games } -Optional
 Run "separate game challenger"     { go run ./cmd/gamepace } -Optional
 

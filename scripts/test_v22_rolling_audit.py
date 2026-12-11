@@ -38,6 +38,24 @@ class RollingAuditTest(unittest.TestCase):
             self.assertEqual(len(coverage["warnings"]),2)
             self.assertEqual(coverage["replayDecisionFiles"],0)
 
+    def test_other_policy_replays_do_not_count_as_v5(self):
+        with TemporaryDirectory() as folder:
+            data=Path(folder)
+            replay=data/"v2_rotation/context/replay"
+            replay.mkdir(parents=True)
+            (replay/"decisions_2026-12-07.jsonl").write_text("{}")
+            (replay/"model_example.json").write_text("{}")
+            report=evaluation_coverage(data,date(2026,12,7))
+            self.assertEqual(report["replayDecisionFiles"],0)
+            self.assertEqual(report["replayModelFiles"],0)
+            guarded=data/"v2_rotation/guarded/replay"
+            guarded.mkdir(parents=True)
+            (guarded/"decisions_2026-12-07.jsonl").write_text("{}")
+            (guarded/"model_example.json").write_text("{}")
+            report=evaluation_coverage(data,date(2026,12,7))
+            self.assertEqual(report["replayDecisionFiles"],1)
+            self.assertEqual(report["replayModelFiles"],1)
+
     def test_stale_window(self):
         result = audit([self.row()], date(2026,12,20))
         self.assertFalse(any(g["window"]==7 for g in result["groups"]))

@@ -106,11 +106,11 @@ def audit(rows, through):
 
 def evaluation_coverage(data, through):
     """Inventory only: file counts do not certify replay validity."""
-    result={"replayDecisionFiles":len(list(data.glob("**/replay/decisions_*.jsonl"))),
-            "replayModelFiles":len(list(data.glob("**/replay/model_*.json"))),
+    result={"replayDecisionFiles":len(list((data/"v2_rotation/guarded/replay").glob("decisions_*.jsonl"))),
+            "replayModelFiles":len(list((data/"v2_rotation/guarded/replay").glob("model_*.json"))),
             "warnings":[]}
     if not result["replayDecisionFiles"] or not result["replayModelFiles"]:
-        result["warnings"].append("Replay inputs are incomplete in this checkout; paired ablations cannot be reproduced here.")
+        result["warnings"].append("V5 replay inputs are incomplete in this checkout; paired ablations cannot be reproduced here.")
     try:
         lab=json.loads((data/"v21_lab.json").read_text(encoding="utf-8"))
         last=date.fromisoformat(lab["through"])

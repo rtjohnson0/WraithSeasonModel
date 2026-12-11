@@ -35,3 +35,24 @@ Retrieve immutable replay decisions and matching model checkpoints from retained
 ## Validation
 
 18 Python audit tests passed, including timing, identity, provenance, regrading, rolling windows and revision-order tests. Go tests passed for cmd/rotationaudit, internal/replay and internal/rotation. Bash daily syntax and git whitespace checks passed. PowerShell execution and hosted GitHub Actions are not validated locally.
+
+## Dec. 11 continuation: recovered replay and component comparisons
+
+Recovered GitHub workflow artifact `model-run-48779295226-1` (artifact 16520296517), including its retained `run_evidence/stats_2026.jsonl`, immutable replay decisions and matching checkpoints. Replayed with `-before 2026-12-11`. All 4,972 accepted V5 questions reproduced across 1,390 player-games and 17 dates; 123 captures were not yet on completed dates, and 185 lacked matching verified final data. No provenance or reproducibility failures were reported. The earlier missing-input finding described the checkout, not the retained artifacts.
+
+The checked-in historical V4 Lab deliberately ends on Nov. 21; do not relabel those questions as V5. The frontend now explicitly identifies that historical comparison and directs readers to the independent V5 evidence. Coverage inventory now counts V5-specific replay inputs rather than letting unrelated policy files hide a V5 gap.
+
+Added four fixed V5 component comparisons to the private rotation report: baseline, frozen minutes changes only, frozen rate changes only, and full V5. All variants share the exact verified questions, frozen model, quote and model/book weight. Reports include log loss, Brier, stat error and paired gain versus baseline with date-clustered uncertainty. Preserve the full minutes-distribution transformation, rather than substituting only its mean. The existing public export allowlist does not expose these new private fields.
+
+| Stat | Full V5 log-loss gain vs baseline | Date-clustered SE |
+| --- | ---: | ---: |
+| Assists | +0.000703 | 0.001048 |
+| Points | +0.000515 | 0.001601 |
+| Rebounds | -0.000265 | 0.000708 |
+| Threes | +0.000666 | 0.000760 |
+
+None of those component gains is clear relative to its uncertainty. V5 minutes MAE is 4.11 versus baseline 4.02. Rebounds minutes-only scoring worsens log loss by 0.000574; rate-only improves it by 0.000284, both uncertain. This does not justify disabling absence features globally. Test a predeclared minutes refinement on future dates rather than promoting the best-looking historical slice.
+
+Latest posted-forecast rolling cohort through Dec. 10: 7-day 96/167 (57.5%) versus 61.6% forecast; 14-day 210/387 (54.3%) versus 61.6%; 30-day 388/707 (54.9%) versus 61.4%. Seven-day points unders: 15/34 (44.1%) versus 60.3% forecast. Eight threes are still too few for a selection conclusion. Posted-question and all-replay populations are different and must not be mixed.
+
+Validation on the continuation: 19 Python audit tests, six public V5 export tests, full `go test ./...`, 38 frontend tests and the frontend build passed; component tests verify exact frozen-policy reconstruction, equal question/date counts, deterministic aggregates and no-op score invariance. The prior commit’s hosted Audit integrity checks also passed (run 48211439446). This commit still requires hosted CI. Production predictions and weak leans remain unchanged.
