@@ -9,7 +9,7 @@ import argparse
 import json
 import math
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 POLICY = 'v22-half-minutes-v1'
@@ -153,7 +153,8 @@ def evaluate(rows, frozen):
         except (KeyError, ValueError, TypeError, AttributeError):
             rejected += 1
     cohort = list(valid.values())
-    result = dict(policy=POLICY, researchOnly=True, historical=metrics(cohort),
+    result = dict(policy=POLICY, researchOnly=True, generatedAt=datetime.now(timezone.utc).isoformat(),
+                  through=max((r["date"] for r in cohort), default=None), historical=metrics(cohort),
                   prospective=metrics(list(prospective.values())), byStat={}, bySide={}, lossDiagnostics=breakdown(cohort), pointsUnderSlices=points_under_slices(cohort),
                   invalidQuestions=invalid, rejectedForwardCaptures=rejected,
                   note='Historical comparisons are exploratory, not independent validation. Exact-quote posted is a subset of earliest replay decisions, not the public record. Signed components are accounting decompositions, not causal absence effects. Leans and production selections are unchanged.')
@@ -178,7 +179,7 @@ def main():
     result = evaluate(rows, frozen)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n', encoding='utf-8')
-    print(f"V2.2 minutes study: {result['historical']['questions']} historical / {result['prospective']['questions']} verified forward questions; {args.out}")
+    print(f"V2.2 minutes study through {result['through']}: {result['historical']['questions']} historical / {result['prospective']['questions']} verified forward questions; {args.out}")
 
 
 if __name__ == '__main__':
