@@ -5,6 +5,8 @@ on:
       - 'scripts/v22_minutes_points.py'
       - 'scripts/test_v22_minutes_points.py'
       - 'internal/v22shadow/**'
+      - 'internal/rateupgrade/**'
+      - 'cmd/rateupgrade/**'
       - 'scripts/v22_rolling_audit.py'
       - 'scripts/test_v22_rolling_audit.py'
       - 'scripts/daily.ps1'
