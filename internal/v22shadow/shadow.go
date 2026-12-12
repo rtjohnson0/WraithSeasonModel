@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"propsmodel/internal/predictor"
+	"propsmodel/internal/rateupgrade"
 	"propsmodel/internal/replay"
 	"propsmodel/internal/rotation"
 	"time"
@@ -39,17 +40,18 @@ func SourceID(r replay.Record) string {
 }
 
 type Forecast struct {
-	Policy           string  `json:"policy"`
-	CapturedAt       string  `json:"capturedAt"`
-	SourceID         string  `json:"sourceID"`
-	ModelID          string  `json:"modelID"`
-	Date             string  `json:"date"`
-	Tip              string  `json:"tip"`
-	BaseMinutes      float64 `json:"baseMinutes"`
-	LiveMinutes      float64 `json:"liveMinutes"`
-	CandidateMinutes float64 `json:"candidateMinutes"`
-	LiveOver         float64 `json:"liveOver"`
-	CandidateOver    float64 `json:"candidateOver"`
+	RateUpgrade      *rateupgrade.Result `json:"rateUpgrade,omitempty"`
+	Policy           string              `json:"policy"`
+	CapturedAt       string              `json:"capturedAt"`
+	SourceID         string              `json:"sourceID"`
+	ModelID          string              `json:"modelID"`
+	Date             string              `json:"date"`
+	Tip              string              `json:"tip"`
+	BaseMinutes      float64             `json:"baseMinutes"`
+	LiveMinutes      float64             `json:"liveMinutes"`
+	CandidateMinutes float64             `json:"candidateMinutes"`
+	LiveOver         float64             `json:"liveOver"`
+	CandidateOver    float64             `json:"candidateOver"`
 }
 
 func Probability(r replay.Record, p predictor.Pred) (float64, error) {
@@ -89,7 +91,7 @@ func Build(r replay.Record, base, live predictor.Pred, now time.Time) (Forecast,
 	if source == "" {
 		return f, fmt.Errorf("unserializable capture")
 	}
-	return Forecast{Policy, now.UTC().Format(time.RFC3339Nano), source, r.ModelID, r.Date, r.Tip, base.Minutes, live.Minutes, candidate.Minutes, r.P1, cp}, nil
+	return Forecast{Policy: Policy, CapturedAt: now.UTC().Format(time.RFC3339Nano), SourceID: source, ModelID: r.ModelID, Date: r.Date, Tip: r.Tip, BaseMinutes: base.Minutes, LiveMinutes: live.Minutes, CandidateMinutes: candidate.Minutes, LiveOver: r.P1, CandidateOver: cp}, nil
 }
 
 // Save creates a new immutable run file. A repeated timestamp fails rather than
