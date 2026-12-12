@@ -5,12 +5,14 @@
     "testDays": 0,
     "byStat": null
   },
-  "at": "2026-12-12T07:20:16Z",
+  "at": "2026-12-12T22:14:53Z",
   "through": "2026-12-11",
   "config": "pregame-7af6e4",
   "modelVersion": 6,
   "accepted": 44,
-  "excluded": {},
+  "excluded": {
+    "not_completed_date": 1496
+  },
   "slices": [
     {
       "stat": "all",
