@@ -16,6 +16,12 @@ class FastPregamePathTests(unittest.TestCase):
         self.assertIn("data/stats_", script)
         self.assertIn("go run ./cmd/pull snapshot", script)
 
+    def test_cached_v2_settlement_runs_before_new_picks_and_off_night_exit(self):
+        script=(ROOT / "scripts/fast_pregame.sh").read_text()
+        self.assertIn("go run ./cmd/v2 settle",script)
+        self.assertLess(script.index("go run ./cmd/v2 settle"),script.index('schedule.get("games") == []'))
+        self.assertLess(script.index("go run ./cmd/v2 settle"),script.index("go run ./cmd/predict"))
+
     def test_fast_predict_skips_only_non_selection_scenarios(self):
         script = (ROOT / "scripts/fast_pregame.sh").read_text(encoding="utf-8")
         self.assertIn('-fastdetails', script)

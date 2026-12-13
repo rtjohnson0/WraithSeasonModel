@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fast pregame path. Reuse the most recent cached season/tracking/model state.
-# Never downloads an entire season, backfills odds, retrains, or runs audits.
+# Never downloads an entire season, backfills odds, retrains, or runs historical audits.
 # Fresh injuries, prices and lines remain mandatory for a valid pick update.
 set -euo pipefail
 export PYTHONUTF8=1
@@ -18,6 +18,11 @@ echo "== FAST: verify cached season stats and trained model =="
 test -s "data/stats_${season}.jsonl" || { echo "Cached season stats absent; run full Daily once to seed data before using Fast." >&2; exit 1; }
 test -s data/model.json || { echo "Missing trained model; run the full Daily/bootstrap." >&2; exit 1; }
 test -s data/calibration.json || { echo "Missing calibration; run the full Daily/bootstrap." >&2; exit 1; }
+
+echo "== FAST: grade V2 singles and combos from cached final box scores =="
+# No download/backfill: reconcile only complete, identity-checked full-game finals.
+# Run before the empty-slate exit so yesterday's combos still get graded off-night.
+go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retained"
 
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
