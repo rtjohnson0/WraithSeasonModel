@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import Board, { Seg } from './Board.jsx'
 import Combos from './Combos.jsx'
-import Record from './Record.jsx'
+import Record, { Table, ResultList } from './Record.jsx'
+import { statLabel } from './format.js'
 import GamePace from './GamePace.jsx'
 import { v2MarketSource } from './v2MarketSource.js'
 
 // The challenger model: the same board, combos and record pages, fed with V2's plays and results.
 export default function V2({ site }) {
   const [tab, setTab] = useState('board')
+  const [recordType, setRecordType] = useState('singles')
   const v2 = site.v2
   if (!v2) {
     return (
@@ -39,7 +41,18 @@ export default function V2({ site }) {
       </section>
       {tab === 'board' && <Board site={view} />}
       {tab === 'combos' && <Combos site={view} />}
-      {tab === 'record' && <Record site={view} />}
+      {tab === 'record' && <>
+        <Seg label="V2 results" value={recordType} onChange={setRecordType} options={[["singles","Player props"],["combos","Combo results"]]}/>
+        {recordType === 'singles' && <Record site={view} />}
+        {recordType === 'combos' && <section className="record" aria-label="V2 combo results">
+          <h2>V2 combo results</h2>
+          <p className="small">PRA, PR, PA and RA are graded against each player's full-game final totals. This combo record is separate from the V2 singles record. Research comparisons remain tracked at zero stake.</p>
+          {v2.combos?.rows?.length ? <>
+            <Table rows={v2.combos.rows.map(r=>({...r,name:statLabel[r.name] || r.name}))}/>
+            <ResultList rows={v2.combos.recent || []}/>
+          </> : <p className="notice">No verified V2 combo results yet. Logged pregame combos are graded when matching final stats are available; missing finals remain pending.</p>}
+        </section>}
+      </> }
       {tab === 'games' && <GamePace site={site} />}
     </div>
   )
