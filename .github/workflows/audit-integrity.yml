@@ -16,7 +16,7 @@ on:
       - 'site/src/primaryModel*'
       - 'site/src/PrimaryRecord.jsx'
       - 'site/src/PrimaryGames.jsx'
-      - 'site/src/V3.jsx'
+      - 'site/src/V3*.jsx'
       - 'scripts/v22_rolling_audit.py'
       - 'scripts/test_v22_rolling_audit.py'
       - 'scripts/daily.ps1'
