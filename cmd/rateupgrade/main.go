@@ -180,9 +180,11 @@ func main() {
 			}
 		}
 	}
-	prospective := map[string]*score{"minutesMAE": {}, "minutesLogLoss": {}, "pointsLogLoss": {}, "assistsLogLoss": {}}
+	prospective := map[string]*score{"minutesMAE": {}, "v3LogLoss": {}, "v3MinutesMAE": {}, "minutesLogLoss": {}, "pointsLogLoss": {}, "assistsLogLoss": {}}
 	seenForward := map[string]bool{}
-	scores := map[string]*score{"minutesLogLoss": {}, "minutesMAE": {}, "pointsLogLoss": {}, "assistsLogLoss": {}}
+	seenV3 := map[string]bool{}
+	seenV3Historical := map[string]bool{}
+	scores := map[string]*score{"v3LogLoss": {}, "v3MinutesMAE": {}, "minutesLogLoss": {}, "minutesMAE": {}, "pointsLogLoss": {}, "assistsLogLoss": {}}
 	seenM := map[string]bool{}
 	fits := map[string]rateupgrade.Model{}
 	keys := []string{}
@@ -228,6 +230,13 @@ func main() {
 		if grade.Result == "WIN" {
 			y = 1
 		}
+		if result.V3Prediction != nil {
+			scores["v3LogLoss"].add(r.Date, loss(r.P1, y), loss(result.V3Over, y))
+			if !seenV3Historical[key] {
+				scores["v3MinutesMAE"].add(r.Date, math.Abs(minutes-live.Minutes), math.Abs(minutes-result.V3Prediction.Minutes))
+				seenV3Historical[key] = true
+			}
+		}
 		if result.MinutesActive {
 			scores["minutesLogLoss"].add(r.Date, loss(r.P1, y), loss(result.MinutesOver, y))
 		}
@@ -236,6 +245,13 @@ func main() {
 			tip, _ := time.Parse(time.RFC3339Nano, r.Tip)
 			if ec == nil && !captured.Before(at) && captured.Before(tip) && f.Date == r.Date && f.Tip == r.Tip && rateupgrade.ValidateFrozen(r, *f.RateUpgrade) {
 				x := *f.RateUpgrade
+				if x.V3Policy == rateupgrade.V3Policy && x.V3Prediction != nil {
+					prospective["v3LogLoss"].add(r.Date, loss(r.P1, y), loss(x.V3Over, y))
+					if !seenV3[key] {
+						prospective["v3MinutesMAE"].add(r.Date, math.Abs(minutes-live.Minutes), math.Abs(minutes-x.V3Prediction.Minutes))
+						seenV3[key] = true
+					}
+				}
 				if x.MinutesActive {
 					prospective["minutesLogLoss"].add(r.Date, loss(r.P1, y), loss(x.MinutesOver, y))
 					if !seenForward[key] {

@@ -10,14 +10,19 @@ import (
 	"time"
 )
 
+const V3Policy = "v3-minutes-location-v1"
+
 type Result struct {
-	Prediction                                predictor.Pred `json:"prediction"`
-	Policy                                    string         `json:"policy"`
-	Minutes                                   float64        `json:"minutes"`
-	Mean                                      float64        `json:"mean"`
-	MinutesOver                               float64        `json:"minutesOver"`
-	PointsOver                                float64        `json:"pointsOver"`
-	AssistOver                                float64        `json:"assistOver"`
+	V3Policy                                  string          `json:"v3Policy,omitempty"`
+	V3Prediction                              *predictor.Pred `json:"v3Prediction,omitempty"`
+	V3Over                                    float64         `json:"v3Over,omitempty"`
+	Prediction                                predictor.Pred  `json:"prediction"`
+	Policy                                    string          `json:"policy"`
+	Minutes                                   float64         `json:"minutes"`
+	Mean                                      float64         `json:"mean"`
+	MinutesOver                               float64         `json:"minutesOver"`
+	PointsOver                                float64         `json:"pointsOver"`
+	AssistOver                                float64         `json:"assistOver"`
 	MinutesActive, PointsActive, AssistActive bool
 	Fit                                       Model                  `json:"fit"`
 	Assist                                    opportunity.CountModel `json:"assist"`
@@ -30,6 +35,16 @@ func Compute(r replay.Record, live predictor.Pred, fit Model, count opportunity.
 		return Result{}, e
 	}
 	out := Result{Prediction: p, Policy: Policy, Minutes: p.Minutes, Mean: p.Mean(r.Stat), MinutesOver: over, PointsOver: r.P1, AssistOver: r.P1, MinutesActive: fit.MinutesActive, Fit: fit}
+	if fit.MinutesActive {
+		location := fit.MinutesLocation(live, r.Row.G.PlayerID)
+		vp, err := blendProbability(r, location)
+		if err != nil {
+			return out, err
+		}
+		out.V3Policy = V3Policy
+		out.V3Prediction = &location
+		out.V3Over = vp
+	}
 	if r.Stat == data.Points {
 		out.PointsOver = fit.CalibratePoints(r.P1)
 		out.PointsActive = fit.PointsActive
@@ -83,6 +98,15 @@ func ValidateFrozen(r replay.Record, x Result) bool {
 	}
 	if x.MinutesActive != x.Fit.MinutesActive || x.PointsActive != (r.Stat == data.Points && x.Fit.PointsActive) {
 		return false
+	}
+	if x.V3Policy != "" {
+		if x.V3Policy != V3Policy || x.V3Prediction == nil || !finite(x.V3Over) {
+			return false
+		}
+		p, e := blendProbability(r, *x.V3Prediction)
+		if e != nil || math.Abs(p-x.V3Over) > 1e-9 {
+			return false
+		}
 	}
 	if x.Policy != Policy || x.Fit.Before != r.Date || !finite(x.Minutes) || x.Minutes < 0 || x.Minutes > 48 || x.Minutes != x.Prediction.Minutes {
 		return false

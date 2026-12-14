@@ -139,7 +139,7 @@ func (m Model) CalibratePoints(p float64) float64 {
 
 // Minutes uses pooled projected-workload error and a heavily shrunk player
 // residual. The correction is bounded, and rate assumptions are untouched.
-func (m Model) Minutes(p predictor.Pred, player int) predictor.Pred {
+func (m Model) MinutesLocation(p predictor.Pred, player int) predictor.Pred {
 	if !m.MinutesActive {
 		return p
 	}
@@ -149,7 +149,16 @@ func (m Model) Minutes(p predictor.Pred, player int) predictor.Pred {
 	shift := (personal.Sum + 20*prior) / float64(personal.N+20)
 	shift = math.Max(-1.5, math.Min(1.5, shift))
 	target := math.Max(0, math.Min(48, p.Minutes+shift))
-	out := p.WithTargetMinutes(target)
+	return p.WithTargetMinutes(target)
+}
+func (m Model) Minutes(p predictor.Pred, player int) predictor.Pred {
+	if !m.MinutesActive {
+		return p
+	}
+	out := m.MinutesLocation(p, player)
+	target := out.Minutes
+	b := m.Buckets[bucket(p.Minutes)]
+	prior := b.Sum / float64(b.N+50)
 	// Earlier residual dispersion widens a too-narrow distribution, with 100
 	// pseudo-observations preserving its existing variance. Never collapse tails.
 	variance := 0.

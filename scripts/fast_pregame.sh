@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fast pregame path. Reuse the most recent cached season/tracking/model state.
-# Never downloads an entire season, backfills odds, retrains, or runs historical audits.
+# Never downloads an entire season, backfills odds, or retrains the prop model.
+# The bounded game step reuses a recent study, or tries to seed it if absent.
 # Fresh injuries, prices and lines remain mandatory for a valid pick update.
 set -euo pipefail
 export PYTHONUTF8=1
@@ -23,6 +24,7 @@ echo "== FAST: grade V2 singles and combos from cached final box scores =="
 # No download/backfill: reconcile only complete, identity-checked full-game finals.
 # Run before the empty-slate exit so yesterday's combos still get graded off-night.
 go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retained"
+go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
 
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
@@ -71,5 +73,6 @@ echo "== FAST: refresh live moneyline, spread and totals =="
 # Refresh ONLY whole-game odds immediately before game model evaluation.
 timeout 120s go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; game markets stay empty rather than using stale prices"
 go run ./cmd/games
+timeout 120s go run ./cmd/gamepace -fast || echo "V2 game model unavailable; no retired forecast substituted"
 
 echo "== FAST: current boards generated; cached training/history unchanged =="

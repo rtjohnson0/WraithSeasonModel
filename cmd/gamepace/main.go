@@ -27,6 +27,7 @@ type evidence struct {
 func main() {
 	dir := flag.String("data", "data", "data directory")
 	date := flag.String("date", "", "slate date, Eastern")
+	fast := flag.Bool("fast", false, "reuse a recent earlier-date residual study; still fit and log current pregame forecasts")
 	audit := flag.Bool("audit", false, "write monthly pregame point-error study only")
 	out := flag.String("out", "run_evidence/game-pace", "study output directory")
 	flag.Parse()
@@ -43,7 +44,16 @@ func main() {
 	}
 	games, excluded := gamepace.Build(rows)
 	samples, state := gamepace.Samples(games, *date)
-	study := gamepace.MonthlyReplay(samples, *date)
+	study, cacheOK := cachedStudy(*dir, *date)
+	if *fast && cacheOK {
+		fmt.Printf("Reusing game residual study through %s; fitting current forecasts separately\n", study.Before)
+	}
+	if !*fast || !cacheOK {
+		study = gamepace.MonthlyReplay(samples, *date)
+		if !*audit {
+			saveStudy(*dir, study)
+		}
+	}
 	report := map[string]any{"study": study, "excluded": excluded, "note": "Possessions are estimated from complete box scores. Monthly fits use earlier dates and earlier projected workloads. This study does not reconstruct historical injuries or validate sportsbook edge."}
 	baseline := pairedBaseline(rows, study.Replays)
 	report["pairedBaseline"] = baseline
@@ -175,7 +185,7 @@ func main() {
 		g.TotalLow = f.Total - 1.28155*model.TotalSigma
 		g.TotalHigh = f.Total + 1.28155*model.TotalSigma
 		quotes := []gameboard.Quote{}
- empiricalCache:=map[float64]gamepace.MarginDistribution{}
+		empiricalCache := map[float64]gamepace.MarginDistribution{}
 		for _, q := range g.Quotes {
 			if !fresh(q, asof, tip) || len(q.Sides) != 2 {
 				continue
@@ -183,9 +193,14 @@ func main() {
 			var ph, pa, push float64
 			switch q.Market {
 			case "spread":
-				alternative,exists:=empiricalCache[q.Line]
- if !exists {alternative=gamepace.EmpiricalMargin(study.Replays,*date,f.Margin,q.Line);empiricalCache[q.Line]=alternative}
-				if alternative.Available { ctx.EmpiricalSpreads=append(ctx.EmpiricalSpreads,gamepace.EmpiricalSpread{Book:q.Book,Line:q.Line,Distribution:alternative}) }
+				alternative, exists := empiricalCache[q.Line]
+				if !exists {
+					alternative = gamepace.EmpiricalMargin(study.Replays, *date, f.Margin, q.Line)
+					empiricalCache[q.Line] = alternative
+				}
+				if alternative.Available {
+					ctx.EmpiricalSpreads = append(ctx.EmpiricalSpreads, gamepace.EmpiricalSpread{Book: q.Book, Line: q.Line, Distribution: alternative})
+				}
 				ph, pa, push = gameboard.TotalProb(f.Margin, model.MarginSigma, -q.Line)
 			case "total":
 				ph, pa, push = gameboard.TotalProb(f.Total, model.TotalSigma, q.Line)
