@@ -90,3 +90,10 @@ forecast_audit/
 !data/gamechallenger.json
 !data/gamepace_picklog.jsonl
 !data/gamepace_settled.jsonl
+
+# Independent V3 frozen test predictions and verifiable records.
+!data/v3_forecasts.jsonl
+!data/v3_settled.jsonl
+!data/v3_gamepicklog.jsonl
+!data/v3_gamesettled.jsonl
+!data/v3_gameboard.json

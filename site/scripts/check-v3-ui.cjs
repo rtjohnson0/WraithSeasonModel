@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+const site=path.resolve(__dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'v3-ui-'));
+process.env.NODE_PATH=path.join(site,'node_modules');require('module').Module._initPaths();
+const React=require('react'),{act}=React,{JSDOM}=require('jsdom'),esbuild=require('esbuild');
+const dom=new JSDOM('<div id="root"></div>',{url:'https://preview.test/#/v3'});
+global.window=dom.window;global.document=dom.window.document;global.navigator=dom.window.navigator;global.IS_REACT_ACT_ENVIRONMENT=true;
+const {createRoot}=require('react-dom/client');
+esbuild.buildSync({entryPoints:[path.join(site,'src/V3.jsx')],outfile:path.join(temp,'V3.cjs'),bundle:true,platform:'node',format:'cjs',jsx:'automatic',packages:'external',loader:{'.scss':'empty'}});
+const V3=require(path.join(temp,'V3.cjs')).default,root=createRoot(document.getElementById('root'));
+const row=(id,tier,result,actual)=>({entry:{player:'Stephen Curry',team:'GSW',player_id:id,game_id:7,stat:'points',date:'2026-12-14',tip:'2026-12-14T23:00:00Z',logged_at:'2026-12-14T18:00:00Z',side:'OVER',line:20.5,prob:.57,proj_mean:22,proj_min:33,odds:-110,book:'test',tier},result,actual,variants:{minutes:.54,context:.55,opportunity:.56,full:.57},opportunityGames:[0,0,6,10],matchupGames:10,trainingN:120});
+const source={v2:{record:{wins:999},board:{date:'2026-12-14'}},v3:{policy:'v3-opportunity-v1',props:[row(1,'PAPER','WIN',25),row(2,'LEAN','LOSS',19)],combos:[{...row(1,'LEAN','PENDING'),entry:{...row(1,'LEAN','PENDING').entry,stat:'pr'}}],games:[],scores:[],ablations:[],losses:{}}};
+const click=text=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent===text);assert(b,text);act(()=>b.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));};
+act(()=>root.render(React.createElement(V3,{site:source})));
+assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');assert.equal(document.querySelectorAll('.v3-pick').length,2);assert.equal(document.querySelectorAll('.v3-pick .player-portrait img').length,2);assert.equal(document.querySelector('.v3-pick details').open,false);
+click('Main paper tests');assert.equal(document.querySelectorAll('.v3-pick').length,1);click('All directions + leans');assert.equal(document.querySelectorAll('.v3-pick').length,2);click('Combos');assert.equal(document.querySelectorAll('.v3-pick').length,1);assert.equal(document.querySelector('.v3-summary strong').textContent,'0–0');click('ML · Spreads · O/U');assert.equal(document.querySelectorAll('.game-record-summary article').length,3);
+act(()=>root.render(React.createElement(V3,{site:{v2:source.v2}})));assert(document.body.textContent.includes('waiting for its first eligible pregame capture'));assert(!document.body.textContent.includes('999'));
+act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI: isolated records, props/combos/games tabs, leans, images, empty state and closed disclosures passed.');

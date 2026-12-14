@@ -17,7 +17,7 @@ const PAGES = [
   ['record', 'Record'],
   ['games', 'Game markets'],
   ['ingame', 'In-Game'], 
-  ['v3', 'V3 development'],
+  ['v3', 'V3 testing'],
   ['about', 'How it works'],
 ]
 
@@ -109,7 +109,7 @@ export default function App() {
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
-        {page === 'v3' && <V3 />}
+        {page === 'v3' && <V3 site={site} />}
         {site && page === 'ingame' && <InGame site={site} />}
         {site && page === 'about' && <About site={primary || site} />}
       </main>

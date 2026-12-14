@@ -111,8 +111,8 @@ func main() {
 	// static endpoint is introduced for private deployments.
 	if raw, e := os.ReadFile(filepath.Join(*dir, "halftime.json")); e == nil {
 		var live struct {
-			Schema int `json:"schema"`
-			Date string `json:"date"`
+			Schema     int    `json:"schema"`
+			Date       string `json:"date"`
 			CapturedAt string `json:"capturedAt"`
 		}
 		if json.Unmarshal(raw, &live) == nil && live.Schema == 1 && live.Date == *date {
@@ -186,6 +186,9 @@ func main() {
 		site.V2 = nil
 	}
 	enrichMatchups(&site, *dir)
+	if err := attachV3(&site, *dir, *date); err != nil {
+		fmt.Println("V3 record export unavailable; primary V2 retained:", err)
+	}
 	// Source-only deployments must not replace a published slate with missing state.
 	// Use only the exact previously published board, never a best historical line.
 	if snapshot == nil {

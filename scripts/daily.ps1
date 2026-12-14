@@ -77,6 +77,7 @@ Run "V2.2 minutes and points diagnostic" { python scripts/v22_minutes_points.py 
 Run "V2.2 rate and learned minutes comparison" { go run ./cmd/rateupgrade } -Optional
 Run "game lines"                   { go run ./cmd/games } -Optional
 Run "separate game challenger"     { go run ./cmd/gamepace } -Optional
+Run "V3 test and separate record" { go run ./cmd/v3 } -Optional
 
 Write-Host ""
 Write-Host "Done. Props: data\picks_<date>.csv   Game lines: data\gamepicks_<date>.csv"

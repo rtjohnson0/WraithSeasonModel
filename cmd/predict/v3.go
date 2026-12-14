@@ -1,0 +1,93 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"propsmodel/internal/bets"
+	"propsmodel/internal/predictor"
+	"propsmodel/internal/props"
+	"propsmodel/internal/replay"
+	"propsmodel/internal/v3"
+	"time"
+)
+
+// Combos use only actual paired combo quotes and the same player's frozen V2
+// features. A missing combo quote never becomes a sum of single-stat lines.
+func v3Sources(records []replay.Record, lines []props.Line) []replay.Record {
+	out := append([]replay.Record(nil), records...)
+	players := map[[2]int]replay.Record{}
+	for _, r := range records {
+		players[[2]int{r.Row.G.GameID, r.Row.G.PlayerID}] = r
+	}
+	views := props.MarketViews(lines)
+	best := map[props.MarketKey]replay.Record{}
+	for _, l := range lines {
+		if !l.Stat.IsCombo() || l.OverOdds == 0 || l.UnderOdds == 0 {
+			continue
+		}
+		r, ok := players[[2]int{l.GameID, l.PlayerID}]
+		if !ok {
+			continue
+		}
+		k := props.MarketKey{Game: l.GameID, Player: l.PlayerID, Stat: string(l.Stat)}
+		view := views[k]
+		r.Stat = l.Stat
+		r.Line = l.Line
+		r.Book = l.Vendor
+		r.QuoteAt = l.CapturedAt
+		r.UpdatedAt = l.UpdatedAt
+		r.OverOdds = l.OverOdds
+		r.UnderOdds = l.UnderOdds
+		r.BookCount = view.Books
+		r.Market = bets.MarketOver(l.OverOdds, l.UnderOdds)
+		old, exists := best[k]
+		if !exists || math.Abs(l.Line-view.Median) < math.Abs(old.Line-view.Median) || (math.Abs(l.Line-view.Median) == math.Abs(old.Line-view.Median) && l.Vendor < old.Book) {
+			best[k] = r
+		}
+	}
+	for _, r := range best {
+		out = append(out, r)
+	}
+	return out
+}
+func captureV3(dir string, m *predictor.Model, records []replay.Record, combos []props.Line) (int, int, error) {
+	if len(records) == 0 {
+		return 0, 0, nil
+	}
+	start := time.Now().UTC()
+	engine, e := v3.New(dir, records[0].Date, m, start)
+	if e != nil {
+		return 0, 0, e
+	}
+	var rows []v3.Forecast
+	skipped := 0
+	for _, r := range v3Sources(records, combos) {
+		f, e := engine.Build(r, time.Now().UTC())
+		if e != nil {
+			skipped++
+			continue
+		}
+		f.LoggedAt = time.Now().UTC().Format(time.RFC3339Nano)
+		if !v3.Valid(f) {
+			skipped++
+			continue
+		}
+		rows = append(rows, f)
+	}
+	v3.Rank(rows)
+	completed := time.Now().UTC().Format(time.RFC3339Nano)
+	ready := rows[:0]
+	for _, f := range rows {
+		f.LoggedAt = completed
+		if v3.Valid(f) {
+			ready = append(ready, f)
+		} else {
+			skipped++
+		}
+	}
+	n, e := v3.Append(dir, ready)
+	if e != nil {
+		return n, skipped, fmt.Errorf("V3 capture: %w", e)
+	}
+	return n, skipped, nil
+}

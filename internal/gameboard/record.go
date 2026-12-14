@@ -19,28 +19,29 @@ import (
 // Decision freezes the first visible pregame direction and exact quote per game/market.
 // Leans stay separate from selected plays; neither can be relabelled after the result.
 type Decision struct {
-	BookCount  int               `json:"bookCount,omitempty"`
-	RawProb    float64           `json:"rawProb,omitempty"`
-	MarketProb float64           `json:"marketProb,omitempty"`
-	Context    *gamepace.Context `json:"context,omitempty"`
-	Policy     string            `json:"policy,omitempty"`
-	Date       string            `json:"date"`
-	At         string            `json:"at"`
-	GameID     int               `json:"game_id"`
-	HomeID     int               `json:"home_id"`
-	AwayID     int               `json:"away_id"`
-	Home       string            `json:"home"`
-	Away       string            `json:"away"`
-	Tip        string            `json:"tip"`
-	Market     string            `json:"market"`
-	Side       string            `json:"side"`
-	Line       float64           `json:"line"`
-	Odds       int               `json:"odds"`
-	Book       string            `json:"book"`
-	QuoteAt    string            `json:"quote_at"`
-	UpdatedAt  string            `json:"updated_at"`
-	Prob       float64           `json:"prob"`
-	Tier       string            `json:"tier"`
+	Calibration *gamepace.MarketFit `json:"calibration,omitempty"`
+	BookCount   int                 `json:"bookCount,omitempty"`
+	RawProb     float64             `json:"rawProb,omitempty"`
+	MarketProb  float64             `json:"marketProb,omitempty"`
+	Context     *gamepace.Context   `json:"context,omitempty"`
+	Policy      string              `json:"policy,omitempty"`
+	Date        string              `json:"date"`
+	At          string              `json:"at"`
+	GameID      int                 `json:"game_id"`
+	HomeID      int                 `json:"home_id"`
+	AwayID      int                 `json:"away_id"`
+	Home        string              `json:"home"`
+	Away        string              `json:"away"`
+	Tip         string              `json:"tip"`
+	Market      string              `json:"market"`
+	Side        string              `json:"side"`
+	Line        float64             `json:"line"`
+	Odds        int                 `json:"odds"`
+	Book        string              `json:"book"`
+	QuoteAt     string              `json:"quote_at"`
+	UpdatedAt   string              `json:"updated_at"`
+	Prob        float64             `json:"prob"`
+	Tier        string              `json:"tier"`
 }
 type Result struct {
 	Decision
@@ -95,6 +96,26 @@ func writeJSONL[T any](path string, rows []T) error {
 }
 func decisionKey(d Decision) string { return fmt.Sprintf("%s/%d/%s", d.Date, d.GameID, d.Market) }
 func validDecision(d Decision) bool {
+	if d.Policy == "v3-game-calibration-v1" {
+		if d.Calibration == nil || d.BookCount < 3 || d.RawProb <= 0 || d.RawProb >= 1 || !finiteDecision(d.RawProb) || d.Calibration.Through >= d.Date {
+			return false
+		}
+		p := d.RawProb
+		if d.Side == d.Away || d.Side == "Under" {
+			p = 1 - p
+		}
+		if d.Calibration.Ready {
+			p = d.Calibration.Cal.Apply(p, .5)
+		} else if d.Calibration.Cal.Intercept != 0 || d.Calibration.Cal.Slope != 1 || d.Calibration.Cal.Market != 0 {
+			return false
+		}
+		if d.Side == d.Away || d.Side == "Under" {
+			p = 1 - p
+		}
+		if !finiteDecision(p) || math.Abs(p-d.Prob) > 1e-8 {
+			return false
+		}
+	}
 	at, a := time.Parse(time.RFC3339Nano, d.At)
 	tip, b := time.Parse(time.RFC3339Nano, d.Tip)
 	q, c := time.Parse(time.RFC3339Nano, d.QuoteAt)
@@ -146,7 +167,7 @@ func Log(dir string, s Snapshot, hi, edge float64) error {
 				tier = "CHECK"
 			}
 			d := Decision{Policy: s.Policy, Date: s.Date, At: s.At, GameID: g.ID, HomeID: g.HomeID, AwayID: g.AwayID, Home: g.Home, Away: g.Away, Tip: g.Tip, Market: market, Side: chosen.Label, Line: best.Line, Odds: chosen.Odds, Book: best.Book, QuoteAt: best.QuoteAt, UpdatedAt: best.SourceUpdatedAt, Prob: chosen.Conditional, Tier: tier}
-			if s.Policy == gamepace.Policy {
+			if s.Policy == gamepace.Policy || s.Policy == "v3-game-calibration-v1" {
 				if d.Tier == "PICK" {
 					d.Tier = "PAPER"
 				} // challenger estimates never become selected stakes
@@ -154,6 +175,10 @@ func Log(dir string, s Snapshot, hi, edge float64) error {
 				d.RawProb = chosen.Raw
 				d.MarketProb = chosen.Market
 				d.Context = g.PaceContext
+				if s.Policy == "v3-game-calibration-v1" {
+					fit := s.Calibration[market]
+					d.Calibration = &fit
+				}
 			}
 			if validDecision(d) && !seen[decisionKey(d)] {
 				rows = append(rows, d)
@@ -181,7 +206,7 @@ type finalRow struct {
 
 // Settle uses the provider's explicit final game scores, never sums an incomplete player download.
 func Settle(dir string) error {
-	for _, p := range []string{"legacy", team.CurrentGamePolicy, gamepace.Policy} {
+	for _, p := range []string{"legacy", team.CurrentGamePolicy, gamepace.Policy, "v3-game-calibration-v1"} {
 		log, settled := recordFiles(p)
 		if err := settleFiles(dir, log, settled); err != nil {
 			return err
@@ -322,6 +347,9 @@ func LoadResults(dir string) ([]Result, error) {
 }
 
 func recordFiles(policy string) (string, string) {
+	if policy == "v3-game-calibration-v1" {
+		return "v3_gamepicklog.jsonl", "v3_gamesettled.jsonl"
+	}
 	if policy == gamepace.Policy {
 		return "gamepace_picklog.jsonl", "gamepace_settled.jsonl"
 	}
@@ -347,3 +375,14 @@ func LoadPreviousResults(dir string) ([]Result, error) {
 	}
 	return readJSONL[Result](filepath.Join(dir, "gamesettled.jsonl"))
 }
+
+// SettlePolicy refreshes one independent record without reprocessing other models.
+func SettlePolicy(dir, policy string) error {
+	if policy != "legacy" && policy != team.CurrentGamePolicy && policy != gamepace.Policy && policy != "v3-game-calibration-v1" {
+		return fmt.Errorf("unknown game policy %s", policy)
+	}
+	log, settled := recordFiles(policy)
+	return settleFiles(dir, log, settled)
+}
+
+func finiteDecision(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }

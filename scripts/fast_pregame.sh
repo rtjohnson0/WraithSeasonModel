@@ -24,6 +24,7 @@ echo "== FAST: grade V2 singles and combos from cached final box scores =="
 # No download/backfill: reconcile only complete, identity-checked full-game finals.
 # Run before the empty-slate exit so yesterday's combos still get graded off-night.
 go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retained"
+go run ./cmd/v3 -settle || echo "V3 settlement unavailable; record remains pending"
 go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
 
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
@@ -74,5 +75,7 @@ echo "== FAST: refresh live moneyline, spread and totals =="
 timeout 120s go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; game markets stay empty rather than using stale prices"
 go run ./cmd/games
 timeout 120s go run ./cmd/gamepace -fast || echo "V2 game model unavailable; no retired forecast substituted"
+
+go run ./cmd/v3 || echo "V3 game capture unavailable; V2 remains active"
 
 echo "== FAST: current boards generated; cached training/history unchanged =="

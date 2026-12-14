@@ -1,0 +1,212 @@
+package v3
+
+import (
+	"fmt"
+	"math"
+	"path/filepath"
+	"propsmodel/internal/bets"
+	"propsmodel/internal/combo"
+	"propsmodel/internal/data"
+	"propsmodel/internal/feat"
+	"propsmodel/internal/model"
+	"propsmodel/internal/opportunity"
+	"propsmodel/internal/picklog"
+	"propsmodel/internal/predictor"
+	"propsmodel/internal/rateupgrade"
+	"propsmodel/internal/replay"
+	"propsmodel/internal/rotation"
+	"propsmodel/internal/settlement"
+	"propsmodel/internal/v22shadow"
+	"sort"
+	"time"
+)
+
+type Engine struct {
+	Earlier     map[int][]data.PlayerGame
+	Opportunity *opportunity.Index
+	Minutes     rateupgrade.Model
+	Learned     Learned
+	m           *predictor.Model
+	at          time.Time
+}
+
+func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
+	history, fetches, e := rateupgrade.LoadHistory(dir)
+	if e != nil {
+		return nil, e
+	}
+	rows, e := data.LoadStatsResearchDir(dir)
+	if e != nil {
+		return nil, e
+	}
+	var available []data.PlayerGame
+	earlier := map[int][]data.PlayerGame{}
+	for _, g := range rows {
+		stamp, e := time.Parse(time.RFC3339Nano, fetches[[2]int{g.GameID, g.PlayerID}])
+		if e == nil && stamp.Before(at) && g.Date < date && g.SourceFinal && g.BoxScoreComplete && g.AnalyticsReady && g.Minutes > 0 {
+			available = append(available, g)
+			earlier[g.PlayerID] = append(earlier[g.PlayerID], g)
+		}
+	}
+	for p := range earlier {
+		sort.Slice(earlier[p], func(i, j int) bool {
+			a, b := earlier[p][i], earlier[p][j]
+			if a.Date != b.Date {
+				return a.Date < b.Date
+			}
+			return a.GameID < b.GameID
+		})
+	}
+	ix, e := opportunity.Load(dir, available)
+	if e != nil {
+		return nil, e
+	}
+	ix.AsOf = at
+	frozen, e := Read[Forecast](filepath.Join(dir, LogFile))
+	if e != nil {
+		return nil, e
+	}
+	finals, e := settlement.Load(dir)
+	if e != nil {
+		return nil, e
+	}
+	boxes := map[[2]int]data.PlayerGame{}
+	for _, g := range available {
+		boxes[[2]int{g.GameID, g.PlayerID}] = g
+	}
+	training := map[string]*Training{}
+	for _, f := range frozen {
+		if f.Date >= date || !Valid(f) || data.Stat(f.Stat).IsCombo() {
+			continue
+		}
+		g := finals.Grade(f.Entry, 0)
+		stamp, er := time.Parse(time.RFC3339Nano, g.SourceFetchedAt)
+		box, ok := boxes[[2]int{f.GameID, f.PlayerID}]
+		if !g.Verified() || er != nil || !stamp.Before(at) || !ok || box.Date != f.Date {
+			continue
+		}
+		k := fmt.Sprintf("%s/%d/%d", f.Date, f.GameID, f.PlayerID)
+		r := training[k]
+		if r == nil {
+			r = &Training{Key: k, Date: f.Date, X: f.Context.Features, LocationMinutes: f.LocationMinutes, ActualMinutes: box.Minutes, Rate: f.LiveRate}
+			training[k] = r
+		}
+		s := data.StatIndex(data.Stat(f.Stat))
+		r.Actual[s] = g.Actual
+		r.Known[s] = true
+	}
+	var train []Training
+	for _, r := range training {
+		train = append(train, *r)
+	}
+	sort.Slice(train, func(i, j int) bool { return train[i].Key < train[j].Key })
+	return &Engine{earlier, ix, rateupgrade.Fit(history, date, at), Fit(train, date), m, at}, nil
+}
+func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
+	var q model.Probs
+	var e error
+	if s.IsCombo() {
+		q, e = combo.Simulate(p, combo.Default, 2000, int64(player)*1000003+int64(game)).ProbOver(s, line)
+	} else {
+		q, e = p.ProbOver(s, line)
+	}
+	return clamp(blend*q.Over+(1-blend)*market, .01, .99), e
+}
+
+// Build uses the exact checkpoint, quote and pregame V2 rotation. Existing
+// absence/defense effects remain in live; only separately versioned tests differ.
+func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
+	empty := Forecast{}
+	if len(r.Row.X) != len(feat.CommonSpecs) {
+		return empty, fmt.Errorf("V3 feature schema mismatch")
+	}
+	for k := range r.Row.S {
+		if len(r.Row.S[k]) != len(feat.StatSpecs[k]) {
+			return empty, fmt.Errorf("V3 stat schema mismatch")
+		}
+	}
+	at, ea := time.Parse(time.RFC3339Nano, r.At)
+	tip, et := time.Parse(time.RFC3339Nano, r.Tip)
+	if e.m.TrainedBefore == "" || e.m.TrainedBefore >= r.Date || r.SelectionPolicy != rotation.GuardedPolicy || r.Rotation == nil || r.Rotation.Policy != rotation.GuardedPolicy || r.Date != e.Learned.Before || r.Row.G.Date != r.Date || ea != nil || et != nil || at.After(e.at) || !completed.Before(tip) || completed.Before(e.at) || r.Period != "game" {
+		return empty, fmt.Errorf("ineligible V3 source")
+	}
+	base := e.m.Forecast(r.Row.Features(), predictor.Adjustments{})
+	live := r.Policy.Apply(base)
+	baseline, err := price(live, r.Stat, r.Line, r.Market, r.BlendWeight, r.Row.G.GameID, r.Row.G.PlayerID)
+	if err != nil {
+		return empty, err
+	}
+	if !r.Stat.IsCombo() && math.Abs(baseline-r.P1) > 1e-8 {
+		return empty, fmt.Errorf("V2 reproduction mismatch")
+	}
+	c := Context{Role: role(r.Row.G.Pos)}
+	c.MatchupResidual, c.MatchupGames = matchup(e.Earlier, r)
+	for k, s := range data.Stats {
+		c.Counts[k] = e.Opportunity.FitCount(r.Row.G.PlayerID, s, r.Date)
+	}
+	c.Features = features(r, live, c)
+	location := e.Minutes.MinutesLocation(live, r.Row.G.PlayerID)
+	contextual := e.Learned.Apply(location, c.Features)
+	preds := map[string]predictor.Pred{"minutes": location, "context": contextual, "opportunity": opportunityPrediction(location, base, live, c.Counts), "full": opportunityPrediction(contextual, base, live, c.Counts)}
+	variants := map[string]float64{}
+	for name, p := range preds {
+		v, er := price(p, r.Stat, r.Line, r.Market, r.BlendWeight, r.Row.G.GameID, r.Row.G.PlayerID)
+		if er != nil || !finite(v) {
+			return empty, fmt.Errorf("invalid V3 probability")
+		}
+		variants[name] = v
+	}
+	side, prob, odds := "OVER", variants["full"], r.OverOdds
+	if prob < .5 {
+		side, prob, odds = "UNDER", 1-prob, r.UnderOdds
+	}
+	mean := preds["full"].Mean(r.Stat)
+	if r.Stat.IsCombo() {
+		mean = 0
+		for _, s := range r.Stat.Parts() {
+			mean += preds["full"].Mean(s)
+		}
+	}
+	tier := "LEAN"
+	if (variants["minutes"]-.5)*(variants["full"]-.5) < 0 {
+		tier = "CHECK"
+	}
+	f := Forecast{Entry: picklog.Entry{LoggedAt: completed.UTC().Format(time.RFC3339Nano), Date: r.Date, GameID: r.Row.G.GameID, PlayerID: r.Row.G.PlayerID, Player: r.Row.G.Name, Team: r.Row.G.TeamAbbr, Stat: string(r.Stat), Side: side, Line: r.Line, Odds: odds, Book: r.Book, Prob: prob, ProbRaw: prob, ProjMean: mean, ProjMin: preds["full"].Minutes, Tier: tier, Tip: r.Tip, QuoteAt: r.QuoteAt, SourceUpdatedAt: r.UpdatedAt, Period: "game", AuditVersion: 2, BookCount: r.BookCount, Edge: prob - bets.Implied(odds), Why: "V3 test: minutes, learned context and opportunity mix; 0 units"}, Policy: Policy, SourceID: v22shadow.SourceID(r), ModelID: r.ModelID, FitBefore: e.Learned.Before, BaselineOver: baseline, MarketOver: r.Market, Blend: r.BlendWeight, LiveRate: live.Rate, LocationMinutes: location.Minutes, Context: c, Variants: variants, Distributions: preds, TrainingN: e.Learned.N}
+	if !Valid(f) {
+		return empty, fmt.Errorf("V3 capture rejected")
+	}
+	return f, nil
+}
+
+// Rank fixes a small main test slate, preserving every other eligible lean.
+// Probability comes first; sensitivity across variants penalizes fragile picks.
+func Rank(rows []Forecast) {
+	sort.SliceStable(rows, func(i, j int) bool {
+		score := func(f Forecast) float64 {
+			lo, hi := 1., 0.
+			for _, p := range f.Variants {
+				lo = math.Min(lo, p)
+				hi = math.Max(hi, p)
+			}
+			return f.Prob - .5*(hi-lo)
+		}
+		a, b := score(rows[i]), score(rows[j])
+		if a != b {
+			return a > b
+		}
+		return key(rows[i]) < key(rows[j])
+	})
+	used := map[string]int{}
+	for i := range rows {
+		r := &rows[i]
+		kind := "single"
+		if data.Stat(r.Stat).IsCombo() {
+			kind = "combo"
+		}
+		k := fmt.Sprintf("%d/%s", r.GameID, kind)
+		if r.Tier != "CHECK" && r.Prob >= .55 && used[k] < 2 {
+			r.Tier = "PAPER"
+			used[k]++
+		}
+	}
+}

@@ -392,3 +392,16 @@ func (ix *Index) ActualMinutes(e picklog.Entry) (float64, bool) {
 	}
 	return data.ParseMinutes(ix.rows[key{e.GameID, e.PlayerID}].raw.Min), true
 }
+
+// VerifiedMinutes exposes workload only after the same identity and provenance
+// checks used to grade the exact frozen question have passed.
+func (ix *Index) VerifiedMinutes(e picklog.Entry) (float64, bool) {
+	if !ix.Grade(e, 0).Verified() {
+		return 0, false
+	}
+	b, ok := ix.rows[key{e.GameID, e.PlayerID}]
+	if !ok {
+		return 0, false
+	}
+	return data.ParseMinutes(b.raw.Min), true
+}

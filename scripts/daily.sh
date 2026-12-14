@@ -29,6 +29,7 @@ go run ./cmd/combos settle || echo "combo settle skipped"
 go run ./cmd/games -settle || echo "game settlement unavailable"
 go run ./cmd/lines || echo "lines report skipped"
 go run ./cmd/v2 settle || echo "v2 settle skipped"
+go run ./cmd/v3 -settle || echo "V3 settlement unavailable; pending record retained"
 go run ./cmd/comboaudit -policy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}" || echo "Combo diagnostic unavailable; forecasts unchanged"
 go run ./cmd/comboaudit -singles -policy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}" -out run_evidence/v2-singles-audit/report.json || echo "V2 single-stat diagnostic unavailable"
 python3 scripts/v22_rolling_audit.py || echo "Rolling V2 diagnostic unavailable; forecasts unchanged"
@@ -71,6 +72,7 @@ python3 scripts/phase3_v2_shadow.py || echo "Phase 3 shadow unavailable; product
 go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; stale prices remain ineligible"
 go run ./cmd/games || echo "game lines skipped"
 go run ./cmd/gamepace || echo "Game challenger unavailable; original game board retained"
+go run ./cmd/v3 || echo "V3 game capture/settlement unavailable; no historical forecasts invented"
 
 go run ./cmd/quarter || echo "quarter comparisons unavailable; full-game data was not substituted"
 

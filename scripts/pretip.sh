@@ -33,6 +33,7 @@ python3 scripts/phase3_v2_shadow.py || echo "Phase 3 shadow unavailable; product
 go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; stale prices remain ineligible"
 go run ./cmd/games || echo "game lines skipped"
 go run ./cmd/gamepace || echo "Game challenger unavailable; original game board retained"
+go run ./cmd/v3 || echo "V3 game capture/settlement unavailable; no historical forecasts invented"
 
 go run ./cmd/quarter || echo "quarter comparisons unavailable; full-game data was not substituted"
 

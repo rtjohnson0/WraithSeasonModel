@@ -867,6 +867,7 @@ func main() {
 			_, fallbackRecords = scoreRotationSingles(shadow, m, b, lines, games, teamOf, rowFor, statuses, *date, *v2Weight, *maxGap, runAt)
 		}
 	}
+	var v3ComboLines []props.Line
 	var comboWatch []scored
 	var comboPlays []scored
 	var comboSummary comboStats
@@ -886,6 +887,7 @@ func main() {
 		}
 		comboLines, _ = props.ReconcileBooks(freshCombos)
 		comboLines, _ = props.FilterConsensus(comboLines, *minMarketBooks, *maxMarketGap)
+		v3ComboLines = comboLines
 		var cs comboStats
 		direct, directOK := eval.LoadCalibration(filepath.Join(*dir, "combocalibration.json"))
 		directOK = directOK && direct.EvidencePolicy == eval.ComboEvidencePolicy && direct.Config == config && direct.ModelVersion == m.Version && direct.TrainedBefore != "" && direct.TrainedBefore < *date
@@ -1005,10 +1007,14 @@ func main() {
 			rules.EdgeBar = 0
 		}
 		if rotations != nil {
- _,settledFile:=rotation.Files(rotations.policy())
- history,err:=picklog.LoadSettled(filepath.Join(*dir,settledFile))
- if err!=nil { fatal(fmt.Errorf("V2 evidence: %w",err)) };v2gates=rotationConfidence(history,*date);rules.Gates=v2gates
- }
+			_, settledFile := rotation.Files(rotations.policy())
+			history, err := picklog.LoadSettled(filepath.Join(*dir, settledFile))
+			if err != nil {
+				fatal(fmt.Errorf("V2 evidence: %w", err))
+			}
+			v2gates = rotationConfidence(history, *date)
+			rules.Gates = v2gates
+		}
 		var drops V2Drops
 		v2Plays, drops = v2Select(v2all, rules)
 		captureSelection(rotationRecords, v2all, v2Plays, rules)
@@ -1158,6 +1164,12 @@ func main() {
 				fatal(err)
 			}
 			if rotations.policy() == rotation.GuardedPolicy {
+				n3, skipped3, e3 := captureV3(*dir, m, rotationRecords, v3ComboLines)
+				if e3 != nil {
+					fmt.Println("note: V3 capture unavailable:", e3)
+				} else {
+					fmt.Printf("V3: %d new frozen questions, %d ineligible; V2 unchanged.\n", n3, skipped3)
+				}
 				n, skipped, err := captureV22Shadow(*dir, m, rotationRecords, time.Now().UTC())
 				if err != nil {
 					fmt.Println("note: V2.2 shadow capture unavailable:", err)
