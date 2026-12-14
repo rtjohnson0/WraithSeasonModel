@@ -78,6 +78,8 @@ export default function App() {
     }
   }, [])
 
+  useEffect(()=>{if(page==='v3'&&window.innerWidth<=650){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
+
   const primary=primaryModel(site)
   return (
     <>
