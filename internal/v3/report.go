@@ -25,6 +25,8 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	Revision         string             `json:"revision,omitempty"`
+	Upgrade          *Upgrade           `json:"upgrade,omitempty"`
 	Analysis         *CardAnalysis      `json:"analysis,omitempty"`
 	Entry            picklog.Entry      `json:"entry"`
 	Result           string             `json:"result"`
@@ -36,6 +38,7 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+	Diagnostics *Diagnostics        `json:"diagnostics,omitempty"`
 	Policy      string              `json:"policy"`
 	Date        string              `json:"date"`
 	GeneratedAt string              `json:"generatedAt"`
@@ -113,7 +116,10 @@ func ReportFor(dir, date string) (Report, error) {
 		if display.Source == nil {
 			display.Source = recovered[f.SourceID]
 		}
-		p := PublicPick{Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		p := PublicPick{Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		if f.Upgrade != nil {
+			p.Revision = f.Upgrade.Revision
+		}
 		for k, c := range f.Context.Counts {
 			p.OpportunityGames[k] = c.Games
 		}
@@ -128,7 +134,7 @@ func ReportFor(dir, date string) (Report, error) {
 		} else {
 			out.Props = append(out.Props, p)
 		}
-		names := []string{category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
+		names := []string{category + "/revision/" + p.Revision, category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
 		bin := "50-55"
 		if f.Prob >= .7 {
 			bin = "70+"
@@ -154,6 +160,13 @@ func ReportFor(dir, date string) (Report, error) {
 				scores[name] = &Score{Name: name}
 			}
 			addScore(scores[name], f, g, f.Variants["full"], f.BaselineOver)
+		}
+		if u := f.Upgrade; u != nil {
+			n := category + "/previous_v3"
+			if abl[n] == nil {
+				abl[n] = &Score{Name: n}
+			}
+			addScore(abl[n], f, g, u.LegacyOver, f.BaselineOver)
 		}
 		for variant, p := range f.Variants {
 			name := category + "/" + variant
@@ -248,6 +261,9 @@ func ReportFor(dir, date string) (Report, error) {
 		}
 	}
 	out.Games = games
+	if ds, err := ReadDiagnostics(dir); err == nil && ds.Date <= date {
+		out.Diagnostics = ds
+	}
 	out.GameBoard, e = gameboard.LoadNamed(dir, date, "v3_gameboard.json")
 	return out, e
 }

@@ -100,11 +100,20 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 	if e != nil {
 		return e
 	}
+	actuals, e := gameActuals(dir, date, now)
+	if e != nil {
+		return e
+	}
+	scoreFit := GuardScoreModels(FitScoreModels(rows, actuals, date, now), StudyScoreModels(rows, actuals, now))
+	ownResults, e := gameboard.LoadPolicyResults(dir, GamePolicy)
+	if e != nil {
+		return e
+	}
 	fits := map[string]Calibration{}
 	for _, market := range []string{"moneyline", "spread", "total"} {
-		fits[market] = FitGames(append([]gameboard.Result(nil), rows...), market, date, now)
+		fits[market] = fitNewGameCalibration(ownResults, market, date, now)
 	}
-	out := gameboard.Snapshot{Policy: GamePolicy, Date: date, At: now.UTC().Format(time.RFC3339Nano), Note: "V3 test: per-market earlier-result calibration over V2 pace, lineup and efficiency estimates. Identity calibration until 80 verified games and 14 dates per market. All plays are paper or leans; no claim of improvement.", Z: map[string]float64{}}
+	out := gameboard.Snapshot{Policy: GamePolicy, Date: date, At: now.UTC().Format(time.RFC3339Nano), Note: "V3 score revision v2: separate margin and total corrections, possession/efficiency residuals where covered, and earlier-error scales. Moneyline and spreads share the margin distribution. Independent probability calibration uses only this revision; identity until 80 verified games and 14 dates. All plays are paper or leans.", Z: map[string]float64{}}
 	out.Calibration = map[string]gamepace.MarketFit{}
 	for market, c := range fits {
 		out.Calibration[market] = gamepace.MarketFit{N: c.N, Dates: c.Days, Through: c.Through, Ready: c.Active, Cal: eval.Cal{Intercept: c.Intercept, Slope: c.Slope}}
@@ -114,6 +123,11 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 		if et != nil || !now.Before(tip) {
 			continue
 		}
+		evidence := scoreFit.Evidence(g)
+		if !evidence.Valid(date) {
+			continue
+		}
+		g.ForecastModel = evidence
 		quotes := []gameboard.Quote{}
 		for _, q := range g.Quotes {
 			at, ea := time.Parse(time.RFC3339Nano, q.QuoteAt)
@@ -125,7 +139,11 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 			if !ok {
 				continue
 			}
-			p := q.Sides[0].Conditional
+			if (q.Market == "total" && (q.Sides[0].Label != "Over" || q.Sides[1].Label != "Under")) || (q.Market != "total" && (q.Sides[0].Label != g.Home || q.Sides[1].Label != g.Away)) {
+				continue
+			}
+			p, push := evidence.FirstSideProbability(q.Market, q.Line)
+			modelP := p
 			baseline := [2]float64{q.Sides[0].Conditional, q.Sides[1].Conditional}
 			if !finite(p) || p <= 0 || p >= 1 {
 				continue
@@ -133,14 +151,23 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 			if c.Active {
 				p = logistic(c.Intercept + c.Slope*logit(p))
 			}
-			push := q.Sides[0].Push
 			q.Sides = gameboard.Pair([2]string{q.Sides[0].Label, q.Sides[1].Label}, [2]int{q.Sides[0].Odds, q.Sides[1].Odds}, [2]float64{p * (1 - push), (1 - p) * (1 - push)}, push)
 			for i := range q.Sides {
 				q.Sides[i].Raw = baseline[i]
+				q.Sides[i].Model = modelP
+				if i == 1 {
+					q.Sides[i].Model = 1 - modelP
+				}
 				q.Sides[i].Edge = q.Sides[i].Conditional - bets.Implied(q.Sides[i].Odds)
 			}
 			quotes = append(quotes, q)
 		}
+		g.Margin = evidence.Margin
+		g.Total = evidence.Total
+		g.HomeScore = (g.Total + g.Margin) / 2
+		g.AwayScore = (g.Total - g.Margin) / 2
+		g.TotalLow = g.Total - 1.28*evidence.TotalSigma
+		g.TotalHigh = g.Total + 1.28*evidence.TotalSigma
 		g.Quotes = quotes
 		if len(quotes) > 0 {
 			out.Games = append(out.Games, g)

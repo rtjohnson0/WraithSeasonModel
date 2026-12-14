@@ -25,8 +25,8 @@ export function marketSummary(rows=[]){
  const paired=finals.filter(r=>prob(r.prob)&&prob(r.rawProb)),marketPaired=paired.filter(r=>prob(r.marketProb))
  const score=(rs,field)=>rs.length?rs.reduce((s,r)=>s+loss(r[field],r.result==='WIN'?1:0),0)/rs.length:null
  const brier=paired.length?paired.reduce((s,r)=>s+(r.prob-(r.result==='WIN'?1:0))**2,0)/paired.length:null
- const shared=finals.filter(r=>{const f=r.context?.forecast;return finite(f?.Margin)&&finite(f?.Total)&&f.Total>0})
- const error=r=>r.market==='total'?r.homeScore+r.awayScore-r.context.forecast.Total:r.homeScore-r.awayScore-r.context.forecast.Margin
+ const shared=finals.filter(r=>{const f=r.forecastModel||r.context?.forecast;return finite(f?.Margin)&&finite(f?.Total)&&f.Total>0})
+ const error=r=>r.market==='total'?r.homeScore+r.awayScore-(r.forecastModel||r.context.forecast).Total:r.homeScore-r.awayScore-(r.forecastModel||r.context.forecast).Margin
  const baselineBrier=paired.length?paired.reduce((s,r)=>s+(r.rawProb-(r.result==='WIN'?1:0))**2,0)/paired.length:null
  const changed=paired.filter(r=>r.rawProb<.5),baselineWins=paired.filter(r=>r.rawProb>=.5?r.result==='WIN':r.result==='LOSS').length
  return {n:finals.length,wins,losses:finals.length-wins,rate:finals.length?wins/finals.length:null,pending:rows.filter(r=>['PENDING','REVIEW'].includes(r.result)).length,pushes:rows.filter(r=>r.result==='PUSH').length,days:new Set(finals.map(r=>r.date)).size,paired:paired.length,pairedDays:new Set(paired.map(r=>r.date)).size,v3Loss:score(paired,'prob'),v2Loss:score(paired,'rawProb'),bookLoss:score(marketPaired,'marketProb'),bookN:marketPaired.length,bookV3Loss:score(marketPaired,'prob'),brier,baselineBrier,pairedWins:paired.filter(r=>r.result==='WIN').length,v2Wins:baselineWins,changed:changed.length,changedWins:changed.filter(r=>r.result==='WIN').length,errorN:shared.length,mae:shared.length?shared.reduce((s,r)=>s+Math.abs(error(r)),0)/shared.length:null,bias:shared.length?shared.reduce((s,r)=>s+error(r),0)/shared.length:null}

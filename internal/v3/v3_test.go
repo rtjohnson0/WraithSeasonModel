@@ -320,7 +320,7 @@ func TestV3GameCaptureAndRecordNeverChangeV2(t *testing.T) {
 		}
 		quotes = append(quotes, gameboard.Quote{Market: market, Book: "test", Line: line, QuoteAt: "2026-12-10T17:59:00Z", SourceUpdatedAt: "2026-12-10T17:58:00Z", Tip: "2026-12-10T23:00:00Z", BookCount: 3, Sides: gameboard.Pair(labels, [2]int{-110, -110}, [2]float64{.6, .4}, 0)})
 	}
-	source := gameboard.Snapshot{Policy: gamepace.Policy, Date: "2026-12-10", At: now.Format(time.RFC3339), Games: []gameboard.Game{{ID: 7, HomeID: 1, AwayID: 2, Home: "BOS", Away: "NYK", Tip: "2026-12-10T23:00:00Z", Quotes: quotes}}}
+	source := gameboard.Snapshot{Policy: gamepace.Policy, Date: "2026-12-10", At: now.Format(time.RFC3339), Games: []gameboard.Game{{ID: 7, HomeID: 1, AwayID: 2, Home: "BOS", Away: "NYK", Tip: "2026-12-10T23:00:00Z", Margin: 10, Total: 210, HomeScore: 110, AwayScore: 100, Quotes: quotes}}}
 	source.SaveNamed(dir, "gamechallenger.json")
 	before, _ := os.ReadFile(filepath.Join(dir, "gamechallenger.json"))
 	if e := CaptureGames(dir, source.Date, func() time.Time { return now }); e != nil {

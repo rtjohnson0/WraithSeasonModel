@@ -23,6 +23,9 @@ import (
 )
 
 type Engine struct {
+	Lineups     LineupFit
+	Priors      [data.NStats]float64
+	cache       map[[2]int]Context
 	Names       map[int]string
 	Matchups    *matchupctx.Index
 	Earlier     map[int][]data.PlayerGame
@@ -78,6 +81,7 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 		boxes[[2]int{g.GameID, g.PlayerID}] = g
 	}
 	training := map[string]*Training{}
+	lineupTraining := map[string]*LineupTraining{}
 	for _, f := range frozen {
 		if f.Date >= date || !Valid(f) || data.Stat(f.Stat).IsCombo() {
 			continue
@@ -97,19 +101,33 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 		s := data.StatIndex(data.Stat(f.Stat))
 		r.Actual[s] = g.Actual
 		r.Known[s] = true
+		if u := f.Upgrade; u != nil && u.Revision == Revision && u.LineupKnown && len(u.LineupFeatures) == len(lineupNames) {
+			lr := lineupTraining[k]
+			if lr == nil {
+				lr = &LineupTraining{Key: k, Date: f.Date, X: u.LineupFeatures, Minutes: box.Minutes, Rate: u.LineupBaseRate}
+				lineupTraining[k] = lr
+			}
+			lr.Actual[s] = g.Actual
+			lr.Known[s] = true
+		}
 	}
 	var train []Training
 	for _, r := range training {
 		train = append(train, *r)
 	}
 	sort.Slice(train, func(i, j int) bool { return train[i].Key < train[j].Key })
+	lineupRows := []LineupTraining{}
+	for _, r := range lineupTraining {
+		lineupRows = append(lineupRows, *r)
+	}
+	sort.Slice(lineupRows, func(i, j int) bool { return lineupRows[i].Key < lineupRows[j].Key })
 	names := map[int]string{}
 	for _, g := range available {
 		if g.TeamAbbr != "" {
 			names[g.TeamID] = g.TeamAbbr
 		}
 	}
-	return &Engine{Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
+	return &Engine{Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
 func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
 	var q model.Probs
@@ -153,15 +171,35 @@ func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
 	if !r.Stat.IsCombo() && math.Abs(baseline-r.P1) > 1e-8 {
 		return empty, fmt.Errorf("V2 reproduction mismatch")
 	}
-	c := Context{Role: role(r.Row.G.Pos)}
-	c.MatchupResidual, c.MatchupGames = matchup(e.Earlier, r)
-	for k, s := range data.Stats {
-		c.Counts[k] = e.Opportunity.FitCount(r.Row.G.PlayerID, s, r.Date)
+	key := [2]int{r.Row.G.GameID, r.Row.G.PlayerID}
+	c, found := e.cache[key]
+	if !found {
+		c = Context{Role: role(r.Row.G.Pos)}
+		c.MatchupResidual, c.MatchupGames = matchup(e.Earlier, r)
+		for k, s := range data.Stats {
+			c.Counts[k] = e.Opportunity.FitCount(r.Row.G.PlayerID, s, r.Date)
+		}
+		if e.cache != nil {
+			e.cache[key] = c
+		}
 	}
 	c.Features = features(r, live, c)
-	location := e.Minutes.MinutesLocation(live, r.Row.G.PlayerID)
+	originalLocation := e.Minutes.MinutesLocation(live, r.Row.G.PlayerID)
+	legacy := opportunityPrediction(e.Learned.Apply(originalLocation, c.Features), base, live, c.Counts)
+	legacyOver, _ := price(legacy, r.Stat, r.Line, r.Market, r.BlendWeight, r.Row.G.GameID, r.Row.G.PlayerID)
+	location, workloadEvidence := workload(originalLocation, e.Earlier[r.Row.G.PlayerID], r)
 	contextual := e.Learned.Apply(location, c.Features)
-	preds := map[string]predictor.Pred{"minutes": location, "context": contextual, "opportunity": opportunityPrediction(location, base, live, c.Counts), "full": opportunityPrediction(contextual, base, live, c.Counts)}
+	lineupX, lineupKnown := lineupFeatures(e.Earlier, r)
+	fullBeforeLineup, oppEvidence := refinedOpportunity(e.Opportunity, r.Row.G.PlayerID, r.Date, e.Priors, contextual, base, live, c.Counts)
+	full, lineupActive := fullBeforeLineup, false
+	contextWithLineup := contextual
+	if lineupKnown {
+		full, lineupActive = e.Lineups.apply(fullBeforeLineup, lineupX)
+		contextWithLineup, _ = e.Lineups.apply(contextual, lineupX)
+	}
+	opportunityOnly, _ := refinedOpportunity(e.Opportunity, r.Row.G.PlayerID, r.Date, e.Priors, location, base, live, c.Counts)
+	preds := map[string]predictor.Pred{"minutes": location, "context": contextWithLineup, "opportunity": opportunityOnly, "full": full}
+	upgrade := &Upgrade{Revision: Revision, Workload: workloadEvidence, Opportunities: oppEvidence, LineupFeatures: lineupX, LineupKnown: lineupKnown, LineupN: e.Lineups.N, LineupActive: lineupActive, LineupBaseRate: fullBeforeLineup.Rate, LegacyDistribution: legacy, LegacyOver: legacyOver}
 	variants := map[string]float64{}
 	for name, p := range preds {
 		v, er := price(p, r.Stat, r.Line, r.Market, r.BlendWeight, r.Row.G.GameID, r.Row.G.PlayerID)
@@ -186,6 +224,7 @@ func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
 		tier = "CHECK"
 	}
 	f := Forecast{Entry: picklog.Entry{LoggedAt: completed.UTC().Format(time.RFC3339Nano), Date: r.Date, GameID: r.Row.G.GameID, PlayerID: r.Row.G.PlayerID, Player: r.Row.G.Name, Team: r.Row.G.TeamAbbr, Stat: string(r.Stat), Side: side, Line: r.Line, Odds: odds, Book: r.Book, Prob: prob, ProbRaw: prob, ProjMean: mean, ProjMin: preds["full"].Minutes, Tier: tier, Tip: r.Tip, QuoteAt: r.QuoteAt, SourceUpdatedAt: r.UpdatedAt, Period: "game", AuditVersion: 2, BookCount: r.BookCount, Edge: prob - bets.Implied(odds), Why: "V3 test: minutes, learned context and opportunity mix; 0 units"}, Policy: Policy, SourceID: v22shadow.SourceID(r), ModelID: r.ModelID, FitBefore: e.Learned.Before, BaselineOver: baseline, MarketOver: r.Market, Blend: r.BlendWeight, LiveRate: live.Rate, LocationMinutes: location.Minutes, Context: c, Variants: variants, Distributions: preds, TrainingN: e.Learned.N}
+	f.Upgrade = upgrade
 	f.Source = e.sourceDetails(r, completed)
 	if !Valid(f) {
 		return empty, fmt.Errorf("V3 capture rejected")

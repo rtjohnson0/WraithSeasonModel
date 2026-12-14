@@ -20,7 +20,8 @@ const LogFile = "v3_forecasts.jsonl"
 const SettledFile = "v3_settled.jsonl"
 
 type Forecast struct {
-	Source *SourceDetails `json:"sourceDetails,omitempty"`
+	Upgrade *Upgrade       `json:"upgrade,omitempty"`
+	Source  *SourceDetails `json:"sourceDetails,omitempty"`
 	picklog.Entry
 	Policy          string                    `json:"policy"`
 	SourceID        string                    `json:"sourceID"`
@@ -68,6 +69,20 @@ func Valid(f Forecast) bool {
 	for _, id := range []string{f.SourceID, f.ModelID} {
 		b, e := hex.DecodeString(id)
 		if e != nil || len(b) != 32 {
+			return false
+		}
+	}
+	if u := f.Upgrade; u != nil {
+		if !validUpgrade(u) {
+			return false
+		}
+		for _, x := range u.LineupFeatures {
+			if !finite(x) {
+				return false
+			}
+		}
+		q, e := price(u.LegacyDistribution, data.Stat(f.Stat), f.Line, f.MarketOver, f.Blend, f.GameID, f.PlayerID)
+		if e != nil || !finite(u.LegacyOver) || math.Abs(q-u.LegacyOver) > 1e-8 {
 			return false
 		}
 	}

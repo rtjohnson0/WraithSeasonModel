@@ -13,6 +13,7 @@ import (
 )
 
 type Side struct {
+	Model       float64 `json:"model,omitempty"`
 	Raw         float64 `json:"raw,omitempty"`
 	Label       string  `json:"label"`
 	Odds        int     `json:"odds"`
@@ -35,6 +36,7 @@ type Quote struct {
 	Sides           []Side  `json:"sides"`
 }
 type Game struct {
+	ForecastModel *ForecastEvidence `json:"forecastModel,omitempty"`
 	PaceContext   *gamepace.Context `json:"paceContext,omitempty"`
 	HomeID        int               `json:"homeId"`
 	AwayID        int               `json:"awayId"`
