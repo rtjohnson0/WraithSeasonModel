@@ -152,3 +152,29 @@ func TestFrozenMathCannotBeChangedOrPoisoned(t *testing.T) {
 		t.Fatal("accepted NaN")
 	}
 }
+
+func TestV3LocationOnlyRetainsSpreadWithoutExtraWidening(t *testing.T) {
+	at, _ := time.Parse(time.RFC3339, "2026-11-11T12:00:00Z")
+	m := Fit(training(), "2026-11-11", at)
+	p := prediction()
+	location := m.MinutesLocation(p, 0)
+	if location.Minutes <= p.Minutes || location.Rate != p.Rate || location.Alpha != p.Alpha {
+		t.Fatal("V3 changed rate assumptions")
+	}
+	shift := location.Minutes - p.Minutes
+	for i, n := range location.MinNodes {
+		if math.Abs((n-p.MinNodes[i])-shift) > 1e-8 {
+			t.Fatal("V3 widened distribution away from bounds")
+		}
+	}
+	r := replay.Record{Date: "2026-11-11", Stat: data.Points, Line: 18.5, Market: .5, BlendWeight: .5}
+	r.P1, _ = blendProbability(r, p)
+	result, e := Compute(r, p, m, opportunity.CountModel{})
+	if e != nil || result.V3Policy != V3Policy || result.V3Prediction == nil || !ValidateFrozen(r, result) {
+		t.Fatal(result, e)
+	}
+	result.V3Over += .1
+	if ValidateFrozen(r, result) {
+		t.Fatal("altered V3 probability accepted")
+	}
+}

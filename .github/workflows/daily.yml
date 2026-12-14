@@ -164,6 +164,14 @@ jobs:
             decisions-v2-${{ github.ref_name }}-
             decisions-v1-${{ github.ref_name }}-
 
+      - name: Restore V2 game residual study
+        if: steps.mode.outputs.active == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: data/gamepace_study.json
+          key: gamepace-study-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gamepace-study-v1-${{ github.ref_name }}-
+
       - name: Check API keys and trained files
         if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site'
         env:
@@ -305,6 +313,13 @@ jobs:
             data/value_shadow/picklog.jsonl
             data/value_shadow/settled.jsonl
           key: decisions-v3-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Retain V2 game residual study
+        if: always() && steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site'
+        uses: actions/cache/save@v4
+        with:
+          path: data/gamepace_study.json
+          key: gamepace-study-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save downloaded inputs
         if: always() && steps.mode.outputs.active == 'true'

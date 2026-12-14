@@ -19,6 +19,8 @@ class FastPregamePathTests(unittest.TestCase):
     def test_cached_v2_settlement_runs_before_new_picks_and_off_night_exit(self):
         script=(ROOT / "scripts/fast_pregame.sh").read_text()
         self.assertIn("go run ./cmd/v2 settle",script)
+        self.assertIn("go run ./cmd/games -settle",script)
+        self.assertIn("go run ./cmd/gamepace -fast",script)
         self.assertLess(script.index("go run ./cmd/v2 settle"),script.index('schedule.get("games") == []'))
         self.assertLess(script.index("go run ./cmd/v2 settle"),script.index("go run ./cmd/predict"))
 
@@ -39,7 +41,7 @@ class FastPregamePathTests(unittest.TestCase):
         self.assertLess(script.index("verify_pregame_injuries.py"),
                         script.index("go run ./cmd/predict"))
         self.assertLess(script.index("verify_pregame_injuries.py"),
-                        script.index("go run ./cmd/games"))
+                        script.index("go run ./cmd/games\n"))
         self.assertIn("set -euo pipefail", script)
 
     def test_manual_fast_and_scheduled_pretip_share_fast_route(self):

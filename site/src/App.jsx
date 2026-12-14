@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import Board from './Board.jsx'
-import Record from './Record.jsx'
+import Record from './PrimaryRecord.jsx'
 import Combos from './Combos.jsx'
-import V2 from './V2.jsx'
-import V21Lab from './V21Lab.jsx'
+import V3 from './V3.jsx'
+import PrimaryGames from './PrimaryGames.jsx'
+import {primaryModel,resolvePage} from './primaryModel.js'
 import InGame from './InGame.jsx'
 import About from './About.jsx'
 
@@ -14,15 +15,14 @@ const PAGES = [
   ['board', 'Board'],
   ['combos', 'Combos'],
   ['record', 'Record'],
-  ['v2', 'V2 test'],
+  ['games', 'Game markets'],
   ['ingame', 'In-Game'], 
-  ['lab', 'V2.1 Lab'],
+  ['v3', 'V3 development'],
   ['about', 'How it works'],
 ]
 
 function pageFromHash() {
-  const h = window.location.hash.replace('#/', '').replace('#', '')
-  return PAGES.some(([id]) => id === h) ? h : 'board'
+  return resolvePage(window.location.hash)
 }
 
 export default function App() {
@@ -78,6 +78,7 @@ export default function App() {
     }
   }, [])
 
+  const primary=primaryModel(site)
   return (
     <>
       <header className="top">
@@ -103,13 +104,14 @@ export default function App() {
       <main>
         {error && <div className="notice" role="alert"><p>{error}</p>{accessRequired && <a className="whop-access" href={WHOP_URL} target="_blank" rel="noopener noreferrer">Open WraithSznBets on Whop ↗</a>}</div>}
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
-        {site && page === 'board' && <Board site={site} />}
-        {site && page === 'combos' && <Combos site={site} />}
-        {site && page === 'record' && <Record site={site} />}
-        {site && page === 'v2' && <V2 site={site} />}
-        {site && page === 'lab' && <V21Lab />}
+        {site && !primary && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
+        {primary && page === 'board' && <Board site={primary} />}
+        {primary && page === 'combos' && <Combos site={primary} />}
+        {primary && page === 'record' && <Record site={primary} />}
+        {primary && page === 'games' && <PrimaryGames site={primary} />}
+        {page === 'v3' && <V3 />}
         {site && page === 'ingame' && <InGame site={site} />}
-        {site && page === 'about' && <About site={site} />}
+        {site && page === 'about' && <About site={primary || site} />}
       </main>
 
       <footer className="foot">
