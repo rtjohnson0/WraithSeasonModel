@@ -1,6 +1,7 @@
 package v3
 
 import (
+	"fmt"
 	"math"
 	"path/filepath"
 	"propsmodel/internal/data"
@@ -214,6 +215,33 @@ func ReportFor(dir, date string) (Report, error) {
 	if e != nil {
 		return out, e
 	}
+	// Newly captured game decisions may not have a settlement row until the next
+	// refresh. Show them immediately as pending; never infer a win or a loss.
+	logged, err := Read[gameboard.Decision](filepath.Join(dir, "v3_gamepicklog.jsonl"))
+	if err != nil {
+		return out, err
+	}
+	gameKeys := map[string]bool{}
+	games := []gameboard.Result{}
+	gameKey := func(d gameboard.Decision) string { return fmt.Sprintf("%s/%d/%s", d.Date, d.GameID, d.Market) }
+	for _, r := range out.Games {
+		if r.Policy == GamePolicy {
+			if !gameboard.ValidDecision(r.Decision) {
+				r.Result = "REVIEW"
+				r.Units = 0
+				r.Reason = "Invalid frozen game decision provenance"
+			}
+			games = append(games, r)
+			gameKeys[gameKey(r.Decision)] = true
+		}
+	}
+	for _, d := range logged {
+		if d.Policy == GamePolicy && gameboard.ValidDecision(d) && !gameKeys[gameKey(d)] {
+			games = append(games, gameboard.Result{Decision: d, Result: "PENDING", Reason: "Waiting for verified final game scores"})
+			gameKeys[gameKey(d)] = true
+		}
+	}
+	out.Games = games
 	out.GameBoard, e = gameboard.LoadNamed(dir, date, "v3_gameboard.json")
 	return out, e
 }

@@ -326,6 +326,15 @@ func TestV3GameCaptureAndRecordNeverChangeV2(t *testing.T) {
 	if e := CaptureGames(dir, source.Date, func() time.Time { return now }); e != nil {
 		t.Fatal(e)
 	}
+	pending, err := ReportFor(dir, source.Date)
+	if err != nil || len(pending.Games) != 3 {
+		t.Fatal("new game decisions missing before first settlement", pending.Games, err)
+	}
+	for _, r := range pending.Games {
+		if r.Result != "PENDING" || r.Units != 0 {
+			t.Fatal("ungraded game counted as a result", r)
+		}
+	}
 	after, _ := os.ReadFile(filepath.Join(dir, "gamechallenger.json"))
 	if string(before) != string(after) {
 		t.Fatal("changed V2 source")
@@ -341,6 +350,15 @@ func TestV3GameCaptureAndRecordNeverChangeV2(t *testing.T) {
 	for _, r := range rows {
 		if r.Policy != GamePolicy || r.Result != "WIN" || r.Tier == "PICK" {
 			t.Fatal(r)
+		}
+	}
+	graded, err := ReportFor(dir, source.Date)
+	if err != nil || len(graded.Games) != 3 {
+		t.Fatal("duplicated pending and settled game questions", graded.Games, err)
+	}
+	for _, r := range graded.Games {
+		if r.Result != "WIN" {
+			t.Fatal("settled result lost", r)
 		}
 	}
 	v2, _ := gameboard.LoadPolicyResults(dir, gamepace.Policy)
