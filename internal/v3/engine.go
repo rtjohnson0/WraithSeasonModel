@@ -8,6 +8,7 @@ import (
 	"propsmodel/internal/combo"
 	"propsmodel/internal/data"
 	"propsmodel/internal/feat"
+	matchupctx "propsmodel/internal/matchup"
 	"propsmodel/internal/model"
 	"propsmodel/internal/opportunity"
 	"propsmodel/internal/picklog"
@@ -22,6 +23,8 @@ import (
 )
 
 type Engine struct {
+	Names       map[int]string
+	Matchups    *matchupctx.Index
 	Earlier     map[int][]data.PlayerGame
 	Opportunity *opportunity.Index
 	Minutes     rateupgrade.Model
@@ -100,7 +103,13 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 		train = append(train, *r)
 	}
 	sort.Slice(train, func(i, j int) bool { return train[i].Key < train[j].Key })
-	return &Engine{earlier, ix, rateupgrade.Fit(history, date, at), Fit(train, date), m, at}, nil
+	names := map[int]string{}
+	for _, g := range available {
+		if g.TeamAbbr != "" {
+			names[g.TeamID] = g.TeamAbbr
+		}
+	}
+	return &Engine{Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
 func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
 	var q model.Probs
@@ -177,6 +186,7 @@ func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
 		tier = "CHECK"
 	}
 	f := Forecast{Entry: picklog.Entry{LoggedAt: completed.UTC().Format(time.RFC3339Nano), Date: r.Date, GameID: r.Row.G.GameID, PlayerID: r.Row.G.PlayerID, Player: r.Row.G.Name, Team: r.Row.G.TeamAbbr, Stat: string(r.Stat), Side: side, Line: r.Line, Odds: odds, Book: r.Book, Prob: prob, ProbRaw: prob, ProjMean: mean, ProjMin: preds["full"].Minutes, Tier: tier, Tip: r.Tip, QuoteAt: r.QuoteAt, SourceUpdatedAt: r.UpdatedAt, Period: "game", AuditVersion: 2, BookCount: r.BookCount, Edge: prob - bets.Implied(odds), Why: "V3 test: minutes, learned context and opportunity mix; 0 units"}, Policy: Policy, SourceID: v22shadow.SourceID(r), ModelID: r.ModelID, FitBefore: e.Learned.Before, BaselineOver: baseline, MarketOver: r.Market, Blend: r.BlendWeight, LiveRate: live.Rate, LocationMinutes: location.Minutes, Context: c, Variants: variants, Distributions: preds, TrainingN: e.Learned.N}
+	f.Source = e.sourceDetails(r, completed)
 	if !Valid(f) {
 		return empty, fmt.Errorf("V3 capture rejected")
 	}

@@ -73,7 +73,7 @@ func main() {
 			*date = latestDate(entries)
 		}
 	}
-	form, abbr := loadForm(*dir)
+	form, abbr, v3Form := loadForm(*dir)
 	res := newMatchupResolver(*dir, abbr)
 	fixed := res.fill(entries)
 	for i := range settled {
@@ -186,7 +186,7 @@ func main() {
 		site.V2 = nil
 	}
 	enrichMatchups(&site, *dir)
-	if err := attachV3(&site, *dir, *date); err != nil {
+	if err := attachV3(&site, *dir, *date, v3Form); err != nil {
 		fmt.Println("V3 record export unavailable; primary V2 retained:", err)
 	}
 	// Source-only deployments must not replace a published slate with missing state.
@@ -227,11 +227,11 @@ func fatal(err error) {
 
 // loadForm reads the stats history so each play can show the player's last five games. If the
 // stats are not there the board still exports, just without the form charts.
-func loadForm(dir string) (Form, map[int]string) {
+func loadForm(dir string) (Form, map[int]string, Form) {
 	d, err := pipeline.Load(dir, false)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "note: no stats history, so the form charts are left out:", err)
-		return nil, nil
+		return nil, nil, nil
 	}
 	ix := d.Builder.Index()
 	abbr := map[int]string{}
@@ -240,43 +240,46 @@ func loadForm(dir string) (Form, map[int]string) {
 			abbr[g.TeamID] = g.TeamAbbr
 		}
 	}
-	return func(pid int, stat, before string) ([]Game5, float64, int) {
-		hist := ix.History(pid)
-		var prior []data.PlayerGame
-		for _, g := range hist {
-			if g.Date < before {
-				prior = append(prior, g)
+	makeForm := func(strict bool) Form {
+		return func(pid int, stat, before string) ([]Game5, float64, int) {
+			hist := ix.History(pid)
+			var prior []data.PlayerGame
+			for _, g := range hist {
+				if g.Date < before && (!strict || (g.SourceFinal && g.AnalyticsReady && g.BoxScoreComplete)) {
+					prior = append(prior, g)
+				}
 			}
-		}
-		if len(prior) == 0 {
-			return nil, 0, 0
-		}
-		season := prior[len(prior)-1].Season
-		var sum float64
-		var n int
-		for _, g := range prior {
-			if g.Season == season {
-				sum += g.Value(data.Stat(stat))
-				n++
+			if len(prior) == 0 {
+				return nil, 0, 0
 			}
-		}
-		start := len(prior) - 10
-		if start < 0 {
-			start = 0
-		}
-		var out []Game5
-		for _, g := range prior[start:] {
-			opp := g.VisitorTeamID
-			home := g.TeamID == g.HomeTeamID
-			if !home {
-				opp = g.HomeTeamID
+			season := prior[len(prior)-1].Season
+			var sum float64
+			var n int
+			for _, g := range prior {
+				if g.Season == season {
+					sum += g.Value(data.Stat(stat))
+					n++
+				}
 			}
-			out = append(out, Game5{Date: g.Date, Opp: abbr[opp], Home: home, Value: g.Value(data.Stat(stat)), Minutes: g.Minutes, Prior: g.Season != season})
+			start := len(prior) - 10
+			if start < 0 {
+				start = 0
+			}
+			var out []Game5
+			for _, g := range prior[start:] {
+				opp := g.VisitorTeamID
+				home := g.TeamID == g.HomeTeamID
+				if !home {
+					opp = g.HomeTeamID
+				}
+				out = append(out, Game5{Date: g.Date, Opp: abbr[opp], Home: home, Value: g.Value(data.Stat(stat)), Minutes: g.Minutes, Prior: g.Season != season})
+			}
+			avg := 0.0
+			if n > 0 {
+				avg = sum / float64(n)
+			}
+			return out, avg, n
 		}
-		avg := 0.0
-		if n > 0 {
-			avg = sum / float64(n)
-		}
-		return out, avg, n
-	}, abbr
+	}
+	return makeForm(false), abbr, makeForm(true)
 }

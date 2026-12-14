@@ -25,6 +25,7 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	Analysis         *CardAnalysis      `json:"analysis,omitempty"`
 	Entry            picklog.Entry      `json:"entry"`
 	Result           string             `json:"result"`
 	Actual           *float64           `json:"actual,omitempty"`
@@ -93,6 +94,7 @@ func ReportFor(dir, date string) (Report, error) {
 		grades[key(r.Forecast)] = r.Grade
 		actualMinutes[key(r.Forecast)] = r.ActualMinutes
 	}
+	recovered := recoverSources(dir, rows)
 	scores, abl := map[string]*Score{}, map[string]*Score{}
 	seen := map[string]bool{}
 	for _, f := range rows {
@@ -107,7 +109,11 @@ func ReportFor(dir, date string) (Report, error) {
 		if g.Entry.LoggedAt != f.LoggedAt || g.Entry.Line != f.Line || g.Entry.Side != f.Side {
 			g = picklog.Settled{Entry: f.Entry, Result: "REVIEW", SettlementReason: "Forecast/grade identity mismatch"}
 		}
-		p := PublicPick{Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		display := f
+		if display.Source == nil {
+			display.Source = recovered[f.SourceID]
+		}
+		p := PublicPick{Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
 		for k, c := range f.Context.Counts {
 			p.OpportunityGames[k] = c.Games
 		}

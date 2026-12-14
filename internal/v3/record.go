@@ -20,6 +20,7 @@ const LogFile = "v3_forecasts.jsonl"
 const SettledFile = "v3_settled.jsonl"
 
 type Forecast struct {
+	Source *SourceDetails `json:"sourceDetails,omitempty"`
 	picklog.Entry
 	Policy          string                    `json:"policy"`
 	SourceID        string                    `json:"sourceID"`
