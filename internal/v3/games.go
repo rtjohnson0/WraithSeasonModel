@@ -105,6 +105,8 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 		return e
 	}
 	scoreFit := GuardScoreModels(FitScoreModels(rows, actuals, date, now), StudyScoreModels(rows, actuals, now))
+	cover := studyNextSpreads(rows, actuals, now)
+	scoreFit.MarginAllowed = scoreFit.MarginAllowed && cover.Ready
 	ownResults, e := gameboard.LoadPolicyResults(dir, GamePolicy)
 	if e != nil {
 		return e
@@ -113,7 +115,7 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 	for _, market := range []string{"moneyline", "spread", "total"} {
 		fits[market] = fitNewGameCalibration(ownResults, market, date, now)
 	}
-	out := gameboard.Snapshot{Policy: GamePolicy, Date: date, At: now.UTC().Format(time.RFC3339Nano), Note: "V3 score revision v2: separate margin and total corrections, possession/efficiency residuals where covered, and earlier-error scales. Moneyline and spreads share the margin distribution. Independent probability calibration uses only this revision; identity until 80 verified games and 14 dates. All plays are paper or leans.", Z: map[string]float64{}}
+	out := gameboard.Snapshot{Policy: GamePolicy, Date: date, At: now.UTC().Format(time.RFC3339Nano), Note: "V3 score revision v3: opponent-adjusted ratings, conditional margin errors and exact-spread validation; separate margin and total corrections, possession/efficiency residuals where covered, and earlier-error scales. Moneyline and spreads share the margin distribution. Independent probability calibration uses only this revision; identity until 80 verified games and 14 dates. All plays are paper or leans.", Z: map[string]float64{}}
 	out.Calibration = map[string]gamepace.MarketFit{}
 	for market, c := range fits {
 		out.Calibration[market] = gamepace.MarketFit{N: c.N, Dates: c.Days, Through: c.Through, Ready: c.Active, Cal: eval.Cal{Intercept: c.Intercept, Slope: c.Slope}}
@@ -124,6 +126,24 @@ func CaptureGames(dir, date string, clock func() time.Time) error {
 			continue
 		}
 		evidence := scoreFit.Evidence(g)
+		candidateFit := scoreFit
+		candidateFit.Guarded = false
+		proposal := nextGameProposal(candidateFit, g, rows, actuals, date, now)
+		evidence.Strength = proposal.Strength
+		evidence.MarginModel = proposal.MarginModel
+		evidence.CoverValidation = &cover
+		if cover.Ready {
+			evidence.Margin = proposal.Margin
+			evidence.MarginActive = proposal.MarginActive
+			evidence.Active = evidence.MarginActive || evidence.TotalActive
+			if evidence.MarginModel != nil {
+				evidence.MarginModel.Applied = evidence.MarginModel.Active
+			}
+			evidence.MarginSigma = proposal.MarginSigma
+			if evidence.Strength != nil {
+				evidence.Strength.Applied = evidence.Strength.Available
+			}
+		}
 		if !evidence.Valid(date) {
 			continue
 		}

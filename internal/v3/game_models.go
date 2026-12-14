@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const GameRevision = "v3-games-scores-v2"
+const GameRevision = "v3-games-scores-v3"
 
 var gameNames = []string{"margin", "total", "pace", "home_efficiency", "away_efficiency", "home_rest", "away_rest", "lineup_delta_margin", "lineup_delta_total"}
 

@@ -40,6 +40,8 @@ type Replacement struct {
 	Projected float64 `json:"projected"`
 }
 type Context struct {
+	TeamRotation         []Replacement           `json:"teamRotation,omitempty"`
+	OpponentRotation     []Replacement           `json:"opponentRotation,omitempty"`
 	WorkloadReview       *WorkloadReview         `json:"workloadReview,omitempty"`
 	TrackingProfile      []opportunity.Metric    `json:"trackingProfile,omitempty"`
 	GameContext          *gamecontext.Estimate   `json:"gameContext,omitempty"`

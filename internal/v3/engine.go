@@ -23,6 +23,8 @@ import (
 )
 
 type Engine struct {
+	PropCal     map[string]PropCalibration
+	styleCache  map[int][]opportunity.Metric
 	Lineups     LineupFit
 	Priors      [data.NStats]float64
 	cache       map[[2]int]Context
@@ -72,6 +74,11 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 	if e != nil {
 		return nil, e
 	}
+	joint, e := Read[Forecast](filepath.Join(dir, JointLogFile))
+	if e != nil {
+		return nil, e
+	}
+	frozen = append(frozen, joint...)
 	finals, e := settlement.Load(dir)
 	if e != nil {
 		return nil, e
@@ -127,7 +134,11 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 			names[g.TeamID] = g.TeamAbbr
 		}
 	}
-	return &Engine{Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
+	graded, e := Read[Result](filepath.Join(dir, JointSettledFile))
+	if e != nil {
+		return nil, e
+	}
+	return &Engine{PropCal: fitPropCalibrations(graded, date, at), Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
 func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
 	var q model.Probs

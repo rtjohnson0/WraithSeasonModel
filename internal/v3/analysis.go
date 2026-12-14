@@ -182,7 +182,7 @@ func AnalysisFor(f Forecast) *CardAnalysis {
 		}
 		seen[key] = true
 		trial := p.WithTargetMinutes(t.m)
-		v, err := price(trial, data.Stat(f.Stat), f.Line, f.MarketOver, f.Blend, f.GameID, f.PlayerID)
+		v, err := forecastPrice(f, trial)
 		if err != nil || !finite(v) {
 			continue
 		}

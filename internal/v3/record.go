@@ -18,8 +18,11 @@ import (
 
 const LogFile = "v3_forecasts.jsonl"
 const SettledFile = "v3_settled.jsonl"
+const JointLogFile = "v3_joint_forecasts.jsonl"
+const JointSettledFile = "v3_joint_settled.jsonl"
 
 type Forecast struct {
+	Next      *NextEvidence  `json:"next,omitempty"`
 	Selection string         `json:"selectionPolicy,omitempty"`
 	Upgrade   *Upgrade       `json:"upgrade,omitempty"`
 	Source    *SourceDetails `json:"sourceDetails,omitempty"`
@@ -44,7 +47,13 @@ type Result struct {
 	ActualMinutes *float64        `json:"actualMinutes,omitempty"`
 }
 
-func key(f Forecast) string { return fmt.Sprintf("%s/%d/%d/%s", f.Date, f.GameID, f.PlayerID, f.Stat) }
+func key(f Forecast) string {
+	k := fmt.Sprintf("%s/%d/%d/%s", f.Date, f.GameID, f.PlayerID, f.Stat)
+	if f.Next != nil {
+		return f.Next.Policy + "/" + k
+	}
+	return k
+}
 func Read[T any](path string) ([]T, error) {
 	f, e := os.Open(path)
 	if os.IsNotExist(e) {
@@ -67,6 +76,10 @@ func Read[T any](path string) ([]T, error) {
 	return rows, s.Err()
 }
 func Valid(f Forecast) bool {
+	if !validNext(f) {
+		return false
+	}
+
 	if f.Selection != "" && f.Selection != SelectionPolicy {
 		return false
 	}
@@ -119,7 +132,7 @@ func Valid(f Forecast) bool {
 	}
 	for name, p := range f.Distributions {
 		v, exists := f.Variants[name]
-		calc, e := price(p, data.Stat(f.Stat), f.Line, f.MarketOver, f.Blend, f.GameID, f.PlayerID)
+		calc, e := forecastPrice(f, p)
 		if !exists || e != nil || !finite(v) || !finite(calc) || math.Abs(v-calc) > 1e-8 {
 			return false
 		}
@@ -178,7 +191,16 @@ func Valid(f Forecast) bool {
 // Append freezes one earliest displayed question per player/stat/game/day.
 // Subsequent runs cannot replace a losing line, direction, rank or probability.
 func Append(dir string, rows []Forecast) (int, error) {
-	path := filepath.Join(dir, LogFile)
+	name := LogFile
+	if len(rows) > 0 && rows[0].Next != nil {
+		name = JointLogFile
+	}
+	for _, r := range rows {
+		if (r.Next != nil) != (name == JointLogFile) {
+			return 0, fmt.Errorf("mixed revision append rejected")
+		}
+	}
+	path := filepath.Join(dir, name)
 	old, e := Read[Forecast](path)
 	if e != nil {
 		return 0, e
@@ -218,7 +240,15 @@ func Append(dir string, rows []Forecast) (int, error) {
 	return n, nil
 }
 func Grade(dir string) error {
-	rows, e := Read[Forecast](filepath.Join(dir, LogFile))
+	for _, p := range [][2]string{{LogFile, SettledFile}, {JointLogFile, JointSettledFile}} {
+		if e := gradeRevision(dir, p[0], p[1]); e != nil {
+			return e
+		}
+	}
+	return nil
+}
+func gradeRevision(dir, logName, settledName string) error {
+	rows, e := Read[Forecast](filepath.Join(dir, logName))
 	if e != nil {
 		return e
 	}
@@ -248,7 +278,7 @@ func Grade(dir string) error {
 		}
 		out = append(out, r)
 	}
-	path := filepath.Join(dir, SettledFile)
+	path := filepath.Join(dir, settledName)
 	file, e := os.Create(path + ".tmp")
 	if e != nil {
 		return e
