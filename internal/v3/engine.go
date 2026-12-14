@@ -130,6 +130,11 @@ func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
 	if e.m.TrainedBefore == "" || e.m.TrainedBefore >= r.Date || r.SelectionPolicy != rotation.GuardedPolicy || r.Rotation == nil || r.Rotation.Policy != rotation.GuardedPolicy || r.Date != e.Learned.Before || r.Row.G.Date != r.Date || ea != nil || et != nil || at.After(e.at) || !completed.Before(tip) || completed.Before(e.at) || r.Period != "game" {
 		return empty, fmt.Errorf("ineligible V3 source")
 	}
+	quote, eq := time.Parse(time.RFC3339Nano, r.QuoteAt)
+	updated, eu := time.Parse(time.RFC3339Nano, r.UpdatedAt)
+	if eq != nil || eu != nil || quote.After(completed) || updated.After(completed) || completed.Sub(quote) > 30*time.Minute || completed.Sub(updated) > 6*time.Hour {
+		return empty, fmt.Errorf("V3 quote expired or invalid at completion")
+	}
 	base := e.m.Forecast(r.Row.Features(), predictor.Adjustments{})
 	live := r.Policy.Apply(base)
 	baseline, err := price(live, r.Stat, r.Line, r.Market, r.BlendWeight, r.Row.G.GameID, r.Row.G.PlayerID)
