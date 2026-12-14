@@ -10,3 +10,8 @@ test('baseline winner accuracy flips when V3 chooses a different side',()=>{cons
 test('spread cover labels use the actual side handicap, not winning outright',()=>{const r=row({side:'NYK'});assert.equal(handicap(r),5.5);assert.equal(gamePick(r),'NYK +5.5');assert.equal(coverValue(r),-4.5);assert.equal(marketSlices([r],'spread').find(s=>s.name==='Underdog').n,1)})
 test('totals assess actual minus projected, keeping Overs and Unders separate',()=>{const r=row({market:'total',side:'Under',line:215.5,result:'WIN'}),s=marketSummary([r]);assert.equal(coverValue(r),5.5);assert.equal(s.mae,5);assert.equal(s.bias,-5);assert.equal(marketSlices([r],'total').find(s=>s.name==='Over').n,0)})
 test('calibration bins and missing score-model context do not invent results',()=>{assert.equal(calibrationBins([row({result:'PENDING'})]).every(b=>b.n===0),true);const s=marketSummary([row({context:null})]);assert.equal(s.mae,null);assert.equal(s.errorN,0);assert.equal(calibrationBins([row()])[2].actual,1)})
+
+test('game error evaluation uses the frozen V3 score revision instead of V2 score context',()=>{
+ const r={policy:'v3-game-calibration-v1',date:'2026-12-14',at:'2026-12-14T18:00:00Z',tip:'2026-12-14T23:00:00Z',sourceAt:'2026-12-15T03:00:00Z',game_id:999,market:'total',side:'Over',line:210.5,result:'WIN',homeScore:110,awayScore:105,prob:.6,rawProb:.55,context:{forecast:{Margin:2,Total:205}},forecastModel:{Margin:4,Total:214}}
+ const s=marketSummary([r]);assert.equal(s.mae,1);assert.equal(s.bias,1)
+})

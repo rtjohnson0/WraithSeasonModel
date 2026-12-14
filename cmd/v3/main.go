@@ -2,9 +2,11 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"propsmodel/internal/gameboard"
 	"propsmodel/internal/v3"
 	"time"
@@ -15,6 +17,8 @@ func main() {
 	dir := flag.String("data", "data", "data directory")
 	date := flag.String("date", "", "slate date, Eastern")
 	settle := flag.Bool("settle", false, "grade existing forecasts only; never capture historical forecasts")
+	review := flag.Bool("review", false, "read-only loss diagnostics and walk-forward game score review; never capture or settle")
+	output := flag.String("out", "", "optional read-only review JSON output path")
 	flag.Parse()
 	now := time.Now()
 	loc, _ := time.LoadLocation("America/New_York")
@@ -23,6 +27,45 @@ func main() {
 	}
 	if _, e := time.Parse("2006-01-02", *date); e != nil {
 		fail(e)
+	}
+	if *review {
+		at := time.Now().UTC()
+		d, e := v3.BuildDiagnostics(*dir, *date, at)
+		if e != nil {
+			fail(e)
+		}
+		rows, e := gameboard.LoadPolicyResults(*dir, "game-pace-v1")
+		if e != nil {
+			fail(e)
+		}
+		actual, e := v3.GameActualsForReview(*dir, *date, at)
+		if e != nil {
+			fail(e)
+		}
+		fit := v3.FitScoreModels(rows, actual, *date, at)
+		study := v3.StudyScoreModels(rows, actual, at)
+		report := struct {
+			Diagnostics v3.Diagnostics `json:"diagnostics"`
+			Games       int            `json:"gameTrainingN"`
+			Dates       int            `json:"gameTrainingDates"`
+			PaceGames   int            `json:"possessionTrainingN"`
+			Study       v3.GameStudy   `json:"gameStudy"`
+		}{d, fit.N, fit.Days, fit.PaceN, study}
+		b, e := json.MarshalIndent(report, "", "  ")
+		if e != nil {
+			fail(e)
+		}
+		if *output != "" {
+			if e = os.MkdirAll(filepath.Dir(*output), 0755); e != nil {
+				fail(e)
+			}
+			if e = os.WriteFile(*output, b, 0644); e != nil {
+				fail(e)
+			}
+		} else {
+			fmt.Println(string(b))
+		}
+		return
 	}
 	if e := v3.Grade(*dir); e != nil {
 		fail(e)
@@ -34,6 +77,9 @@ func main() {
 		if e := v3.CaptureGames(*dir, *date, time.Now); e != nil {
 			fail(e)
 		}
+	}
+	if e := v3.WriteDiagnostics(*dir, *date, time.Now().UTC()); e != nil {
+		fail(e)
 	}
 	r, e := v3.ReportFor(*dir, *date)
 	if e != nil {

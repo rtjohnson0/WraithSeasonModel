@@ -19,29 +19,31 @@ import (
 // Decision freezes the first visible pregame direction and exact quote per game/market.
 // Leans stay separate from selected plays; neither can be relabelled after the result.
 type Decision struct {
-	Calibration *gamepace.MarketFit `json:"calibration,omitempty"`
-	BookCount   int                 `json:"bookCount,omitempty"`
-	RawProb     float64             `json:"rawProb,omitempty"`
-	MarketProb  float64             `json:"marketProb,omitempty"`
-	Context     *gamepace.Context   `json:"context,omitempty"`
-	Policy      string              `json:"policy,omitempty"`
-	Date        string              `json:"date"`
-	At          string              `json:"at"`
-	GameID      int                 `json:"game_id"`
-	HomeID      int                 `json:"home_id"`
-	AwayID      int                 `json:"away_id"`
-	Home        string              `json:"home"`
-	Away        string              `json:"away"`
-	Tip         string              `json:"tip"`
-	Market      string              `json:"market"`
-	Side        string              `json:"side"`
-	Line        float64             `json:"line"`
-	Odds        int                 `json:"odds"`
-	Book        string              `json:"book"`
-	QuoteAt     string              `json:"quote_at"`
-	UpdatedAt   string              `json:"updated_at"`
-	Prob        float64             `json:"prob"`
-	Tier        string              `json:"tier"`
+	ForecastModel *ForecastEvidence   `json:"forecastModel,omitempty"`
+	ModelProb     float64             `json:"modelProb,omitempty"`
+	Calibration   *gamepace.MarketFit `json:"calibration,omitempty"`
+	BookCount     int                 `json:"bookCount,omitempty"`
+	RawProb       float64             `json:"rawProb,omitempty"`
+	MarketProb    float64             `json:"marketProb,omitempty"`
+	Context       *gamepace.Context   `json:"context,omitempty"`
+	Policy        string              `json:"policy,omitempty"`
+	Date          string              `json:"date"`
+	At            string              `json:"at"`
+	GameID        int                 `json:"game_id"`
+	HomeID        int                 `json:"home_id"`
+	AwayID        int                 `json:"away_id"`
+	Home          string              `json:"home"`
+	Away          string              `json:"away"`
+	Tip           string              `json:"tip"`
+	Market        string              `json:"market"`
+	Side          string              `json:"side"`
+	Line          float64             `json:"line"`
+	Odds          int                 `json:"odds"`
+	Book          string              `json:"book"`
+	QuoteAt       string              `json:"quote_at"`
+	UpdatedAt     string              `json:"updated_at"`
+	Prob          float64             `json:"prob"`
+	Tier          string              `json:"tier"`
 }
 type Result struct {
 	Decision
@@ -101,6 +103,19 @@ func validDecision(d Decision) bool {
 			return false
 		}
 		p := d.RawProb
+		if f := d.ForecastModel; f != nil {
+			if !f.Valid(d.Date) {
+				return false
+			}
+			q, _ := f.FirstSideProbability(d.Market, d.Line)
+			if d.Side == d.Away || d.Side == "Under" {
+				q = 1 - q
+			}
+			if !finiteDecision(q) || math.Abs(q-d.ModelProb) > 1e-8 {
+				return false
+			}
+			p = d.ModelProb
+		}
 		if d.Side == d.Away || d.Side == "Under" {
 			p = 1 - p
 		}
@@ -175,6 +190,8 @@ func Log(dir string, s Snapshot, hi, edge float64) error {
 				d.RawProb = chosen.Raw
 				d.MarketProb = chosen.Market
 				d.Context = g.PaceContext
+				d.ForecastModel = g.ForecastModel
+				d.ModelProb = chosen.Model
 				if s.Policy == "v3-game-calibration-v1" {
 					fit := s.Calibration[market]
 					d.Calibration = &fit

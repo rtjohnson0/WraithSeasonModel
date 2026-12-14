@@ -62,6 +62,7 @@ var Stats = []Stat{Points, Rebounds, Assists, Threes}
 
 // PlayerGame is one player's box score line for one game they played.
 type PlayerGame struct {
+	SourceFetchedAt    string `json:"source_fetched_at,omitempty"`
 	PossessionComplete bool
 	Oreb               float64
 	Turnover           float64
@@ -279,6 +280,7 @@ func loadStatsFile(path string, research bool) ([]PlayerGame, error) {
 		_, stampErr := time.Parse(time.RFC3339Nano, r.FetchedAt)
 		complete := r.Pts != nil && r.Reb != nil && r.Ast != nil && r.Fg3m != nil && r.Game.HomeScore != nil && r.Game.AwayScore != nil && r.Endpoint == "/nba/v1/stats" && stampErr == nil
 		out = append(out, PlayerGame{
+			SourceFetchedAt:  r.FetchedAt,
 			ShootingComplete: r.Fga != nil && r.Fg3a != nil && r.Fta != nil,
 			BoxScoreComplete: r.Pts != nil && r.Reb != nil && r.Ast != nil && r.Fg3m != nil && r.Blk != nil && r.Game.HomeScore != nil && r.Game.AwayScore != nil,
 			AnalyticsReady:   complete, FinalHomeScore: val(r.Game.HomeScore), FinalAwayScore: val(r.Game.AwayScore),
