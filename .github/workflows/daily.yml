@@ -267,6 +267,7 @@ jobs:
           path: |
             run_evidence
             data/*.json
+            data/v3_forecasts.jsonl
             data/*log.jsonl
             data/*settled.jsonl
             data/runs.jsonl

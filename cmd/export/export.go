@@ -6,6 +6,7 @@ import (
 	"math"
 	"propsmodel/internal/availability"
 	"propsmodel/internal/rotation"
+	"propsmodel/internal/v3"
 	"regexp"
 	"sort"
 	"strconv"
@@ -299,7 +300,8 @@ type Record struct {
 
 // Site is everything the website reads.
 type Site struct {
-	Halftime json.RawMessage `json:"halftime,omitempty"`
+	V3                   *v3.Report          `json:"v3,omitempty"`
+	Halftime             json.RawMessage     `json:"halftime,omitempty"`
 	HistoricalCombos     ComboRecord         `json:"historicalCombos,omitempty"`
 	ResultAudits         []json.RawMessage   `json:"resultAudits,omitempty"`
 	SideAudit            json.RawMessage     `json:"sideAudit,omitempty"`

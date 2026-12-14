@@ -21,7 +21,7 @@ type CountModel struct {
 
 func (ix *Index) FitCount(player int, stat data.Stat, before string) CountModel {
 	out := CountModel{Reason: "Need recent covered opportunity history"}
-	if ix == nil || (stat != data.Assists && stat != data.Threes) || data.DayNumber(before) == 0 {
+	if ix == nil || (stat != data.Assists && stat != data.Threes && stat != data.Rebounds) || data.DayNumber(before) == 0 {
 		return out
 	}
 	var hist []data.PlayerGame
@@ -47,6 +47,11 @@ func (ix *Index) FitCount(player int, stat data.Stat, before string) CountModel 
 		ch := math.NaN()
 		if stat == data.Threes && g.ShootingComplete {
 			ch = g.Fg3a
+		}
+		if stat == data.Rebounds {
+			if r, ok := ix.row(player, g.GameID, "rebounding", before); ok {
+				ch = r.Value("reb_chances", "rebound_chances_total")
+			}
 		}
 		if stat == data.Assists {
 			if r, ok := ix.row(player, g.GameID, "passing", before); ok {

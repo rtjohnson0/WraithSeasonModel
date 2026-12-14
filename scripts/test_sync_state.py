@@ -166,3 +166,28 @@ class MergeTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+class V3MergeTests(unittest.TestCase):
+    def test_v3_ledgers_are_retained_and_first_direction_cannot_change(self):
+        for f in ('v3_forecasts.jsonl','v3_settled.jsonl','v3_gamepicklog.jsonl','v3_gamesettled.jsonl','v3_gameboard.json'):
+            self.assertTrue(is_state('data/'+f),f)
+        earlier=dict(policy='v3-opportunity-v1',date='2026-12-10',game_id=1,player_id=1,stat='points',side='UNDER',line=20.5,book='a',logged_at='2026-12-10T18:00:00Z')
+        later=dict(earlier,side='OVER',line=19.5,book='b',logged_at='2026-12-10T19:00:00Z')
+        text=lambda r:json.dumps(r)+'\n'
+        rows=[json.loads(x) for x in merge_jsonl('data/v3_forecasts.jsonl','',text(later),text(earlier)).splitlines()]
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0],earlier)
+
+    def test_v3_final_correction_preserves_forecast(self):
+        a=dict(policy='v3-opportunity-v1',date='2026-12-10',game_id=1,player_id=1,stat='points',logged_at='2026-12-10T18:00:00Z',grade=dict(source_fetched_at='2026-12-11T03:00:00Z',result='LOSS'))
+        b=dict(a,grade=dict(source_fetched_at='2026-12-11T04:00:00Z',result='WIN'))
+        text=lambda r:json.dumps(r)+'\n'
+        got=json.loads(merge_jsonl('data/v3_settled.jsonl','',text(a),text(b)))
+        self.assertEqual(got,b)
+
+    def test_v3_subsecond_capture_order_uses_time_not_string_order(self):
+        a=dict(policy='v3-opportunity-v1',date='2026-12-10',game_id=1,player_id=1,stat='points',logged_at='2026-12-10T18:00:00Z')
+        b=dict(a,logged_at='2026-12-10T18:00:00.100Z',side='OVER')
+        text=lambda r:json.dumps(r)+'\n'
+        got=json.loads(merge_jsonl('data/v3_forecasts.jsonl','',text(a),text(b)))
+        self.assertEqual(got,a)

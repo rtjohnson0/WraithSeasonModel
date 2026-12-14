@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 STATE_FILES = [
+ "v3_forecasts.jsonl", "v3_settled.jsonl", "v3_gamepicklog.jsonl", "v3_gamesettled.jsonl", "v3_gameboard.json",
  "gamechallenger.json", "gamepace_picklog.jsonl", "gamepace_settled.jsonl",
  "v2_contextlog.jsonl", "v2_contextsettled.jsonl", "v2_contextsettled_audit.json",
     "model_refresh.json", "v21_lab.json",
@@ -56,6 +57,8 @@ def is_input(name):
 
 
 def record_key(name, row):
+    if name.endswith(("v3_forecasts.jsonl", "v3_settled.jsonl")):
+        return (row.get("policy"),row.get("date"),row.get("game_id"),row.get("player_id"),row.get("stat"))
     if is_input(name):
         if name.startswith(('data/stats_', 'data/advanced_')):
             player = row.get('player_id', (row.get('player') or {}).get('id'))
@@ -83,6 +86,16 @@ def record_key(name, row):
     return (row.get('date'), row.get('game_id', row.get('game')),
             row.get('player_id', row.get('pid')), row.get('stat'), row.get('side'),
             row.get('book'), row.get('line'), row.get('period', 'game'))
+
+
+def earliest_v3(*rows):
+    def stamp(row):
+        try:
+            value = datetime.fromisoformat(row.get('logged_at', '').replace('Z', '+00:00'))
+            return value.timestamp() if value.tzinfo else float('inf')
+        except (ValueError, TypeError):
+            return float('inf')
+    return min(rows, key=stamp)
 
 
 def prefer_input(older, newer, field='_stats_fetched_at'):
@@ -115,9 +128,16 @@ def records(name, content):
         elif name.endswith('projlog.jsonl') or '/lines/market_' in name:
             if row.get('at', '') >= prev.get('at', ''):
                 result[key] = row
+        elif name.endswith('v3_forecasts.jsonl'):
+            result[key] = earliest_v3(prev,row)
+        elif name.endswith('v3_settled.jsonl'):
+            if prev.get('logged_at') != row.get('logged_at'):
+                result[key] = earliest_v3(prev,row)
+            elif row.get('grade',{}).get('source_fetched_at','') > prev.get('grade',{}).get('source_fetched_at',''):
+                result[key] = row
         elif name.endswith('gamepace_picklog.jsonl'):
             result[key] = min((prev,row),key=lambda r:r.get('at',''))
-        elif name.endswith('gamepace_settled.jsonl'):
+        elif name.endswith(('gamepace_settled.jsonl','v3_gamesettled.jsonl')):
             result[key] = min((prev,row),key=lambda r:r.get('at','')) if prev.get('at') != row.get('at') else prefer_input(prev,row,field='sourceAt')
         elif row.get('logged_at', '') < prev.get('logged_at', ''):
             result[key] = row
@@ -138,9 +158,16 @@ def merge_jsonl(name, base, ours, theirs):
             value = None if bv is not None else (tv or ov)
         elif ov == tv:
             value = ov
+        elif name.endswith("v3_forecasts.jsonl"):
+            value = earliest_v3(ov,tv)
+        elif name.endswith("v3_settled.jsonl"):
+            if ov.get("logged_at") != tv.get("logged_at"):
+                value = earliest_v3(ov,tv)
+            else:
+                value = max((ov,tv),key=lambda r:r.get("grade",{}).get("source_fetched_at",""))
         elif is_input(name):
             value = prefer_input(ov, tv)
-        elif name.endswith('gamepace_settled.jsonl'):
+        elif name.endswith(('gamepace_settled.jsonl','v3_gamesettled.jsonl')):
             value = min((ov, tv), key=lambda r: r.get('at', '')) if ov.get('at') != tv.get('at') else prefer_input(ov, tv, field='sourceAt')
         elif name.endswith('gamesettled.jsonl'):
             value = prefer_input(ov, tv, field='sourceAt')

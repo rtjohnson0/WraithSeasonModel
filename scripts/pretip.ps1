@@ -32,6 +32,7 @@ Run "absence fallback comparison" { go run ./cmd/rotationaudit -policy rotation-
 Run "V2 context comparison" { go run ./cmd/rotationaudit -policy rotation-v4 -out run_evidence/context-audit } -Optional
 Run "game lines"                   { go run ./cmd/games } -Optional
 Run "separate game challenger"     { go run ./cmd/gamepace } -Optional
+Run "V3 test and separate record" { go run ./cmd/v3 } -Optional
 
 Run "first-quarter points comparisons" { go run ./cmd/quarter } -Optional
 

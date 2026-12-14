@@ -5,6 +5,11 @@ on:
       - 'scripts/v22_minutes_points.py'
       - 'scripts/test_v22_minutes_points.py'
       - 'internal/v22shadow/**'
+      - 'internal/v3/**'
+      - 'cmd/v3/**'
+      - 'site/src/v3*'
+      - 'site/scripts/check-v3-ui.cjs'
+      - 'site/package.json'
       - 'internal/rateupgrade/**'
       - 'cmd/rateupgrade/**'
       - 'cmd/gamepace/**'
@@ -129,5 +134,6 @@ jobs:
         run: |
           npm ci
           npm test
+          npm run test:v3:ui
           npm run build
           npm run build:private

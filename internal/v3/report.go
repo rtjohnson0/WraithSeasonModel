@@ -1,0 +1,219 @@
+package v3
+
+import (
+	"math"
+	"path/filepath"
+	"propsmodel/internal/data"
+	"propsmodel/internal/gameboard"
+	"propsmodel/internal/picklog"
+	"sort"
+	"time"
+)
+
+type Score struct {
+	Name            string  `json:"name"`
+	N               int     `json:"n"`
+	Days            int     `json:"days"`
+	Wins            int     `json:"wins"`
+	Losses          int     `json:"losses"`
+	Brier           float64 `json:"brier"`
+	LogLoss         float64 `json:"logLoss"`
+	BaselineLogLoss float64 `json:"baselineLogLoss"`
+	Pending         int     `json:"pending"`
+	Pushes          int     `json:"pushes"`
+	days            map[string]bool
+}
+type PublicPick struct {
+	Entry            picklog.Entry      `json:"entry"`
+	Result           string             `json:"result"`
+	Actual           *float64           `json:"actual,omitempty"`
+	Reason           string             `json:"reason,omitempty"`
+	Variants         map[string]float64 `json:"variants"`
+	MatchupGames     int                `json:"matchupGames"`
+	OpportunityGames [data.NStats]int   `json:"opportunityGames"`
+	TrainingN        int                `json:"trainingN"`
+}
+type Report struct {
+	Policy      string              `json:"policy"`
+	Date        string              `json:"date"`
+	GeneratedAt string              `json:"generatedAt"`
+	Props       []PublicPick        `json:"props"`
+	Combos      []PublicPick        `json:"combos"`
+	Scores      []Score             `json:"scores"`
+	Ablations   []Score             `json:"ablations"`
+	Games       []gameboard.Result  `json:"games"`
+	GameBoard   *gameboard.Snapshot `json:"gameBoard,omitempty"`
+	Losses      map[string]int      `json:"losses"`
+}
+
+func addScore(s *Score, f Forecast, g picklog.Settled, p, base float64) {
+	if s.days == nil {
+		s.days = map[string]bool{}
+	}
+	if !g.Verified() || (g.Result != "WIN" && g.Result != "LOSS") {
+		if g.Result == "PUSH" && g.Verified() {
+			s.Pushes++
+		} else {
+			s.Pending++
+		}
+		return
+	}
+	s.N++
+	s.days[f.Date] = true
+	s.Days = len(s.days)
+	y := 0.
+	if g.Actual > f.Line {
+		y = 1
+	}
+	if (p >= .5 && y == 1) || (p < .5 && y == 0) {
+		s.Wins++
+	} else {
+		s.Losses++
+	}
+	p = clamp(p, .001, .999)
+	base = clamp(base, .001, .999)
+	s.Brier += (p - y) * (p - y)
+	s.LogLoss += -y*math.Log(p) - (1-y)*math.Log1p(-p)
+	s.BaselineLogLoss += -y*math.Log(base) - (1-y)*math.Log1p(-base)
+}
+func ReportFor(dir, date string) (Report, error) {
+	out := Report{Policy: Policy, Date: date, GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano), Props: []PublicPick{}, Combos: []PublicPick{}, Losses: map[string]int{}}
+	rows, e := Read[Forecast](filepath.Join(dir, LogFile))
+	if e != nil {
+		return out, e
+	}
+	settled, e := Read[Result](filepath.Join(dir, SettledFile))
+	if e != nil {
+		return out, e
+	}
+	grades := map[string]picklog.Settled{}
+	actualMinutes := map[string]*float64{}
+	for _, r := range settled {
+		grades[key(r.Forecast)] = r.Grade
+		actualMinutes[key(r.Forecast)] = r.ActualMinutes
+	}
+	scores, abl := map[string]*Score{}, map[string]*Score{}
+	seen := map[string]bool{}
+	for _, f := range rows {
+		if !Valid(f) || seen[key(f)] {
+			continue
+		}
+		seen[key(f)] = true
+		g, ok := grades[key(f)]
+		if !ok {
+			g = picklog.Settled{Entry: f.Entry, Result: "PENDING"}
+		}
+		if g.Entry.LoggedAt != f.LoggedAt || g.Entry.Line != f.Line || g.Entry.Side != f.Side {
+			g = picklog.Settled{Entry: f.Entry, Result: "REVIEW", SettlementReason: "Forecast/grade identity mismatch"}
+		}
+		p := PublicPick{Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		for k, c := range f.Context.Counts {
+			p.OpportunityGames[k] = c.Games
+		}
+		if g.Verified() {
+			a := g.Actual
+			p.Actual = &a
+		}
+		category := "props"
+		if data.Stat(f.Stat).IsCombo() {
+			category = "combos"
+			out.Combos = append(out.Combos, p)
+		} else {
+			out.Props = append(out.Props, p)
+		}
+		names := []string{category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
+		bin := "50-55"
+		if f.Prob >= .7 {
+			bin = "70+"
+		} else if f.Prob >= .65 {
+			bin = "65-70"
+		} else if f.Prob >= .6 {
+			bin = "60-65"
+		} else if f.Prob >= .55 {
+			bin = "55-60"
+		}
+		names = append(names, category+"/confidence/"+bin)
+		age := data.DayNumber(date) - data.DayNumber(f.Date)
+		for _, window := range []struct {
+			n     int
+			label string
+		}{{7, "7d"}, {14, "14d"}, {30, "30d"}} {
+			if age >= 0 && age < window.n {
+				names = append(names, category+"/"+window.label)
+			}
+		}
+		for _, name := range names {
+			if scores[name] == nil {
+				scores[name] = &Score{Name: name}
+			}
+			addScore(scores[name], f, g, f.Variants["full"], f.BaselineOver)
+		}
+		for variant, p := range f.Variants {
+			name := category + "/" + variant
+			if abl[name] == nil {
+				abl[name] = &Score{Name: name}
+			}
+			addScore(abl[name], f, g, p, f.BaselineOver)
+		}
+		if g.Verified() && g.Result == "LOSS" {
+			reason := "production_or_conversion"
+			if math.Abs(g.Actual-f.Line) <= 1 {
+				reason = "close_to_line"
+			}
+			if mins := actualMinutes[key(f)]; mins != nil && f.ProjMin > 0 {
+				m := (*mins - f.ProjMin) * f.ProjMean / f.ProjMin
+				rate := g.Actual - f.ProjMean - m
+				if math.Abs(m) > math.Abs(rate) && math.Abs(*mins-f.ProjMin) >= 2 {
+					reason = "minutes_contribution"
+				}
+			}
+			if f.Tier == "CHECK" {
+				reason = "direction_sensitive"
+			}
+			out.Losses[reason]++
+		}
+	}
+	finish := func(m map[string]*Score) []Score {
+		keys := []string{}
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		xs := []Score{}
+		for _, k := range keys {
+			s := *m[k]
+			if s.N > 0 {
+				s.Brier /= float64(s.N)
+				s.LogLoss /= float64(s.N)
+				s.BaselineLogLoss /= float64(s.N)
+			}
+			xs = append(xs, s)
+		}
+		return xs
+	}
+	out.Scores = finish(scores)
+	out.Ablations = finish(abl)
+	sortRows := func(rows []PublicPick) {
+		sort.Slice(rows, func(i, j int) bool {
+			a, b := rows[i].Entry, rows[j].Entry
+			if a.Date != b.Date {
+				return a.Date > b.Date
+			}
+			if a.Tip != b.Tip {
+				return a.Tip < b.Tip
+			}
+			if a.GameID != b.GameID {
+				return a.GameID < b.GameID
+			}
+			return a.Prob > b.Prob
+		})
+	}
+	sortRows(out.Props)
+	sortRows(out.Combos)
+	out.Games, e = gameboard.LoadPolicyResults(dir, GamePolicy)
+	if e != nil {
+		return out, e
+	}
+	out.GameBoard, e = gameboard.LoadNamed(dir, date, "v3_gameboard.json")
+	return out, e
+}

@@ -55,3 +55,14 @@ class FastPregamePathTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class V3ForwardWorkflowTests(unittest.TestCase):
+    def test_v3_grades_off_nights_and_captures_after_current_game_model(self):
+        from pathlib import Path
+        script=(Path(__file__).resolve().parent/'fast_pregame.sh').read_text()
+        self.assertLess(script.index('go run ./cmd/v3 -settle'),script.index('if python3'))
+        self.assertGreater(script.index('go run ./cmd/v3 ||'),script.index('go run ./cmd/gamepace -fast'))
+        for name in ('daily.sh','pretip.sh','daily.ps1','pretip.ps1'):
+            text=(Path(__file__).resolve().parent/name).read_text()
+            self.assertIn('go run ./cmd/v3',text,name)
+            self.assertGreater(text.rindex('go run ./cmd/v3'),text.index('go run ./cmd/gamepace'),name)

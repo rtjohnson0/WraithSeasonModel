@@ -49,3 +49,24 @@ func TestCountModelsUseEarlierVolumeAndConversion(t *testing.T) {
 		t.Fatal("future tracking used")
 	}
 }
+
+func TestReboundCountModelRequiresRealEarlierChanceCounts(t *testing.T) {
+	ix := countFixture()
+	if ix.FitCount(1, data.Rebounds, "2026-12-04").Available {
+		t.Fatal("invented rebound chances")
+	}
+	for i, g := range ix.History[1] {
+		g.Reb = 6
+		ix.History[1][i] = g
+		v := 12.
+		ix.Rows[Key{Player: 1, Game: g.GameID, Type: "rebounding"}] = Observation{Date: g.Date, Captured: "2026-12-04T12:00:00Z", Stats: map[string]*float64{"reb_chances": &v}}
+	}
+	m := ix.FitCount(1, data.Rebounds, "2026-12-04")
+	if !m.Available || m.Games != 10 || m.ChanceRate <= 0 {
+		t.Fatal(m)
+	}
+	ix.AsOf = time.Date(2026, 11, 11, 18, 0, 0, 0, time.UTC)
+	if ix.FitCount(1, data.Rebounds, "2026-11-11").Available {
+		t.Fatal("future chance coverage leaked")
+	}
+}
