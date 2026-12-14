@@ -61,14 +61,17 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 	}
 	var rows []v3.Forecast
 	skipped := 0
+	reasons := map[string]int{}
 	for _, r := range v3Sources(records, combos) {
 		f, e := engine.Build(r, time.Now().UTC())
 		if e != nil {
+			reasons[e.Error()]++
 			skipped++
 			continue
 		}
 		f.LoggedAt = time.Now().UTC().Format(time.RFC3339Nano)
 		if !v3.Valid(f) {
+			reasons["completion integrity/freshness"]++
 			skipped++
 			continue
 		}
@@ -82,8 +85,12 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 		if v3.Valid(f) {
 			ready = append(ready, f)
 		} else {
+			reasons["expired after slate ranking"]++
 			skipped++
 		}
+	}
+	if skipped > 0 {
+		fmt.Println("V3 capture exclusions:", reasons)
 	}
 	n, e := v3.Append(dir, ready)
 	if e != nil {

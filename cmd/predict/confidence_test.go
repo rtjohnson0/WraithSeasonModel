@@ -69,3 +69,30 @@ func TestSlateAdjustmentCacheReturnsIndependentTargetsAndResets(t *testing.T) {
 		t.Fatal("model setup retained stale cache")
 	}
 }
+
+func TestFastDetailsRetainsNumericForecastAndPrimarySensitivity(t *testing.T) {
+	f := &rotationForecast{contextual: true, teams: map[int]rotation.Allocation{1: {Valid: true, Minutes: map[int]float64{7: 18}}}}
+	base := predictor.Pred{Minutes: 30, Rate: [data.NStats]float64{.7, .2, .1, .08}}
+	for i := range base.MinNodes {
+		base.MinNodes[i] = 30
+	}
+	row := &feat.Row{G: data.PlayerGame{PlayerID: 7, TeamID: 1}}
+	s := scored{PlayerID: 7, Stat: data.Points, Side: "UNDER", Line: 15.5}
+	before := f.adjust(base, row)
+	full := f.workloadScenarios(s, base, row, .5, .5, combo.Corr{})
+	f.fastDetails = true
+	after := f.adjust(base, row)
+	fast := f.workloadScenarios(s, base, row, .5, .5, combo.Corr{})
+	if before != after || len(full) < 2 || len(fast) != 1 {
+		t.Fatal("fast detail changed numeric forecast", before, after, full, fast)
+	}
+	var primary *rotation.Scenario
+	for i := range full {
+		if full[i].Player == "Primary minutes forecast" {
+			primary = &full[i]
+		}
+	}
+	if primary == nil || *primary.Probability != *fast[0].Probability || primary.Minutes != fast[0].Minutes {
+		t.Fatal("primary risk check changed", full, fast)
+	}
+}

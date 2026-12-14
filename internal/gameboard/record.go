@@ -386,3 +386,6 @@ func SettlePolicy(dir, policy string) error {
 }
 
 func finiteDecision(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+
+// ValidDecision exposes the same provenance and probability checks to record views.
+func ValidDecision(d Decision) bool { return validDecision(d) }

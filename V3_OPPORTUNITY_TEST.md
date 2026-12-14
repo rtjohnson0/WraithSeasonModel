@@ -111,3 +111,20 @@ book, line or direction differs, then accept newer matching final corrections.
 Use the normal Daily/Fast workflow after merging. The V3 record begins with the
 next eligible pregame run; no past wins are backfilled. Promoting any V3 change to
 V2 requires a separate decision based on later-date comparisons.
+
+## Capture and first-run record repair
+
+The first full run spent roughly 39 minutes on optional descriptive simulations
+inside `predict`. Its 30-minute quotes had expired before V3 could freeze them.
+`predict` now defaults to the existing fast-details path for every entry point,
+including direct PowerShell invocations. The primary numeric forecast and minutes
+sensitivity review are retained. Opt into slow descriptive scenarios with
+`-fastdetails=false`; expired quotes still cannot enter V3. Exclusion reasons are
+printed so an empty capture can be diagnosed instead of silently reported as only
+an ineligible count.
+
+The first V3 game run successfully froze 33 decisions, but its record read only
+settlement rows generated before capture. Export now joins valid missing decisions
+as PENDING immediately and replaces them with their matching settlement on later
+runs. Pending directions never count as wins or losses. No forecast is backfilled
+or relabeled to repair the display.
