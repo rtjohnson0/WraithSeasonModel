@@ -25,6 +25,7 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	Selection        string             `json:"selectionPolicy,omitempty"`
 	Revision         string             `json:"revision,omitempty"`
 	Upgrade          *Upgrade           `json:"upgrade,omitempty"`
 	Analysis         *CardAnalysis      `json:"analysis,omitempty"`
@@ -116,7 +117,7 @@ func ReportFor(dir, date string) (Report, error) {
 		if display.Source == nil {
 			display.Source = recovered[f.SourceID]
 		}
-		p := PublicPick{Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		p := PublicPick{Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
 		if f.Upgrade != nil {
 			p.Revision = f.Upgrade.Revision
 		}
@@ -134,7 +135,11 @@ func ReportFor(dir, date string) (Report, error) {
 		} else {
 			out.Props = append(out.Props, p)
 		}
-		names := []string{category + "/revision/" + p.Revision, category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
+		selection := f.Selection
+		if selection == "" {
+			selection = "v3-capped-v1"
+		}
+		names := []string{category + "/selection/" + selection, category + "/revision/" + p.Revision, category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
 		bin := "50-55"
 		if f.Prob >= .7 {
 			bin = "70+"

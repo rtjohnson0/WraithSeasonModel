@@ -1,3 +1,5 @@
+export const MAIN_SCORE_FLOOR=55
+export const LEAN_SCORE_FLOOR=52
 const variants=['minutes','context','opportunity','full']
 // Same stability-adjusted probability used by backend V3 Rank. This is a
 // ranking score on a 0–100 scale, not a calibrated hit-rate percentage.
