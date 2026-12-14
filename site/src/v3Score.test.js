@@ -11,11 +11,13 @@ test('Wraith score follows backend rank arithmetic and stays separate from hit p
  assert(compareV3Strength(r,fragile)<0)
  assert.equal(wraithModelScore({entry:{prob:.6},variants:{full:.6}}),null)
 })
-test('lean shortlist is capped by date/game and player, while every forecast remains tracked',()=>{
- const rows=[row(1,.68,'PAPER'),row(2,.64),row(2,.63,'LEAN',1,'assists'),row(3,.62,'CHECK'),row(4,.61),row(5,.52,'LEAN',2)]
- const report={props:rows},before=JSON.stringify(report),leans=v3BoardRows(report,'props','leans')
- assert.deepEqual(leans.map(r=>r.entry.player_id),[2,3,5]);assert.equal(v3BoardRows(report,'props','main').length,1)
- assert.equal(v3Rows(report).length,6);assert.equal(JSON.stringify(report),before)
+test('score qualification has no game, player or combo quota and retains all research',()=>{
+ const rows=[row(1,.68,'PAPER'),row(2,.64),row(2,.63,'LEAN',1,'assists'),row(3,.62,'CHECK'),row(4,.61),row(5,.54,'LEAN',1),row(6,.51,'LEAN',1)]
+ const report={props:rows},before=JSON.stringify(report)
+ assert.deepEqual(v3BoardRows(report,'props','main').map(r=>r.entry.player_id),[1,2,2,4])
+ assert.deepEqual(v3BoardRows(report,'props','leans').map(r=>r.entry.player_id),[3,5])
+ assert.equal(v3Rows(report).length,7);assert.equal(JSON.stringify(report),before)
+ const combo={combos:rows.map(r=>({...r,entry:{...r.entry,stat:'pra'}}))};assert.equal(v3BoardRows(combo,'combos','main').length,4)
 })
 test('curation ignores results and preserves independent record totals',()=>{
  const report={props:[row(1,.6,'PAPER'),row(2,.54),row(3,.53),row(4,.51)]}
@@ -23,5 +25,7 @@ test('curation ignores results and preserves independent record totals',()=>{
  const before=ids();report.props.forEach((r,i)=>{r.result=i===3?'WIN':'LOSS';r.actual=i===3?50:0})
  assert.deepEqual(ids(),before);assert.equal(v3Summary(v3Rows(report)).n,4)
  const combo={combos:report.props.map(r=>({...r,entry:{...r.entry,stat:'pra'}}))}
- assert.equal(v3BoardRows(combo,'combos','leans').length,2)
+ assert.equal(v3BoardRows(combo,'combos','leans').length,1)
 })
+
+test('frozen main-paper records do not expand when a legacy lean qualifies by current score',()=>{const r={props:[row(1,.65,'PAPER'),row(2,.64,'LEAN'),row(3,.63,'LEAN')]};assert.equal(v3BoardRows(r).length,3);assert.equal(v3Rows(r,'props','main').length,1)})

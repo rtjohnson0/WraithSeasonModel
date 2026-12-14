@@ -232,35 +232,53 @@ func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
 	return f, nil
 }
 
-// Rank fixes a small main test slate, preserving every other eligible lean.
-// Probability comes first; sensitivity across variants penalizes fragile picks.
+// MainScoreFloor is a ranking-score threshold, not a calibrated win probability.
+const MainScoreFloor = 55.
+const SelectionPolicy = "v3-score-threshold-v1"
+
+// ModelScore matches the displayed Wraith Model Score. Missing or malformed
+// variants cannot qualify by pretending the models agree.
+func ModelScore(f Forecast) float64 {
+	lo, hi := 1., 0.
+	if !finite(f.Prob) || f.Prob < 0 || f.Prob > 1 {
+		return math.NaN()
+	}
+	for _, name := range []string{"minutes", "context", "opportunity", "full"} {
+		p, ok := f.Variants[name]
+		if !ok || !finite(p) || p < 0 || p > 1 {
+			return math.NaN()
+		}
+		lo = math.Min(lo, p)
+		hi = math.Max(hi, p)
+	}
+	return clamp(100*(f.Prob-.5*(hi-lo)), 0, 100)
+}
+
+// Rank uses score eligibility without a per-game, per-player or combo quota.
+// Existing frozen records are never passed back through this classification.
 func Rank(rows []Forecast) {
 	sort.SliceStable(rows, func(i, j int) bool {
-		score := func(f Forecast) float64 {
-			lo, hi := 1., 0.
-			for _, p := range f.Variants {
-				lo = math.Min(lo, p)
-				hi = math.Max(hi, p)
-			}
-			return f.Prob - .5*(hi-lo)
+		a, b := ModelScore(rows[i]), ModelScore(rows[j])
+		if !finite(a) {
+			a = -1
 		}
-		a, b := score(rows[i]), score(rows[j])
+		if !finite(b) {
+			b = -1
+		}
 		if a != b {
 			return a > b
 		}
 		return key(rows[i]) < key(rows[j])
 	})
-	used := map[string]int{}
 	for i := range rows {
 		r := &rows[i]
-		kind := "single"
-		if data.Stat(r.Stat).IsCombo() {
-			kind = "combo"
+		r.Selection = SelectionPolicy
+		if r.Tier == "CHECK" {
+			continue
 		}
-		k := fmt.Sprintf("%d/%s", r.GameID, kind)
-		if r.Tier != "CHECK" && r.Prob >= .55 && used[k] < 2 {
+		r.Tier = "LEAN"
+		if score := ModelScore(*r); finite(score) && score+1e-9 >= MainScoreFloor {
 			r.Tier = "PAPER"
-			used[k]++
 		}
 	}
 }

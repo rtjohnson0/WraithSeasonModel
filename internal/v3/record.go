@@ -20,8 +20,9 @@ const LogFile = "v3_forecasts.jsonl"
 const SettledFile = "v3_settled.jsonl"
 
 type Forecast struct {
-	Upgrade *Upgrade       `json:"upgrade,omitempty"`
-	Source  *SourceDetails `json:"sourceDetails,omitempty"`
+	Selection string         `json:"selectionPolicy,omitempty"`
+	Upgrade   *Upgrade       `json:"upgrade,omitempty"`
+	Source    *SourceDetails `json:"sourceDetails,omitempty"`
 	picklog.Entry
 	Policy          string                    `json:"policy"`
 	SourceID        string                    `json:"sourceID"`
@@ -66,6 +67,16 @@ func Read[T any](path string) ([]T, error) {
 	return rows, s.Err()
 }
 func Valid(f Forecast) bool {
+	if f.Selection != "" && f.Selection != SelectionPolicy {
+		return false
+	}
+	if f.Selection == SelectionPolicy && f.Tier == "PAPER" {
+		score := ModelScore(f)
+		if !finite(score) || score+1e-9 < MainScoreFloor || (f.Variants["minutes"]-.5)*(f.Variants["full"]-.5) < 0 {
+			return false
+		}
+	}
+
 	for _, id := range []string{f.SourceID, f.ModelID} {
 		b, e := hex.DecodeString(id)
 		if e != nil || len(b) != 32 {

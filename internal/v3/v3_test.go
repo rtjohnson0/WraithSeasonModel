@@ -212,7 +212,7 @@ func TestRoleMatchupUsesDistinctGamesAndEarlierPlayerBaseline(t *testing.T) {
 		t.Fatal("guessed position")
 	}
 }
-func TestRankRetainsRiskyLeansAndLimitsMainTests(t *testing.T) {
+func TestRankPostsEveryScoreQualifiedPlayWithoutGameQuota(t *testing.T) {
 	var fs []Forecast
 	for i := 0; i < 6; i++ {
 		f := fixture(t, data.Points, 17.5)
@@ -229,7 +229,7 @@ func TestRankRetainsRiskyLeansAndLimitsMainTests(t *testing.T) {
 			lean++
 		}
 	}
-	if main != 2 || lean != 4 {
+	if main != 6 || lean != 0 {
 		t.Fatal(main, lean)
 	}
 }
