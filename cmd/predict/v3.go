@@ -62,7 +62,8 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 	var rows []v3.Forecast
 	skipped := 0
 	reasons := map[string]int{}
-	for _, r := range v3Sources(records, combos) {
+	sources := v3Sources(records, combos)
+	for _, r := range sources {
 		f, e := engine.Build(r, time.Now().UTC())
 		if e != nil {
 			reasons[e.Error()]++
@@ -76,6 +77,16 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 			continue
 		}
 		rows = append(rows, f)
+	}
+	beforeJoint := len(rows)
+	rows, e = engine.Enhance(rows, sources, time.Now().UTC())
+	if e != nil {
+		return 0, skipped, e
+	}
+	if len(rows) < beforeJoint {
+		missing := beforeJoint - len(rows)
+		skipped += missing
+		reasons["joint-stage integrity/freshness"] += missing
 	}
 	v3.Rank(rows)
 	completed := time.Now().UTC().Format(time.RFC3339Nano)

@@ -27,27 +27,28 @@ import (
 )
 
 type rotationForecast struct {
-	learnedOwn  bool
-	learnedOpp  bool
-	strict      bool
-	fallback    bool
-	contextual  bool
-	guarded     bool // rotation-v5: supported-only capped minutes and 3PA-based 3PM
-	adjustmentCache map[*feat.Row]predictor.Adjustments
-	fastDetails bool // skip costly descriptive scenarios, not the actual predictions or replay context
-	gameMinutes *gamecontext.Model
-	primary     *predictor.Model
-	pregame     map[int]opportunity.Projected
-	roleModel   *lineup.RoleModel
-	positions   map[int]string
-	impacts     *lineup.Index
-	impactCache map[int][]lineup.Impact
-	roster      map[int]int
-	opponents   map[int]int
-	date        string
-	teams       map[int]rotation.Allocation
-	scenarios   map[int]map[int]rotation.Allocation
-	statuses    map[int]availability.Status
+	fullRotationCache map[int][]rotation.Replacement
+	learnedOwn        bool
+	learnedOpp        bool
+	strict            bool
+	fallback          bool
+	contextual        bool
+	guarded           bool // rotation-v5: supported-only capped minutes and 3PA-based 3PM
+	adjustmentCache   map[*feat.Row]predictor.Adjustments
+	fastDetails       bool // skip costly descriptive scenarios, not the actual predictions or replay context
+	gameMinutes       *gamecontext.Model
+	primary           *predictor.Model
+	pregame           map[int]opportunity.Projected
+	roleModel         *lineup.RoleModel
+	positions         map[int]string
+	impacts           *lineup.Index
+	impactCache       map[int][]lineup.Impact
+	roster            map[int]int
+	opponents         map[int]int
+	date              string
+	teams             map[int]rotation.Allocation
+	scenarios         map[int]map[int]rotation.Allocation
+	statuses          map[int]availability.Status
 }
 
 // Numerical rotation changes require fresh timestamped reports. The existing
@@ -187,7 +188,9 @@ func newRotationForecast(rows []data.PlayerGame, roster map[int]int, fresh map[i
 	return f
 }
 func (f *rotationForecast) policy() string {
-	if f.guarded { return rotation.GuardedPolicy }
+	if f.guarded {
+		return rotation.GuardedPolicy
+	}
 	if f.contextual {
 		return rotation.ContextPolicy
 	}
@@ -200,7 +203,9 @@ func (f *rotationForecast) policy() string {
 	return rotation.Policy
 }
 func (f *rotationForecast) target(a rotation.Allocation, pid int) (float64, bool) {
-	if f.guarded { return rotation.SupportedTarget(a,pid) }
+	if f.guarded {
+		return rotation.SupportedTarget(a, pid)
+	}
 	if f.fallback {
 		if !a.Valid || len(a.RelevantOut) == 0 || (!a.RoleProjected && a.MatchedGames < 3) {
 			return 0, false
@@ -224,7 +229,9 @@ func (f *rotationForecast) target(a rotation.Allocation, pid int) (float64, bool
 func (f *rotationForecast) configureProduction(m *predictor.Model) {
 	f.primary = m
 	f.adjustmentCache = nil
- if f.contextual { f.adjustmentCache=map[*feat.Row]predictor.Adjustments{} }
+	if f.contextual {
+		f.adjustmentCache = map[*feat.Row]predictor.Adjustments{}
+	}
 	if !f.strict {
 		return
 	}
@@ -303,17 +310,23 @@ func (f *rotationForecast) computeAdjustments(row *feat.Row) predictor.Adjustmen
 			// Team/opponent effects for other stats remain unchanged.
 			isolated := append([]lineup.Impact(nil), impacts...)
 			for i := range isolated {
-				if isolated[i].Kind != "opportunity-production" { continue }
+				if isolated[i].Kind != "opportunity-production" {
+					continue
+				}
 				isolated[i].Effects = append([]lineup.Effect(nil), isolated[i].Effects...)
 				for k := range isolated[i].Effects {
-					if isolated[i].Effects[k].Stat == data.Threes { isolated[i].Effects[k].Applied = false }
+					if isolated[i].Effects[k].Stat == data.Threes {
+						isolated[i].Effects[k].Applied = false
+					}
 				}
 			}
 			a.Scale = f.rateScale(isolated)
 			if f.primary != nil && f.impacts != nil {
 				signals := f.impacts.SignalsFor(row.G.PlayerID, f.date)
 				for _, signal := range signals {
-					if signal.Stat != data.Threes { continue }
+					if signal.Stat != data.Threes {
+						continue
+					}
 					baseRate := f.primary.Forecast(row, predictor.Adjustments{}).Rate[data.StatIndex(data.Threes)]
 					a.Scale[data.StatIndex(data.Threes)] *= opportunity.ThreeAttemptFactor(baseRate, signal)
 				}
@@ -356,16 +369,22 @@ func (f *rotationForecast) adjust(p predictor.Pred, row *feat.Row) predictor.Pre
 func (f *rotationForecast) context(s scored, base predictor.Pred, row *feat.Row, market, weight float64, corr combo.Corr) *rotation.Context {
 	a := f.teams[row.G.TeamID]
 	c := &rotation.Context{OwnStatus: s.Maybe, Policy: f.policy(), RelevantOut: append([]int(nil), a.RelevantOut...), BaselineMinutes: base.Minutes, AllocationMinutes: base.Minutes, UsedMinutes: s.ProjMin, TeamGames: a.TeamGames, MatchedGames: a.MatchedGames, Supported: a.Valid && a.Supported, Reason: a.Reason}
+	c.TeamRotation = f.fullRotation(row.G.TeamID)
+	c.OpponentRotation = f.fullRotation(f.opponents[row.G.TeamID])
 	if f.fallback {
 		c.OwnReplacements = f.replacements(row.G.TeamID)
 		c.OpponentReplacements = f.replacements(f.opponents[row.G.TeamID])
 	}
 	if f.contextual {
 		c.Opportunities = f.impacts.SignalsFor(row.G.PlayerID, f.date)
-		if !f.fastDetails { c.TrackingProfile = f.impacts.StylesFor(row.G.PlayerID, f.date) }
+		if !f.fastDetails {
+			c.TrackingProfile = f.impacts.StylesFor(row.G.PlayerID, f.date)
+		}
 		e := f.gameEstimate(row)
 		c.GameContext = &e
-		if !f.fastDetails || !s.Stat.IsCombo() { c.WorkloadScenarios = f.workloadScenarios(s, base, row, market, weight, corr) }
+		if !f.fastDetails || !s.Stat.IsCombo() {
+			c.WorkloadScenarios = f.workloadScenarios(s, base, row, market, weight, corr)
+		}
 		for _, scenario := range c.WorkloadScenarios {
 			if scenario.Player == "Primary minutes forecast" && scenario.Probability != nil && !s.Stat.IsCombo() {
 				c.WorkloadReview = &rotation.WorkloadReview{Policy: "minutes-sensitivity-v1", BaselineMinutes: scenario.Minutes, BaselineProbability: *scenario.Probability, DirectionChanges: *scenario.Probability < .5}
@@ -380,7 +399,9 @@ func (f *rotationForecast) context(s scored, base predictor.Pred, row *feat.Row,
 	c.Production = f.rateImpacts(row)
 	c.RateScale = f.adjustments(row).Scale
 	_, c.AllocationApplied = f.target(a, s.PlayerID)
-	if f.guarded { c.AllocationApplied = f.adjustments(row).TargetMinutes != nil }
+	if f.guarded {
+		c.AllocationApplied = f.adjustments(row).TargetMinutes != nil
+	}
 	if f.strict && !c.AllocationApplied {
 		c.Supported = false
 		c.Reason = "baseline minutes retained: no supported joint-absence target; " + a.Reason
@@ -407,75 +428,76 @@ func (f *rotationForecast) context(s scored, base predictor.Pred, row *feat.Row,
 		return c
 	}
 	ids := []int{}
-	if !f.fastDetails { for pid := range f.scenarios[row.G.TeamID] {
-		if pid != s.PlayerID {
-			ids = append(ids, pid)
-		}
-	}
-	sort.Ints(ids)
-	for _, pid := range ids {
-		alt := f.scenarios[row.G.TeamID][pid]
-		if !alt.Valid {
-			continue
-		}
-		target, ok := alt.Minutes[s.PlayerID]
-		if !ok {
-			continue
-		}
-		st := f.statuses[pid]
-		p := base
-		if f.strict {
-			ownImpact := f.estimateImpact(row.G.TeamID, s.PlayerID, f.date, f.roster, alt.Out, false)
-			if f.fallback {
-				ownImpact = f.impacts.RoleImpact(f.roleModel, row.G.TeamID, s.PlayerID, f.date, f.roster, alt.Out, false, alt.Baseline, alt.Minutes)
+	if !f.fastDetails {
+		for pid := range f.scenarios[row.G.TeamID] {
+			if pid != s.PlayerID {
+				ids = append(ids, pid)
 			}
-			impacts := []lineup.Impact{ownImpact}
-			for _, impact := range c.Production {
-				if impact.Kind == "opponent-allowance" || (f.contextual && impact.Kind == "opportunity-production") {
-					impacts = append(impacts, impact)
+		}
+		sort.Ints(ids)
+		for _, pid := range ids {
+			alt := f.scenarios[row.G.TeamID][pid]
+			if !alt.Valid {
+				continue
+			}
+			target, ok := alt.Minutes[s.PlayerID]
+			if !ok {
+				continue
+			}
+			st := f.statuses[pid]
+			p := base
+			if f.strict {
+				ownImpact := f.estimateImpact(row.G.TeamID, s.PlayerID, f.date, f.roster, alt.Out, false)
+				if f.fallback {
+					ownImpact = f.impacts.RoleImpact(f.roleModel, row.G.TeamID, s.PlayerID, f.date, f.roster, alt.Out, false, alt.Baseline, alt.Minutes)
+				}
+				impacts := []lineup.Impact{ownImpact}
+				for _, impact := range c.Production {
+					if impact.Kind == "opponent-allowance" || (f.contextual && impact.Kind == "opportunity-production") {
+						impacts = append(impacts, impact)
+					}
+				}
+				if f.learnedOwn {
+					impacts = impacts[1:]
+				}
+				for k, scale := range f.rateScale(impacts) {
+					p = p.Scaled(data.Stats[k], scale)
 				}
 			}
-			if f.learnedOwn {
-				impacts = impacts[1:]
+			_, applied := f.target(alt, s.PlayerID)
+			if applied {
+				p = p.WithTargetMinutes(target)
 			}
-			for k, scale := range f.rateScale(impacts) {
-				p = p.Scaled(data.Stats[k], scale)
+			if f.contextual {
+				if e := f.gameEstimate(row); e.Applied {
+					p = p.WithTargetMinutes(math.Max(1, math.Min(48, p.Minutes+e.Shift)))
+				}
 			}
-		}
-		_, applied := f.target(alt, s.PlayerID)
-		if applied {
-			p = p.WithTargetMinutes(target)
-		}
-		if f.contextual {
-			if e := f.gameEstimate(row); e.Applied {
-				p = p.WithTargetMinutes(math.Max(1, math.Min(48, p.Minutes+e.Shift)))
+			scenario := rotation.Scenario{PlayerID: pid, Player: st.Name, Status: st.Status, Minutes: p.Minutes, MatchedGames: alt.MatchedGames, Supported: alt.Supported && (!f.strict || applied)}
+			projection := 0.
+			var raw float64
+			var err error
+			if s.Stat.IsCombo() {
+				for _, part := range s.Stat.Parts() {
+					projection += p.Mean(part)
+				}
+				pr, e := combo.Simulate(p, corr, 2000, int64(s.PlayerID)*1000003+int64(s.GameID)).ProbOver(s.Stat, s.Line)
+				raw, err = pr.Over, e
+			} else {
+				projection = p.Mean(s.Stat)
+				pr, e := p.ProbOver(s.Stat, s.Line)
+				raw, err = pr.Over, e
 			}
-		}
-		scenario := rotation.Scenario{PlayerID: pid, Player: st.Name, Status: st.Status, Minutes: p.Minutes, MatchedGames: alt.MatchedGames, Supported: alt.Supported && (!f.strict || applied)}
-		projection := 0.
-		var raw float64
-		var err error
-		if s.Stat.IsCombo() {
-			for _, part := range s.Stat.Parts() {
-				projection += p.Mean(part)
+			scenario.Projection = &projection
+			if err == nil {
+				prob := blend(raw, market, weight)
+				if s.Side == "UNDER" {
+					prob = 1 - prob
+				}
+				scenario.Probability = &prob
 			}
-			pr, e := combo.Simulate(p, corr, 2000, int64(s.PlayerID)*1000003+int64(s.GameID)).ProbOver(s.Stat, s.Line)
-			raw, err = pr.Over, e
-		} else {
-			projection = p.Mean(s.Stat)
-			pr, e := p.ProbOver(s.Stat, s.Line)
-			raw, err = pr.Over, e
+			c.Scenarios = append(c.Scenarios, scenario)
 		}
-		scenario.Projection = &projection
-		if err == nil {
-			prob := blend(raw, market, weight)
-			if s.Side == "UNDER" {
-				prob = 1 - prob
-			}
-			scenario.Probability = &prob
-		}
-		c.Scenarios = append(c.Scenarios, scenario)
-	}
 	} // fast pregame keeps verified current rotation context but skips alternative scenario simulation
 	return c
 }
@@ -811,7 +833,9 @@ func (f *rotationForecast) workloadScenarios(s scored, base predictor.Pred, row 
 		{"Lower minutes scenario", p.WithMinutes(quant(.1))},
 		{"Higher minutes scenario", p.WithMinutes(quant(.9))},
 	}
-	if f.fastDetails { trials = nil }
+	if f.fastDetails {
+		trials = nil
+	}
 	// Keep the V2 per-minute rates and quote unchanged. Only replace the
 	// allocation's minutes distribution with the primary model's workload.
 	if f.contextual && base.Minutes > 0 && base.Minutes <= 48 && math.Abs(p.Minutes-base.Minutes) > 1e-6 {
@@ -849,8 +873,51 @@ func (f *rotationForecast) workloadScenarios(s scored, base predictor.Pred, row 
 
 // Cache only within an initialized immutable slate; reset on model/context setup.
 func (f *rotationForecast) adjustments(row *feat.Row) predictor.Adjustments {
- a,ok:=f.adjustmentCache[row]
- if !ok { a=f.computeAdjustments(row);if f.adjustmentCache!=nil {f.adjustmentCache[row]=a} }
- if a.TargetMinutes!=nil { value:=*a.TargetMinutes;a.TargetMinutes=&value }
- return a
+	a, ok := f.adjustmentCache[row]
+	if !ok {
+		a = f.computeAdjustments(row)
+		if f.adjustmentCache != nil {
+			f.adjustmentCache[row] = a
+		}
+	}
+	if a.TargetMinutes != nil {
+		value := *a.TargetMinutes
+		a.TargetMinutes = &value
+	}
+	return a
+}
+
+// The complete allocation is separate from replacements(), which intentionally
+// contains only changed players. This snapshot has no numerical effect on V2.
+func (f *rotationForecast) fullRotation(team int) []rotation.Replacement {
+	if f.fullRotationCache == nil {
+		f.fullRotationCache = map[int][]rotation.Replacement{}
+	}
+	if rows, ok := f.fullRotationCache[team]; ok {
+		return append([]rotation.Replacement(nil), rows...)
+	}
+	a := f.teams[team]
+	if !a.Valid {
+		return nil
+	}
+	ids := map[int]bool{}
+	for id := range a.Baseline {
+		ids[id] = true
+	}
+	for id := range a.Minutes {
+		ids[id] = true
+	}
+	rows := []rotation.Replacement{}
+	for id := range ids {
+		name := ""
+		if f.impacts != nil {
+			for _, p := range f.impacts.Profiles(team, f.date, f.roster, []int{id}) {
+				name = p.Player
+			}
+		}
+		rows = append(rows, rotation.Replacement{PlayerID: id, Player: name, Position: f.positions[id], Baseline: a.Baseline[id], Projected: a.Minutes[id]})
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].PlayerID < rows[j].PlayerID })
+	f.fullRotationCache[team] = rows
+	return append([]rotation.Replacement(nil), rows...)
 }

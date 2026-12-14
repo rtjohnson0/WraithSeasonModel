@@ -191,3 +191,17 @@ class V3MergeTests(unittest.TestCase):
         text=lambda r:json.dumps(r)+'\n'
         got=json.loads(merge_jsonl('data/v3_forecasts.jsonl','',text(a),text(b)))
         self.assertEqual(got,a)
+
+class JointRevisionMergeTests(unittest.TestCase):
+    def test_joint_ledgers_preserve_first_forecast_and_latest_verified_grade(self):
+        for name in ('v3_joint_forecasts.jsonl','v3_joint_settled.jsonl'):
+            self.assertTrue(is_state('data/'+name))
+        a=dict(policy='v3-opportunity-v1',date='2026-12-10',game_id=1,player_id=1,stat='points',logged_at='2026-12-10T18:00:00Z',side='OVER')
+        b=dict(a,logged_at='2026-12-10T19:00:00Z',side='UNDER')
+        text=lambda x:json.dumps(x)+'\n'
+        got=json.loads(merge_jsonl('data/v3_joint_forecasts.jsonl','',text(b),text(a)))
+        self.assertEqual(got,a)
+        first=dict(a,grade=dict(source_fetched_at='2026-12-11T03:00:00Z',result='LOSS'))
+        corrected=dict(a,grade=dict(source_fetched_at='2026-12-11T04:00:00Z',result='WIN'))
+        got=json.loads(merge_jsonl('data/v3_joint_settled.jsonl','',text(first),text(corrected)))
+        self.assertEqual(got,corrected)

@@ -25,6 +25,9 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	MarketOver       float64            `json:"marketOver"`
+	Blend            float64            `json:"blend"`
+	Next             *NextEvidence      `json:"next,omitempty"`
 	Selection        string             `json:"selectionPolicy,omitempty"`
 	Revision         string             `json:"revision,omitempty"`
 	Upgrade          *Upgrade           `json:"upgrade,omitempty"`
@@ -39,6 +42,8 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+	Revision    string              `json:"revision"`
+	Archive     *Report             `json:"archive,omitempty"`
 	Diagnostics *Diagnostics        `json:"diagnostics,omitempty"`
 	Policy      string              `json:"policy"`
 	Date        string              `json:"date"`
@@ -83,12 +88,33 @@ func addScore(s *Score, f Forecast, g picklog.Settled, p, base float64) {
 	s.BaselineLogLoss += -y*math.Log(base) - (1-y)*math.Log1p(-base)
 }
 func ReportFor(dir, date string) (Report, error) {
+	old, e := reportRevision(dir, date, LogFile, SettledFile)
+	if e != nil {
+		return old, e
+	}
+	old.Revision = "earlier-v3"
+	current, e := Read[Forecast](filepath.Join(dir, JointLogFile))
+	if e != nil {
+		return old, e
+	}
+	if len(current) == 0 {
+		return old, nil
+	}
+	next, e := reportRevision(dir, date, JointLogFile, JointSettledFile)
+	if e != nil {
+		return old, e
+	}
+	next.Revision = NextPolicy
+	next.Archive = &old
+	return next, nil
+}
+func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out := Report{Policy: Policy, Date: date, GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano), Props: []PublicPick{}, Combos: []PublicPick{}, Losses: map[string]int{}}
-	rows, e := Read[Forecast](filepath.Join(dir, LogFile))
+	rows, e := Read[Forecast](filepath.Join(dir, logName))
 	if e != nil {
 		return out, e
 	}
-	settled, e := Read[Result](filepath.Join(dir, SettledFile))
+	settled, e := Read[Result](filepath.Join(dir, settledName))
 	if e != nil {
 		return out, e
 	}
@@ -117,9 +143,12 @@ func ReportFor(dir, date string) (Report, error) {
 		if display.Source == nil {
 			display.Source = recovered[f.SourceID]
 		}
-		p := PublicPick{Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		p := PublicPick{MarketOver: f.MarketOver, Blend: f.Blend, Next: f.Next, Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
 		if f.Upgrade != nil {
 			p.Revision = f.Upgrade.Revision
+		}
+		if f.Next != nil {
+			p.Revision = f.Next.Policy
 		}
 		for k, c := range f.Context.Counts {
 			p.OpportunityGames[k] = c.Games

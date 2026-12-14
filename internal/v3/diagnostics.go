@@ -138,6 +138,11 @@ func BuildDiagnostics(dir, date string, at time.Time) (Diagnostics, error) {
 		return out, e
 	}
 
+	joint, e := Read[Result](filepath.Join(dir, JointSettledFile))
+	if e != nil {
+		return out, e
+	}
+	finals = append(finals, joint...)
 	rows := []data.PlayerGame{}
 	files, _ := filepath.Glob(filepath.Join(dir, "stats_*.jsonl"))
 	if len(files) > 0 {

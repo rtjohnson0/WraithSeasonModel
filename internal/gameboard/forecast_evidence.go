@@ -5,17 +5,20 @@ import "math"
 // ForecastEvidence is frozen independently of the inherited V2 context. Keeping
 // both permits paired score-error and probability comparisons after settlement.
 type ForecastEvidence struct {
-	MarginActive                         bool   `json:"marginActive"`
-	TotalActive                          bool   `json:"totalActive"`
-	EvaluationGames                      int    `json:"evaluationGames"`
-	EvaluationDates                      int    `json:"evaluationDates"`
-	Revision                             string `json:"revision"`
-	Through                              string `json:"through"`
-	Games                                int    `json:"games"`
-	Dates                                int    `json:"dates"`
-	Active                               bool   `json:"active"`
-	PaceActive                           bool   `json:"paceActive"`
-	PaceGames                            int    `json:"paceGames"`
+	Strength                             *StrengthEvidence `json:"strength,omitempty"`
+	MarginModel                          *MarginEvidence   `json:"marginModel,omitempty"`
+	CoverValidation                      *CoverEvidence    `json:"coverValidation,omitempty"`
+	MarginActive                         bool              `json:"marginActive"`
+	TotalActive                          bool              `json:"totalActive"`
+	EvaluationGames                      int               `json:"evaluationGames"`
+	EvaluationDates                      int               `json:"evaluationDates"`
+	Revision                             string            `json:"revision"`
+	Through                              string            `json:"through"`
+	Games                                int               `json:"games"`
+	Dates                                int               `json:"dates"`
+	Active                               bool              `json:"active"`
+	PaceActive                           bool              `json:"paceActive"`
+	PaceGames                            int               `json:"paceGames"`
 	Margin, Total                        float64
 	BaseMargin, BaseTotal                float64
 	MarginSigma, TotalSigma              float64
@@ -23,11 +26,53 @@ type ForecastEvidence struct {
 }
 
 func (f *ForecastEvidence) Valid(date string) bool {
-	if f == nil || f.Revision != "v3-games-scores-v2" || f.Through >= date || f.Games < 0 || f.Dates < 0 || f.MarginSigma < 8 || f.TotalSigma < 12 || f.Total <= 0 {
+	if f == nil || (f.Revision != "v3-games-scores-v2" && f.Revision != "v3-games-scores-v3") || f.Through >= date || f.Games < 0 || f.Dates < 0 || f.MarginSigma < 8 || f.TotalSigma < 12 || f.Total <= 0 {
 		return false
 	}
 	for _, x := range []float64{f.Margin, f.Total, f.BaseMargin, f.BaseTotal, f.MarginSigma, f.TotalSigma, f.Pace, f.HomeEfficiency, f.AwayEfficiency} {
 		if math.IsNaN(x) || math.IsInf(x, 0) {
+			return false
+		}
+	}
+	if s := f.Strength; s != nil {
+		if s.Through >= date {
+			return false
+		}
+		for _, x := range []float64{s.Pace, s.RatingMargin, s.ProposedMargin, s.Home.AdjustedOffense, s.Home.AdjustedDefense, s.Away.AdjustedOffense, s.Away.AdjustedDefense} {
+			if math.IsNaN(x) || math.IsInf(x, 0) {
+				return false
+			}
+		}
+		if s.Available && (s.Games < 80 || s.Home.Games < 8 || s.Away.Games < 8 || s.Pace <= 0) {
+			return false
+		}
+		if s.Applied && (f.CoverValidation == nil || !f.CoverValidation.Ready) {
+			return false
+		}
+	}
+	if c := f.CoverValidation; c != nil {
+		if c.Through >= date {
+			return false
+		}
+		for _, x := range []float64{c.BaselineLoss, c.CandidateLoss, c.BaselineBrier, c.CandidateBrier} {
+			if math.IsNaN(x) || math.IsInf(x, 0) {
+				return false
+			}
+		}
+		if c.Ready && (c.N < 30 || c.Dates < 7 || c.CandidateLoss >= c.BaselineLoss || c.CandidateBrier >= c.BaselineBrier) {
+			return false
+		}
+	}
+	if m := f.MarginModel; m != nil {
+		for _, x := range []float64{m.PooledSigma, m.CandidateSigma} {
+			if math.IsNaN(x) || math.IsInf(x, 0) || x < 8 {
+				return false
+			}
+		}
+		if m.Active && (m.Games < 40 || m.Dates < 10) {
+			return false
+		}
+		if m.Applied && (f.CoverValidation == nil || !f.CoverValidation.Ready) {
 			return false
 		}
 	}
