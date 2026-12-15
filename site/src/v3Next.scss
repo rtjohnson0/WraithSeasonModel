@@ -21,3 +21,21 @@
 @media(prefers-reduced-motion:reduce){.v3-page .v3-pick,.v3-page .v3-game-card{transition:none}.v3-page .v3-pick:hover,.v3-page .v3-game-card:hover{transform:none}}
 .v3-revision-control{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:13px 16px;margin-bottom:20px;border:1px solid #48405a;border-radius:10px;background:#171520}.v3-revision-control>span{font-size:11px;color:#c6b4da}
 .v3-score-revision{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:11px;color:#c5b1d5}
+
+// Compact, readable slate workspace; preserve the existing evidence hierarchy.
+.v3-page {
+ .v3-hero{min-height:0;padding:24px 32px;display:flex;align-items:center;}
+ .v3-hero h1{font-size:clamp(32px,4vw,54px);margin:12px 0;letter-spacing:-.045em}
+ .v3-hero p{max-width:620px;line-height:1.6;margin-bottom:10px}
+ .v3-hero-foot{margin-top:12px;flex-wrap:wrap}
+ .v3-hero-art>span{font-size:120px}
+ .v3-court-ring{width:140px;height:140px}
+ .v3-tabs button{min-height:46px}
+ .v3-filters input,.v3-filters select,.v3-switch button{min-height:40px}
+ .v3-pick-head h3{overflow-wrap:anywhere}
+ .v3-card-foot,.v3-price,.v3-group-heading{flex-wrap:wrap;gap:8px}
+ .v3-comparison-table{max-width:100%;overflow-x:auto}
+ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--v3-mint);outline-offset:3px}
+ .v3-note,.v3-read-driver,.v3-read-caution p{font-size:12px;line-height:1.65}
+}
+@media(max-width:650px){.v3-page .v3-hero{padding:20px;min-height:0}.v3-page .v3-hero h1{font-size:34px}.v3-page .v3-hero-art{display:none}.v3-page .v3-tabs button{min-height:44px}.v3-page .v3-filters input,.v3-page .v3-filters select{font-size:16px}.v3-page .v3-grid{gap:14px}}
