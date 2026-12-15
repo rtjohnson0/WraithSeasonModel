@@ -23,15 +23,17 @@ class RefreshTests(unittest.TestCase):
                 Path("data/calibration.json").write_text(orig_cal)
                 research={"passes_exploratory_historical_floor":True}
                 with patch("refresh_models.cached_games",return_value=(1315,1315)), \
-                     patch("refresh_models.subprocess.run"), \
+                     patch("refresh_models.subprocess.run") as pull, \
                      patch("refresh_models.research_candidate",return_value=research) as candidate:
                     self.assertTrue(refresh(2026))
                     candidate.assert_called_once_with(2026,False)
+                    pull.assert_not_called()
                 self.assertEqual(Path("data/model.json").read_text(),orig_model)
                 self.assertEqual(Path("data/calibration.json").read_text(),orig_cal)
                 status=json.loads(Path("data/model_refresh.json").read_text())
                 self.assertTrue(status["productionModelUnchanged"])
                 self.assertEqual(status["status"],"candidate_evaluated")
+                self.assertTrue(status["downloadSkippedCompleteCache"])
             finally:
                 os.chdir(old)
 

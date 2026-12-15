@@ -108,15 +108,21 @@ def refresh(season=None,lineup=False,backfill_minutes=5):
     if not matching_pair(paths):
         raise RuntimeError("Production model/calibration mismatch; refusing unsafe publishing")
     download_failed=False
-    try:
-        subprocess.run(["go","run","./cmd/pull","props","-season",str(season-1),
-                        "-maxminutes",str(backfill_minutes)],check=True)
-    except subprocess.CalledProcessError:
-        download_failed=True
     done,total=cached_games(season-1)
+    download_skipped=bool(total and done==total)
+    if not download_skipped:
+        try:
+            subprocess.run(["go","run","./cmd/pull","props","-season",str(season-1),
+                            "-maxminutes",str(backfill_minutes)],check=True)
+        except subprocess.CalledProcessError:
+            download_failed=True
+        done,total=cached_games(season-1)
+    else:
+        print("Historical opening response cache complete; skipping redundant pull.",flush=True)
     status={
         "status":"backfilling",
         "downloadFailed":download_failed,
+        "downloadSkippedCompleteCache":download_skipped,
         "cachedGames":done,"totalGames":total,"season":season-1,
         "productionModelUnchanged":True,
     }
