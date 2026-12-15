@@ -1,0 +1,111 @@
+name: V3 archived component replay
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'cmd/v3replay/**'
+      - 'internal/v3/frozen_replay*'
+      - '.github/workflows/v3-frozen-replay.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: frozen-replay-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      digest: ${{ steps.freeze.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestFrozenReplay
+      - name: Download December 10 frozen source
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48579788174'
+          name: model-run-48579788174-1
+          path: ${{ runner.temp }}/dec10
+      - name: Download earlier November 20 calibration
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '44641571551'
+          name: model-run-44641571551-1
+          path: ${{ runner.temp }}/nov20
+      - name: Freeze original quotes and earlier-only component predictions
+        id: freeze
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/dec10"
+          cal="$RUNNER_TEMP/nov20/data/calibration.json"
+          echo "db2ad9472598419537421346d455554a0c72dc032db145d71647a7f831bde5f3  $cal" | sha256sum --check
+          test -f "$src/run_evidence/stats_2026.jsonl"
+          cp "$src/run_evidence/stats_2026.jsonl" "$src/data/stats_2026.jsonl"
+          mkdir -p "$RUNNER_TEMP/frozen"
+          go run ./cmd/v3replay -mode freeze -data "$src/data" -from 2026-11-21 -through 2026-12-08 -calibration "$cal" -calibration-at 2026-11-20T00:01:28Z -out "$RUNNER_TEMP/frozen/predictions.json"
+          digest=$(sha256sum "$RUNNER_TEMP/frozen/predictions.json" | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$digest" > "$RUNNER_TEMP/frozen/sha256.txt"
+          python - "$RUNNER_TEMP/frozen/predictions.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          print("Frozen questions:",len(r["questions"]))
+          print("Exclusions:",r["exclusions"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-component-predictions
+          path: ${{ runner.temp }}/frozen
+          retention-days: 30
+          if-no-files-found: error
+  grade:
+    needs: freeze
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen-component-predictions
+          path: ${{ runner.temp }}/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48579788174'
+          name: model-run-48579788174-1
+          path: ${{ runner.temp }}/dec10
+      - name: Grade identical frozen questions
+        shell: bash
+        env:
+          EXPECTED_DIGEST: ${{ needs.freeze.outputs.digest }}
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/dec10"
+          cp "$src/run_evidence/stats_2026.jsonl" "$src/data/stats_2026.jsonl"
+          mkdir -p "$RUNNER_TEMP/graded"
+          go run ./cmd/v3replay -mode grade -data "$src/data" -frozen "$RUNNER_TEMP/frozen/predictions.json" -sha256 "$EXPECTED_DIGEST" -out "$RUNNER_TEMP/graded/report.json"
+          python - "$RUNNER_TEMP/graded/report.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          print("Pending/review:",r["pendingOrReview"],"pushes:",r["pushes"])
+          print("Full pool:",json.dumps(r["pool"],indent=2))
+          print("Applied only:",json.dumps(r["appliedOnly"],indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graded-component-replay
+          path: ${{ runner.temp }}/graded/report.json
+          retention-days: 30
+          if-no-files-found: error
