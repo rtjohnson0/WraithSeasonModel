@@ -115,8 +115,9 @@ func collect(dir string,at time.Time)([]Gate,error){
    if s:=f.Next.StarterWorkload;s!=nil{add("starter-absence",s.TargetMinutes,s.Over)}
    if s:=f.Next.TeamWorkload;s!=nil{add("conserved-team",s.Target,s.Over)}
  if s:=f.Next.LearnedMinutes;s!=nil{add("learned-residual",s.Target,s.Over)}
+ if s:=f.Next.LearnedTeam;s!=nil{add("learned-team",s.Target,s.Over)}
   }
-  for _,method:=range []string{"persistent-role","starter-absence","conserved-team","learned-residual"}{out=append(out,evaluate(groups[method],spec[2],method))}
+  for _,method:=range []string{"persistent-role","starter-absence","conserved-team","learned-residual","learned-team"}{out=append(out,evaluate(groups[method],spec[2],method))}
  }
  return out,nil
 }

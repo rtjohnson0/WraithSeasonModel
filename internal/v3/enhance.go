@@ -225,5 +225,6 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		out = append(out, f)
 	}
 	attachTeamWorkload(out)
+ attachLearnedTeam(out)
 	return out, nil
 }
