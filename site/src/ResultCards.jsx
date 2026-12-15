@@ -3,6 +3,7 @@ import PlayerPortrait from './PlayerPortrait.jsx'
 import {statLabel,shortDate,prettyDate} from './format.js'
 import './results.scss'
 const num=x=>Number.isFinite(x)?Number.isInteger(x)?String(x):x.toFixed(1):'—'
+const delta=(actual,projected)=>Number.isFinite(actual)&&Number.isFinite(projected)?`${actual-projected>0?'+':''}${(actual-projected).toFixed(1)}`:'—'
 export const resultLabels={WIN:'Hit',LOSS:'Miss',PUSH:'Push',PENDING:'Awaiting final',REVIEW:'In review',VOID:'Did not play'}
 export function v3ResultRow(r){const p=r.entry;return {date:p.date,player:p.player,team:p.team,matchup:p.matchup,stat:p.stat,side:p.side,line:p.line,result:r.result,actual:r.actual,proj:p.proj_mean,projectedMinutes:p.proj_min,actualMinutes:r.actualMinutes,tier:p.tier,prob:p.prob}}
 export function ResultCards({rows=[]}){return <ul className="prop-result-cards result-cards">{rows.map((r,i)=>{
@@ -12,6 +13,7 @@ export function ResultCards({rows=[]}){return <ul className="prop-result-cards r
   <span className="result-matchup">{shortDate(r.date)} · {r.matchup||r.team||'Matchup unavailable'}</span>
   <p className="result-verdict">{final?`Finished with ${num(r.actual)} · line ${r.line}`:r.result==='VOID'?'No played result.':r.result==='REVIEW'?'Final result awaiting verification.':'Game has not been graded yet.'}</p>
   <div className="result-values"><span>Final result<b>{final?num(r.actual):'—'}</b></span><span>Model projection<b>{num(r.proj)}</b></span><span>Minutes played<b>{final?num(r.actualMinutes):'—'}</b></span><span>Minutes projected<b>{num(r.projectedMinutes)}</b></span></div>
+  {final&&<div className="result-values" aria-label="Actual minus model projection"><span>Stat difference<b>{delta(r.actual,r.proj)}</b></span><span>Minutes difference<b>{delta(r.actualMinutes,r.projectedMinutes)}</b></span></div>}
   <span className="result-stake-note">{Number.isFinite(r.actualMinutes)&&final?`${num(r.actualMinutes)} actual vs ${num(r.projectedMinutes)} projected min`:'Actual minutes unavailable until verified'} · {r.tier==='PICK'?'Posted stake':'Paper / lean tracking'}</span>
  </li>})}</ul>}
 export default function ResultsExplorer({rows=[],title='Player prop results',className='',combo=false}){

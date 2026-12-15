@@ -373,11 +373,12 @@ export default function Board({ site }) {
   return (
     <div className="boardpage">
       <section className="board-hero">
-        <div className="hero-copy"><span className="card-eyebrow"><span className="live-dot"/> NBA INTELLIGENCE / {site.modelLabel || 'V1'}</span><h1>Find your<br/><em>edge.</em></h1><p>Player props. A clearer perspective.</p><span className="hero-date">{prettyDate(board.date)} <span>· Updated {updatedText(site.generatedAt) || 'pending'}</span></span></div>
+        <div className="hero-copy"><span className="card-eyebrow"><span className="live-dot"/> NBA INTELLIGENCE / {site.modelLabel || 'V1'}</span><h1>Today’s<br/><em>player board.</em></h1><p>Browse saved forecasts by game, compare minutes and inspect the supporting evidence.</p><span className="hero-date">{prettyDate(board.date)} <span>· Updated {updatedText(site.generatedAt) || 'pending'}</span></span></div>
         <div className="hero-art" aria-hidden="true"><img src="./brand/logo.jpg" alt=""/><span className="hero-orbit orbit-one"/><span className="hero-orbit orbit-two"/><span className="art-caption">WRAITHSZN / THE DAILY BOARD</span></div>
-        <dl className="hero-stats"><div><dt>On the board</dt><dd>{current.length.toString().padStart(2,'0')}</dd></div><div><dt>Max plays</dt><dd>{currentStaked.toString().padStart(2,'0')}</dd></div><div><dt>Leans on board</dt><dd>{(boardLeans+extras.length).toString().padStart(2,'0')}</dd></div><div><dt>{site.status?.scheduleComplete?'Scheduled games':'Games with data'}</dt><dd>{board.games.length.toString().padStart(2,'0')}</dd></div></dl>
+        <dl className="hero-stats"><div><dt>On the board</dt><dd>{current.length.toString().padStart(2,'0')}</dd></div><div><dt>Staked selections</dt><dd>{currentStaked.toString().padStart(2,'0')}</dd></div><div><dt>Leans & extras</dt><dd>{(boardLeans+extras.length).toString().padStart(2,'0')}</dd></div><div><dt>{site.status?.scheduleComplete?'Scheduled games':'Games with data'}</dt><dd>{board.games.length.toString().padStart(2,'0')}</dd></div></dl>
       </section>
 
+      <nav className="record-hub" aria-label="Board shortcuts"><a className="record-link" href="#/combos">Combo forecasts</a><a className="record-link" href="#/games">Game markets</a><a className="record-link" href="#/record">V2 results</a><a className="record-link" href="#/v3">V3 research</a></nav>
       <RunStatus site={site} />
       <div className="section-heading prop-section-heading"><div><span className="card-eyebrow">The daily slate</span><h2>Player props<span className="section-dot">/</span></h2></div>{(board.overs||[]).some(o=>!["live","done"].includes(tipState(o.tip,now).state)) && <a className="overs-jump" href="#overs-watch" onClick={e=>{e.preventDefault();document.getElementById("overs-watch")?.scrollIntoView({behavior:"smooth",block:"start"})}}>Over comparisons ↗</a>}</div>
       {/* Published picks remain visible; quote freshness is shown on each card. */}

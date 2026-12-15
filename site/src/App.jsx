@@ -105,7 +105,7 @@ export default function App() {
     return () => { active=false; clearInterval(timer); controller.abort() }
   }, [page])
 
-  useEffect(()=>{if(['v3','v3-record'].includes(page)&&window.innerWidth<=650){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
+  useEffect(()=>{if(window.innerWidth<=800){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
 
   const primary=primaryModel(site)
   return (
@@ -130,16 +130,16 @@ export default function App() {
         </div>
       )}
 
-      <main>
+      <main id="main-content">
         {error && <div className="notice" role="alert"><p>{error}</p>{accessRequired && <a className="whop-access" href={WHOP_URL} target="_blank" rel="noopener noreferrer">Open WraithSznBets on Whop ↗</a>}</div>}
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
         {site && !site.sample && ['board','combos','games','v3','v3-record'].includes(page) && <ModelHealth health={site.modelHealth}/>}
-        {site && !primary && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
+        {site && !primary && ['board','combos','record','games'].includes(page) && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
         {primary && page === 'board' && <Board site={primary} />}
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
-        {['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} />}
+        {site && ['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} />}
         {site && page === 'ingame' && <InGame site={PRIVATE_BOARD ? site : {...site, halftime:newestLiveReport(site.halftime, liveFeed)}} />}
         {site && page === 'about' && <About site={primary || site} />}
       </main>

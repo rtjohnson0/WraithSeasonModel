@@ -29,3 +29,11 @@ ul.result-cards .result-values{grid-column:1/-1;display:grid;grid-template-colum
 @media(max-width:800px){.top nav{width:100%;flex:0 1 100%;justify-content:flex-start}.top nav a{flex:0 0 auto;white-space:nowrap}}
 
 @media(max-width:650px){.v3-page.is-record .v3-filters label:has(select[aria-label="Market filter"]){grid-area:2/1}.v3-page.is-record .v3-filters label:has(select[aria-label="Result filter"]){grid-area:2/2}.v3-page.is-record .v3-filters>.v3-switch{grid-row:3}}
+
+/* Shared V2/V3 results: readable values, accessible controls, compact narrow layouts. */
+.result-explorer ul.result-cards .result-values span{font-size:11px;line-height:1.45}
+.result-explorer ul.result-cards .result-stake-note,.result-explorer ul.result-cards .result-matchup{font-size:11px;line-height:1.5}
+.result-explorer ul.result-cards .result-values b{font-variant-numeric:tabular-nums}
+.result-explorer :is(button,a,input,select):focus-visible{outline:2px solid #bba7ed;outline-offset:3px}
+.result-explorer .record-more{max-width:100%;white-space:normal}
+@media(max-width:650px){.result-explorer input,.result-explorer select{font-size:16px}.result-explorer ul.result-cards>li.result-card{padding:15px}.result-explorer .record-result-filter button{min-height:44px}.result-explorer ul.result-cards .result-values{gap:10px}.result-explorer ul.result-cards .result-values b{font-size:22px}}
