@@ -1,5 +1,5 @@
 package v3
-import("fmt";"sort";"strings";"time";"propsmodel/internal/minutesfit";"propsmodel/internal/picklog")
+import("fmt";"math";"sort";"strings";"time";"propsmodel/internal/minutesfit";"propsmodel/internal/picklog")
 
 // MinutesFeatures is shared by the retrospective lab and live shadow. No
 // postgame input or target is used in this function.
