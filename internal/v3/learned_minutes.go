@@ -1,5 +1,5 @@
 package v3
-import("fmt";"math";"sort";"strings";"time";"propsmodel/internal/minutesfit";"propsmodel/internal/picklog")
+import("fmt";"sort";"strings";"time";"propsmodel/internal/minutesfit";"propsmodel/internal/picklog")
 
 // MinutesFeatures is shared by the retrospective lab and live shadow. No
 // postgame input or target is used in this function.
@@ -51,7 +51,9 @@ func MinutesTrainingSample(f Forecast,g picklog.Settled,m *float64,rev string)(m
 func minutesRevision(f Forecast)string{if f.Next==nil{return "initial"};if f.Next.Production!=nil{return "production"};return "joint"}
 func fitLearnedMinutes(rows []Result,date string,at time.Time,revision string)minutesfit.Model{
  var samples []minutesfit.Sample
- for _,r:=range rows{
+ ordered:=append([]Result(nil),rows...)
+ sort.SliceStable(ordered,func(i,j int)bool{a,b:=ordered[i].Forecast,ordered[j].Forecast;if a.LoggedAt!=b.LoggedAt{return a.LoggedAt<b.LoggedAt};return key(a)<key(b)})
+ for _,r:=range ordered{
   if r.Date>=date||minutesRevision(r.Forecast)!=revision{continue}
   if s,ok:=MinutesTrainingSample(r.Forecast,r.Grade,r.ActualMinutes,revision);ok{samples=append(samples,s)}
  }
@@ -73,6 +75,8 @@ func learnedMinutesShadow(f Forecast,m minutesfit.Model)*LearnedMinutesEvidence{
 func validLearnedMinutes(f Forecast)bool{
  if f.Next==nil||f.Next.LearnedMinutes==nil{return true}
  e:=f.Next.LearnedMinutes
+ fit,fe:=time.Parse(time.RFC3339Nano,e.Fit.AsOf);stage,se:=time.Parse(time.RFC3339Nano,f.Next.AsOf)
+ if fe!=nil||se!=nil||fit.After(stage){return false}
  s,ok:=MinutesFeatures(f,minutesRevision(f));if !ok{return false}
  target,ok:=e.Fit.Predict(s);if !ok||!finite(e.Target)||!finite(e.Over)||math.Abs(e.Target-target)>1e-8{return false}
  p:=f.Distributions["full"].WithTargetMinutes(target);q,err:=forecastPrice(f,p)
