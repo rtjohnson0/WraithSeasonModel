@@ -3,6 +3,7 @@ package main
 import("encoding/json";"flag";"fmt";"math";"os";"path/filepath";"sort";"time";"propsmodel/internal/picklog";"propsmodel/internal/settlement")
 const policy="v3-halftime-remaining-mean-v1"
 type row struct{
+ LiveProbability *liveProbability
  Policy string
  Question picklog.Entry
  CapturedAt string
@@ -26,6 +27,7 @@ type report struct{
  Files int `json:"files"`
  FirstCaptures int `json:"firstCaptures"`
  Repeated int `json:"repeated"`
+ ProbabilityScores []probabilityScore `json:"probabilityScores"`
  Scores []score `json:"scores"`
  Note string `json:"note"`
 }
@@ -55,6 +57,7 @@ func main(){
  for _,p:=range paths{b,e:=os.ReadFile(p);if e!=nil{panic(e)};var a artifact;if e=json.Unmarshal(b,&a);e!=nil{panic(e)};if a.Policy!=policy{panic("wrong policy")};for _,v:=range a.Rows{at,_:=time.Parse(time.RFC3339Nano,v.CapturedAt);if !validate(v,a)||at.After(now){panic("invalid capture "+p)};all=append(all,v)}}
  rows,repeats,e:=first(all);if e!=nil{panic(e)};r.FirstCaptures,r.Repeated=len(rows),repeats
  ix,e:=settlement.Load(*dir);if e!=nil{panic(e)}
+ r.ProbabilityScores=gradeProbabilities(rows,ix,now)
  groups:=map[string]*score{}
  for _,v:=range rows{
   p:=v.Question;g:=ix.Grade(p,0);m,ok:=ix.VerifiedMinutes(p);at,_:=time.Parse(time.RFC3339Nano,v.CapturedAt);final,fe:=time.Parse(time.RFC3339Nano,g.SourceFetchedAt)
