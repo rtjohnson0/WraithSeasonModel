@@ -1,0 +1,5 @@
+# Forward regression circuit breaker
+
+Each daily recipe retains the existing historical selection gate. A separate, conservative forward safeguard uses only paired, verified final results from the last 30 earlier Eastern dates, with the exact applied stat method. At least 200 graded questions across seven dates are required; refreshed log loss must be worse by at least 0.01, Brier worse, hits fewer, and at least two-thirds of dates worse. These are fixed operational safety thresholds, not optimized statistical significance claims.
+
+A suspended stat method is removed from the effective production recipe without deleting the fitted candidate or changing prior predictions. If all methods are suspended the engine falls back to the pre-repair joint V3; V2 remains untouched. The public model health indicator labels suspended methods separately from historically validated ones. No unconditional promotion or exact previous-weight rollback; only a conservative component circuit breaker. Until there are enough independently captured results, guard remains inactive. The rolling window can permit re-entry when evidence ages out; this is not proof of improved performance.

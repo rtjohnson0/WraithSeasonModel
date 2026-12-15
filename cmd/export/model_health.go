@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"sort"
 	"propsmodel/internal/predictor"
 	"propsmodel/internal/v3"
 	"time"
@@ -19,6 +20,7 @@ type ModelHealth struct {
 	V3PlanStatus string `json:"v3PlanStatus"`
 	V3TrainedBefore string `json:"v3TrainedBefore,omitempty"`
 	V3PlanAsOf string `json:"v3PlanAsOf,omitempty"`
+	V3SuspendedMethods []string `json:"v3SuspendedMethods,omitempty"`
 	V3MethodCount int `json:"v3MethodCount"`
 	V3LatestForecastAt string `json:"v3LatestForecastAt,omitempty"`
 	V3LatestForecastDate string `json:"v3LatestForecastDate,omitempty"`
@@ -40,6 +42,12 @@ func modelHealth(dir string, at time.Time, site *Site) *ModelHealth {
 			h.V3TrainedBefore = plan.TrainedBefore
 			h.V3PlanAsOf = plan.AsOf
 			h.V3MethodCount = len(plan.Choices)
+			for stat, g := range plan.ForwardGuard {
+				if g.Suspended {
+					h.V3SuspendedMethods = append(h.V3SuspendedMethods, stat)
+				}
+			}
+			sort.Strings(h.V3SuspendedMethods)
 		}
 	}
 	latest := time.Time{}
