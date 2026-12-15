@@ -1,0 +1,2 @@
+# Halftime probability control
+Freeze a conditional Poisson remaining-count distribution against a fresh, two-sided post-tip live quote. Explicit over/under/push mass, original quote identity and timestamp. Research artifact only; no public recommendations. Fixed mean from existing adaptive control, no calibrated dispersion, overtime or injury exit model. No provider coverage claim.
