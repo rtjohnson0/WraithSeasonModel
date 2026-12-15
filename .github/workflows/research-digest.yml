@@ -1,0 +1,32 @@
+name: Daily consolidated research digest
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 19 * * *'
+  pull_request:
+    paths: ['scripts/research_digest.py','scripts/test_research_digest.py','.github/workflows/research-digest.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_research_digest.py
+      - name: Consolidate actual default-branch reports
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 scripts/research_digest.py --out run_evidence/research-digest/report.json
+      - name: Exercise fixture inventory
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/research_digest.py --inventory-only --out run_evidence/research-digest/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-digest
+          path: run_evidence/research-digest/report.json
+          retention-days: 30
+          if-no-files-found: error
