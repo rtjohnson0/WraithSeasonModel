@@ -1,0 +1,2 @@
+# Player projection error audit
+Separate per-stat and concrete policy revision mean MAE/bias, matched minutes error, workload bands and individual player histories (minimum five verified dates). Positive bias means overprojection, not a betting recommendation. First valid frozen questions only; verified outcomes and actual source cutoff required. No fitted correction or public selection changes. Minutes counts are per stat, not pooled unique player-games. Descriptive only, no independent validation or confidence ranking.
