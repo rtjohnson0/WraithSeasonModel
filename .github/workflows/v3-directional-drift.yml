@@ -1,0 +1,25 @@
+name: V3 directional-drift
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 18 * * *'
+  pull_request:
+    paths: ['internal/v3/directional_drift*', 'cmd/v3directionaldrift/**', '.github/workflows/v3-directional-drift.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestDirectionalDrift
+      - run: go run ./cmd/v3directionaldrift
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-directional-drift
+          path: run_evidence/directional-drift/report.json
+          if-no-files-found: error

@@ -1,0 +1,25 @@
+name: V3 model-freshness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 18 * * *'
+  pull_request:
+    paths: ['internal/v3/model_freshness*', 'cmd/v3modelfreshness/**', '.github/workflows/v3-model-freshness.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestModelFreshness
+      - run: go run ./cmd/v3modelfreshness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-model-freshness
+          path: run_evidence/model-freshness/report.json
+          if-no-files-found: error
