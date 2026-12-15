@@ -1,19 +1,19 @@
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
 import {MarginProof} from './V3Evidence.jsx'
 import {GameResultCards} from './GameRecord.jsx'
 import {marketRows,marketSummary,marketSlices,calibrationBins,gamePick,coverValue,segment,MARKET_NAMES} from './v3Markets.js'
 import {oddsText,shortDate} from './format.js'
 import {bookName} from './quote.js'
-const pct=p=>p==null?'—':`${(p*100).toFixed(1)}%`
-const number=(v,d=2)=>v==null?'—':v.toFixed(d)
-const signed=v=>v==null?'—':`${v>0?'+':''}${v.toFixed(1)}`
+const pct=p=>!Number.isFinite(p)?'—':`${(p*100).toFixed(1)}%`
+const number=(v,d=2)=>!Number.isFinite(v)?'—':v.toFixed(d)
+const signed=v=>!Number.isFinite(v)?'—':`${v>0?'+':''}${v.toFixed(1)}`
 const plans={
  moneyline:{title:'Predict the winner.',description:'Winner probability matters more than a favorite-heavy hit rate. Compare V3 with V2 and the book on the same frozen quote.',metric:'Winner accuracy',focus:'Winner calibration',next:'Test favorite vs underdog calibration and lineup uncertainty separately.'},
  spread:{title:'Win the margin.',description:'Winning the game and covering the line are different targets. Track cover probability alongside the error in the projected margin.',metric:'Cover accuracy',focus:'Margin distribution',next:'Test margin tails and rotation sensitivity by handicap size.'},
  total:{title:'Read the scoring environment.',description:'Evaluate Overs and Unders separately, then check whether the shared score model projects totals too high or too low.',metric:'O/U accuracy',focus:'Pace & efficiency',next:'Test possession and shooting-efficiency estimates separately. Final scores alone cannot tell which one caused a miss.'},
 }
 function GameCard({row:r}){const f=r.forecastModel||r.context?.forecast,done=['WIN','LOSS','PUSH'].includes(r.result),value=done?coverValue(r):null;return <article className={`v3-game-card ${r.result?.toLowerCase()}`}>
- <div className="v3-card-bar"><span>{r.away} <i>@</i> {r.home}</span><span>{new Date(r.tip).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})} ET</span></div>
+ <div className="v3-card-bar"><span>{r.away} <i>@</i> {r.home}</span><span>{Number.isFinite(Date.parse(r.tip))?new Date(r.tip).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'Time pending'}</span></div>
  <div className="v3-game-choice"><div><small>{segment(r)} · {shortDate(r.date)}</small><h3>{gamePick(r)}</h3><span>{oddsText(r.odds)} <i>·</i> {bookName(r.book)}</span></div><div className="v3-card-prob">{pct(r.prob)}<small>V3 estimate</small></div></div>
  <MarginProof row={r}/><div className="v3-game-compare"><div><span>V2 · same side</span><b>{pct(r.rawProb)}</b></div><div><span>V3 change</span><b>{r.rawProb!=null?`${signed((r.prob-r.rawProb)*100)} pp`:'—'}</b></div><div><span>Book · no vig</span><b>{pct(r.marketProb)}</b></div></div>
  <div className="v3-card-foot"><span className={`v3-status ${r.result?.toLowerCase()}`}>{({WIN:'Hit',LOSS:'Miss',PUSH:'Push',PENDING:'Awaiting final',REVIEW:'In review'})[r.result]||r.result}</span><span>{done?`${r.away} ${r.awayScore} · ${r.home} ${r.homeScore}`:'Paper test · 0 staked'}</span></div>
@@ -21,6 +21,7 @@ function GameCard({row:r}){const f=r.forecastModel||r.context?.forecast,done=['W
  </article>}
 export default function V3Games({report,market,date,initialView="board"}){
  const [window,setWindow]=useState(0),[show,setShow]=useState(initialView==='record'?'record':'board'),[revision,setRevision]=useState('all'),[limit,setLimit]=useState(6)
+ useEffect(()=>setLimit(6),[market,date,window,show,revision])
  const rawRows=marketRows(report?.games||[],market,window,report?.date),revisions=[...new Set(rawRows.map(r=>r.forecastModel?.revision||'earlier-v3'))].sort().reverse()
  const all=rawRows.filter(r=>revision==='all'||(r.forecastModel?.revision||'earlier-v3')===revision),s=marketSummary(show==='evaluation'?all:all.filter(r=>date==='ALL'||r.date===date)),plan=plans[market],slices=marketSlices(all,market),bins=calibrationBins(all)
  const visible=all.filter(r=>(date==='ALL'||r.date===date)&&(show==='board'||r.result!=='PENDING')).sort((a,b)=>a.date.localeCompare(b.date)||Date.parse(a.tip)-Date.parse(b.tip))
@@ -37,7 +38,7 @@ export default function V3Games({report,market,date,initialView="board"}){
   <details className="v3-panel v3-calibration"><summary><span>Are V3’s percentages calibrated?</span><span>View probability bins ↗</span></summary><div className="v3-comparison-table"><table><thead><tr><th>V3 estimate</th><th>Final results</th><th>Average predicted</th><th>Actual hit rate</th></tr></thead><tbody>{bins.map(b=><tr key={b.name}><td>{b.name}</td><td>{b.n}</td><td>{pct(b.predicted)}</td><td>{pct(b.actual)}</td></tr>)}</tbody></table></div></details>
   </>}
   {show!=='evaluation'&&<>
-  <div className="v3-section-heading compact"><div><span className="v3-eyebrow">FROZEN BEFORE TIP</span><h2>{MARKET_NAMES[market]} forecasts <em>{visible.length}</em></h2></div><p>Game time order · See Evaluation for this market’s scorecard.</p></div>
+  <div className="v3-section-heading compact"><div><span className="v3-eyebrow">FROZEN BEFORE TIP</span><h2>{MARKET_NAMES[market]} forecasts <em>{visible.length}</em></h2></div><p>Game time order · Showing {Math.min(limit,visible.length)} of {visible.length} · See Evaluation for this market’s scorecard.</p></div>
   {visible.length?(show==='record'?<GameResultCards rows={visible.slice(0,limit)}/>:<div className="v3-grid">{visible.slice(0,limit).map(r=><GameCard row={r} key={`${r.date}/${r.game_id}/${r.market}`}/>)}</div>):<div className="v3-empty"><span>◇</span><h3>{show==='record'?'Results are still on the way.':'No forecasts in this view.'}</h3><p>{show==='record'?'Frozen predictions stay pending until matching final scores are verified.':'Try another date or check after the next pregame refresh.'}</p></div>}
   {visible.length>6&&<button className="record-more" aria-expanded={limit>6} onClick={()=>setLimit(limit>=visible.length?6:Math.min(visible.length,limit+6))}>{limit>=visible.length?'Show fewer game results':`Show ${Math.min(6,visible.length-limit)} more games`}</button>}
   </>}
