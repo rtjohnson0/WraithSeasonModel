@@ -19,11 +19,15 @@ $Season = if ($now.Month -ge 8) { $now.Year } else { $now.Year - 1 }
 Run "tracking opportunities" { go run ./cmd/pull context -seasons "$Season" -feeds passing,rebounding -recentonly -maxminutes 1 } -Optional
 Run "train and verify independent V3 model" { python scripts/auto_train_v3.py --timeout 90 }
 Run "snapshot lines and injuries"  { go run ./cmd/pull snapshot }
+python scripts/verify_pregame_injuries.py --empty-slate
+if ($LASTEXITCODE -eq 0) { Write-Host "No scheduled NBA games; original board preserved."; return }
+Run "verify current injury report" { python scripts/verify_pregame_injuries.py }
 Run "pregame projected lineups" { go run ./cmd/pull context -live } -Optional
 Run "extra books (SportsGameOdds)" { go run ./cmd/sgo snapshot } -Optional
 Run "forward accuracy evaluation" { go run ./cmd/accuracy }
 Run "offline accuracy report" { python scripts/accuracy_report.py }
 Run "direct combo calibration" { go run ./cmd/combos calibrate } -Optional
+Run "recheck injury freshness before projections" { python scripts/verify_pregame_injuries.py }
 Run "player props"                 { go run ./cmd/predict -rotationpolicy $rotationPolicy }
 Run "opportunity count challenger" { go run ./cmd/opportunitystudy } -Optional
 Run "minutes and Under-bias audit" { go run ./cmd/minutesaudit -legacy } -Optional

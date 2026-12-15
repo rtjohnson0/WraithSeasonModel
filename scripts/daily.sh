@@ -48,6 +48,11 @@ echo "== calibrate game-v2 =="
 timed_stage python3 scripts/calibrate_games.py --force --season "$((SEASON-1))"
 echo "== snapshot lines and injuries =="
 timed_stage go run ./cmd/pull snapshot
+if python3 scripts/verify_pregame_injuries.py --empty-slate; then
+  echo "No scheduled NBA games; original board preserved."
+  exit 0
+fi
+timed_stage python3 scripts/verify_pregame_injuries.py
 timed_stage go run ./cmd/pull context -live || echo "Projected lineups unavailable; no post-start lineups substituted"
 timed_stage go run ./cmd/sgo snapshot || echo "sgo snapshot skipped"
 echo "== player props =="
@@ -55,6 +60,7 @@ timed_stage go run ./cmd/accuracy
 timed_stage python3 scripts/accuracy_report.py
 timed_stage go run ./cmd/combos calibrate || echo "combo calibration unavailable; comparison mode retained"
 # V2.2 rotation-v5 actually changes V2 projections; revert with WRAITH_V2_ROTATION_POLICY=rotation-v4.
+timed_stage python3 scripts/verify_pregame_injuries.py
 timed_stage go run ./cmd/predict -rotationpolicy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}"
 timed_stage go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live V2 retained"
 # Read-only evidence: neither command changes picks, prices, or public site data.

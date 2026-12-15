@@ -1,0 +1,2 @@
+# Unified pregame input safety
+Require a fresh explicitly empty same-day schedule before skipping a slate. Full, fast and standalone pretip paths check complete injury/schedule receipts, and recheck immediately before player prediction. On an expired or incomplete report the script stops instead of generating predictions on stale inputs. Windows scripts use the same verifier. No changes to frozen forecasts or model weights. A complete report does not imply a questionable player is healthy; latest provider data can still be incomplete at the individual level.

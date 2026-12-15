@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from verify_pregame_injuries import verify
+from verify_pregame_injuries import verify, empty_slate
 
 
 class PregameInjuryGateTests(unittest.TestCase):
@@ -69,6 +69,18 @@ class PregameInjuryGateTests(unittest.TestCase):
         receipt["captured_at"] = (self.now - timedelta(minutes=4)).isoformat()
         self.write(self.dir / f"injury_health_{self.date}.json", receipt)
         with self.assertRaisesRegex(ValueError, "same capture"): verify(self.dir, self.now)
+
+    def test_offnight_requires_fresh_explicit_empty_schedule(self):
+        path = self.dir / f"schedule_{self.date}.json"
+        schedule = dict(date=self.date, captured_at=self.at, games=[])
+        self.write(path, schedule)
+        self.assertTrue(empty_slate(self.dir,self.now))
+        self.write(path, dict(schedule,captured_at=(self.now-timedelta(minutes=31)).isoformat()))
+        self.assertFalse(empty_slate(self.dir,self.now))
+        self.write(path, dict(schedule,games=None))
+        self.assertFalse(empty_slate(self.dir,self.now))
+        self.write(path, [])
+        self.assertFalse(empty_slate(self.dir,self.now))
 
     def test_complete_empty_injury_list_requires_no_fake_injured_players(self):
         # Receipt is intentionally sufficient even if the API returns zero
