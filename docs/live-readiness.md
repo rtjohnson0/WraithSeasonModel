@@ -1,0 +1,2 @@
+# Live readiness
+Run python3 scripts/live_readiness.py --input run_evidence/halftime-grades/report.json --out run_evidence/live-readiness.json. Fixed review thresholds; no automatic public enablement. Requires the probability grading report.
