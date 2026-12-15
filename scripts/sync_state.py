@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 STATE_FILES = [
+ "v3_production.json", "v3_production_model.json", "v3_production_forecasts.jsonl", "v3_production_settled.jsonl",
  "v3_forecasts.jsonl", "v3_settled.jsonl", "v3_joint_forecasts.jsonl", "v3_joint_settled.jsonl", "v3_gamepicklog.jsonl", "v3_gamesettled.jsonl", "v3_gameboard.json",
  "gamechallenger.json", "gamepace_picklog.jsonl", "gamepace_settled.jsonl",
  "v2_contextlog.jsonl", "v2_contextsettled.jsonl", "v2_contextsettled_audit.json",
@@ -32,6 +33,8 @@ STATE_FILES = [
 MODEL_BUNDLE = ['data/' + x for x in ('model.json', 'model_v2.json', 'calibration.json',
                 'combocalibration.json', 'gamecal.json', 'gamecal_research.json', 'biasfix.json', 'minfix.json',
                 'wofix.json', 'combocorr.json')]
+
+V3_PRODUCTION_BUNDLE = ['data/v3_production.json', 'data/v3_production_model.json']
 
 TAIL_BUNDLE = ['data/model_tail.json', 'data/calibration_tail.json']
 
@@ -57,7 +60,7 @@ def is_input(name):
 
 
 def record_key(name, row):
-    if name.endswith(("v3_forecasts.jsonl", "v3_settled.jsonl", "v3_joint_forecasts.jsonl", "v3_joint_settled.jsonl")):
+    if name.endswith(("v3_forecasts.jsonl", "v3_settled.jsonl", "v3_joint_forecasts.jsonl", "v3_joint_settled.jsonl", "v3_production_forecasts.jsonl", "v3_production_settled.jsonl")):
         return (row.get("policy"),row.get("date"),row.get("game_id"),row.get("player_id"),row.get("stat"))
     if is_input(name):
         if name.startswith(('data/stats_', 'data/advanced_')):
@@ -128,9 +131,9 @@ def records(name, content):
         elif name.endswith('projlog.jsonl') or '/lines/market_' in name:
             if row.get('at', '') >= prev.get('at', ''):
                 result[key] = row
-        elif name.endswith(('v3_forecasts.jsonl','v3_joint_forecasts.jsonl')):
+        elif name.endswith(('v3_forecasts.jsonl','v3_joint_forecasts.jsonl','v3_production_forecasts.jsonl')):
             result[key] = earliest_v3(prev,row)
-        elif name.endswith(('v3_settled.jsonl','v3_joint_settled.jsonl')):
+        elif name.endswith(('v3_settled.jsonl','v3_joint_settled.jsonl','v3_production_settled.jsonl')):
             if prev.get('logged_at') != row.get('logged_at'):
                 result[key] = earliest_v3(prev,row)
             elif row.get('grade',{}).get('source_fetched_at','') > prev.get('grade',{}).get('source_fetched_at',''):
@@ -158,9 +161,9 @@ def merge_jsonl(name, base, ours, theirs):
             value = None if bv is not None else (tv or ov)
         elif ov == tv:
             value = ov
-        elif name.endswith(("v3_forecasts.jsonl","v3_joint_forecasts.jsonl")):
+        elif name.endswith(("v3_forecasts.jsonl","v3_joint_forecasts.jsonl", "v3_production_forecasts.jsonl")):
             value = earliest_v3(ov,tv)
-        elif name.endswith(("v3_settled.jsonl","v3_joint_settled.jsonl")):
+        elif name.endswith(("v3_settled.jsonl","v3_joint_settled.jsonl", "v3_production_settled.jsonl")):
             if ov.get("logged_at") != tv.get("logged_at"):
                 value = earliest_v3(ov,tv)
             else:
@@ -291,7 +294,7 @@ def sync(branch, message, attempts=5, delay=2):
                     elif Path(name).exists():
                         git('rm', '-f', '--ignore-unmatch', '--', name)
             # Preserve a coherent trained bundle if a user retrained while this run worked.
-            for bundle in (MODEL_BUNDLE, TAIL_BUNDLE):
+            for bundle in (MODEL_BUNDLE, TAIL_BUNDLE, V3_PRODUCTION_BUNDLE):
                 if any(blob(base, p) != blob(remote, p) for p in bundle):
                     for name in bundle:
                         content = blob(remote, name)

@@ -2,6 +2,7 @@ package v3
 
 import (
 	"math"
+	"propsmodel/internal/combo"
 	"propsmodel/internal/data"
 	"propsmodel/internal/opportunity"
 	"propsmodel/internal/predictor"
@@ -55,6 +56,9 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+	PointsOpportunity  *OpportunityEvidence `json:"pointsOpportunity,omitempty"`
+	Production         *ProductionEvidence  `json:"production,omitempty"`
+	Correlation        *combo.Corr          `json:"correlation,omitempty"`
 	ReboundEnvironment MissEnvironment      `json:"reboundEnvironment"`
 	Policy             string               `json:"policy"`
 	AsOf               string               `json:"asOf"`

@@ -60,6 +60,14 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			cal.Reason = "No graded forecasts from this revision; inherited blend retained"
 		}
 		n := &NextEvidence{Policy: NextPolicy, AsOf: at.UTC().Format(time.RFC3339Nano), Team: b, Role: role, Calibration: cal, Before: before, PreviousOver: f.Variants["full"], Rates: []RateEvidence{}, Styles: []opportunity.Metric{}, OpponentStyles: []opportunity.Metric{}, StyleNote: "Shot-style and defender tracking are descriptive context. They are not converted to an unfitted defense multiplier."}
+
+		if r.Rotation != nil {
+			for _, signal := range r.Rotation.Opportunities {
+				if signal.Stat == data.Points && signal.Available && signal.Games >= 5 && signal.Minutes > 0 && signal.Through < f.Date && finite(signal.Conversion) && signal.Conversion >= 0 {
+					n.PointsOpportunity = &OpportunityEvidence{Stat: "points", Games: signal.Games, Available: true, ChanceRate: signal.Chances / signal.Minutes, Conversion: signal.Conversion, ExpectedChances: p.Minutes * signal.Chances / signal.Minutes, RateFactor: 1, Through: signal.Through, Reason: "Inherited V2 FGA + 0.44 FTA exposure; saved for production diagnostics without another rate adjustment"}
+				}
+			}
+		}
 		if e.Opportunity != nil {
 			n.Styles = e.playerStyles(f.PlayerID, f.Date)
 			if r.Rotation != nil {
@@ -131,11 +139,22 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			}
 			n.Rates = append(n.Rates, RateEvidence{string(s), old, p.Rate[k], rf, bf, applied, reason})
 		}
+
+		if validCorrelation(e.Correlation, f.Date) {
+			c := e.Correlation
+			n.Correlation = &c
+		}
+		if e.Production != nil && e.Fresh != nil && e.m != nil {
+			p, n.Production = e.productionRepair(f, p, e.m.Predict(r.Row.Features()), e.Fresh.Predict(r.Row.Features()))
+			if c, ok := historicalChoice(e.Production, f.Stat, f.Date); ok && (!n.Calibration.Active || n.Calibration.Source == TransferSource) {
+				n.Calibration = c
+			}
+		}
 		f.Next = n
 		f.Distributions = copyPredictions(original.Distributions)
 		f.Distributions["full"] = p
 		f.Variants = map[string]float64{}
-		n.RawOver, _ = unblendedPrice(p, data.Stat(f.Stat), f.Line, f.GameID, f.PlayerID)
+		n.RawOver, _ = forecastRaw(f, p)
 		for name, pred := range f.Distributions {
 			v, err := forecastPrice(f, pred)
 			if err != nil || !finite(v) {

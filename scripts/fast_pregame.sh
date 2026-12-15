@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fast pregame path. Reuse the most recent cached season/tracking/model state.
-# Never downloads an entire season, backfills odds, or retrains the prop model.
+# Never downloads an entire season or backfills odds. V2 weights stay fixed;
+# V3 reuses its cached recipe or attempts a bounded earlier-data repair.
 # The bounded game step reuses a recent study, or tries to seed it if absent.
 # Fresh injuries, prices and lines remain mandatory for a valid pick update.
 set -euo pipefail
@@ -27,6 +28,8 @@ go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retai
 go run ./cmd/v3 -settle || echo "V3 settlement unavailable; record remains pending"
 go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
 
+echo "== FAST: refresh independent V3 recipe (cached when inputs match) =="
+timeout 90s go run ./cmd/v3repair -refresh > /dev/null || echo "V3 repair refresh unavailable; previous method retained"
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
 timeout 360s go run ./cmd/pull snapshot
@@ -78,4 +81,4 @@ timeout 120s go run ./cmd/gamepace -fast || echo "V2 game model unavailable; no 
 
 go run ./cmd/v3 || echo "V3 game capture unavailable; V2 remains active"
 
-echo "== FAST: current boards generated; cached training/history unchanged =="
+echo "== FAST: current boards generated; V2 weights and historical quotes preserved =="

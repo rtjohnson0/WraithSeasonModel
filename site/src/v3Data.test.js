@@ -16,3 +16,11 @@ test('featured shortlist is capped at 15 by frozen score, independent of outcome
  const flipped=props.map(r=>({...r,result:r.result==='WIN'?'LOSS':'WIN'}))
  assert.deepEqual(v3FeaturedRows({props:flipped}).map(r=>r.entry.player_id),a.map(r=>r.entry.player_id))
 })
+
+test('all V3 record revisions remain accessible and latest completed revision opens first',async()=>{
+ const {v3Revisions,v3ResultRevision}=await import('./v3Data.js')
+ const oldest={props:[{result:'WIN',actual:1}]},joint={props:[{result:'LOSS',actual:2}],archive:oldest},fresh={props:[{result:'PENDING'}],archive:joint}
+ assert.deepEqual(v3Revisions(fresh).map(r=>r.id),['current','archive','archive-2'])
+ assert.equal(v3ResultRevision(fresh),'archive');assert.equal(v3Revisions(fresh)[2].report,oldest)
+ fresh.archive.archive.archive=fresh;assert.equal(v3Revisions(fresh).length,3)
+})

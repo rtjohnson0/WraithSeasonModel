@@ -97,3 +97,9 @@ forecast_audit/
 !data/v3_gamepicklog.jsonl
 !data/v3_gamesettled.jsonl
 !data/v3_gameboard.json
+
+# Independently validated V3 production recipe and its matching model.
+!data/v3_production.json
+!data/v3_production_model.json
+!data/v3_production_forecasts.jsonl
+!data/v3_production_settled.jsonl

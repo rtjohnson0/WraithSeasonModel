@@ -20,6 +20,8 @@ const LogFile = "v3_forecasts.jsonl"
 const SettledFile = "v3_settled.jsonl"
 const JointLogFile = "v3_joint_forecasts.jsonl"
 const JointSettledFile = "v3_joint_settled.jsonl"
+const ProductionLogFile = "v3_production_forecasts.jsonl"
+const ProductionSettledFile = "v3_production_settled.jsonl"
 
 type Forecast struct {
 	Next      *NextEvidence  `json:"next,omitempty"`
@@ -50,6 +52,9 @@ type Result struct {
 func key(f Forecast) string {
 	k := fmt.Sprintf("%s/%d/%d/%s", f.Date, f.GameID, f.PlayerID, f.Stat)
 	if f.Next != nil {
+		if f.Next.Production != nil {
+			return f.Next.Production.Revision + "/" + k
+		}
 		return f.Next.Policy + "/" + k
 	}
 	return k
@@ -192,14 +197,24 @@ func Valid(f Forecast) bool {
 // Subsequent runs cannot replace a losing line, direction, rank or probability.
 func Append(dir string, rows []Forecast) (int, error) {
 	name := LogFile
-	if len(rows) > 0 && rows[0].Next != nil {
-		name = JointLogFile
+	cohort := func(f Forecast) string {
+		if f.Next != nil {
+			if f.Next.Production != nil {
+				return ProductionLogFile
+			}
+			return JointLogFile
+		}
+		return LogFile
+	}
+	if len(rows) > 0 {
+		name = cohort(rows[0])
 	}
 	for _, r := range rows {
-		if (r.Next != nil) != (name == JointLogFile) {
+		if cohort(r) != name {
 			return 0, fmt.Errorf("mixed revision append rejected")
 		}
 	}
+
 	path := filepath.Join(dir, name)
 	old, e := Read[Forecast](path)
 	if e != nil {
@@ -240,7 +255,7 @@ func Append(dir string, rows []Forecast) (int, error) {
 	return n, nil
 }
 func Grade(dir string) error {
-	for _, p := range [][2]string{{LogFile, SettledFile}, {JointLogFile, JointSettledFile}} {
+	for _, p := range [][2]string{{LogFile, SettledFile}, {JointLogFile, JointSettledFile}, {ProductionLogFile, ProductionSettledFile}} {
 		if e := gradeRevision(dir, p[0], p[1]); e != nil {
 			return e
 		}

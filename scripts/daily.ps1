@@ -58,6 +58,7 @@ if (-not $SkipTrain) {
 }
 
 Run "calibrate game-v2" { python scripts/calibrate_games.py --force --season ($Season - 1) }
+Run "refresh validated V3 production recipe" { go run ./cmd/v3repair -refresh | Out-Null } -Optional
 Run "snapshot lines and injuries"  { go run ./cmd/pull snapshot }
 Run "pregame projected lineups" { go run ./cmd/pull context -live } -Optional
 Run "extra books (SportsGameOdds)" { go run ./cmd/sgo snapshot } -Optional

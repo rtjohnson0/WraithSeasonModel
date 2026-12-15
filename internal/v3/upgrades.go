@@ -25,6 +25,7 @@ type WorkloadEvidence struct {
 	Risk               []string `json:"risk"`
 }
 type OpportunityEvidence struct {
+	Through         string  `json:"through,omitempty"`
 	Stat            string  `json:"stat"`
 	Games           int     `json:"games"`
 	Available       bool    `json:"available"`

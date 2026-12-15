@@ -94,20 +94,24 @@ func ReportFor(dir, date string) (Report, error) {
 		return old, e
 	}
 	old.Revision = "earlier-v3"
-	current, e := Read[Forecast](filepath.Join(dir, JointLogFile))
-	if e != nil {
-		return old, e
+	for _, cohort := range []struct{ log, settled, revision string }{{JointLogFile, JointSettledFile, NextPolicy}, {ProductionLogFile, ProductionSettledFile, ProductionRevision}} {
+		rows, err := Read[Forecast](filepath.Join(dir, cohort.log))
+		if err != nil {
+			return old, err
+		}
+		if len(rows) == 0 {
+			continue
+		}
+		next, err := reportRevision(dir, date, cohort.log, cohort.settled)
+		if err != nil {
+			return old, err
+		}
+		next.Revision = cohort.revision
+		archive := old
+		next.Archive = &archive
+		old = next
 	}
-	if len(current) == 0 {
-		return old, nil
-	}
-	next, e := reportRevision(dir, date, JointLogFile, JointSettledFile)
-	if e != nil {
-		return old, e
-	}
-	next.Revision = NextPolicy
-	next.Archive = &old
-	return next, nil
+	return old, nil
 }
 func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out := Report{Policy: Policy, Date: date, GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano), Props: []PublicPick{}, Combos: []PublicPick{}, Losses: map[string]int{}}
@@ -150,6 +154,9 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 		}
 		if f.Next != nil {
 			p.Revision = f.Next.Policy
+			if f.Next.Production != nil {
+				p.Revision = f.Next.Production.Revision
+			}
 		}
 		for k, c := range f.Context.Counts {
 			p.OpportunityGames[k] = c.Games

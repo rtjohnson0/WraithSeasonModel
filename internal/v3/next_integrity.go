@@ -21,8 +21,25 @@ func validNext(f Forecast) bool {
 			return false
 		}
 	}
-	if n.Calibration.Active && (n.Calibration.N < 200 || n.Calibration.Days < 14 || n.Calibration.ValidationN < 50 || n.Calibration.ValidationDays < 4 || n.Calibration.Gain <= 0) {
+	if n.Calibration.Active {
+		c := n.Calibration
+		if c.Source == HistoricalSource {
+			if n.Production == nil || c.FittedThrough == "" || c.FittedThrough >= f.Date || len(c.SourceID) != 64 || c.N < 100 || c.Days < 3 || c.ValidationN < 100 || c.ValidationDays < 3 || c.Gain <= 0 {
+				return false
+			}
+		} else if c.Source != "" && c.Source != TransferSource {
+			return false
+		} else if c.N < 200 || c.Days < 14 || c.ValidationN < 50 || c.ValidationDays < 4 || c.Gain <= 0 {
+			return false
+		}
+	}
+	if !validProduction(f) || (n.Correlation != nil && !validCorrelation(*n.Correlation, f.Date)) {
 		return false
+	}
+	if p := n.PointsOpportunity; p != nil {
+		if p.Stat != "points" || p.Through == "" || p.Through >= f.Date || p.Games < 5 || !finite(p.ChanceRate) || !finite(p.Conversion) || !finite(p.ExpectedChances) || p.ChanceRate < 0 || p.Conversion < 0 || p.ExpectedChances < 0 {
+			return false
+		}
 	}
 	if n.Team.Available {
 		sum := 0.
@@ -38,7 +55,7 @@ func validNext(f Forecast) bool {
 			return false
 		}
 	}
-	raw, err := unblendedPrice(f.Distributions["full"], statOf(f), f.Line, f.GameID, f.PlayerID)
+	raw, err := forecastRaw(f, f.Distributions["full"])
 	if err != nil || math.Abs(raw-n.RawOver) > 1e-8 {
 		return false
 	}

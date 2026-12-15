@@ -1,0 +1,182 @@
+[
+  {
+    "n": 280,
+    "baselineLoss": 0.690852030105371,
+    "candidateLoss": 0.68103052960946,
+    "baselineMAE": 1.7128416645164874,
+    "candidateMAE": 1.626471505862399,
+    "baselineBrier": 0.248659633197019,
+    "candidateBrier": 0.2439542368628749,
+    "baselineHits": 159,
+    "candidateHits": 164,
+    "stat": "assists",
+    "method": "combined",
+    "dates": 4,
+    "daily": {
+      "2026-12-11": {
+        "n": 10,
+        "baselineLoss": 0.7987379260331986,
+        "candidateLoss": 0.739508252287429,
+        "baselineMAE": 2.1021715096505407,
+        "candidateMAE": 1.6649761182518716,
+        "baselineBrier": 0.29885149121334836,
+        "candidateBrier": 0.2726177173191843,
+        "baselineHits": 4,
+        "candidateHits": 4
+      },
+      "2026-12-12": {
+        "n": 86,
+        "baselineLoss": 0.7064156177602733,
+        "candidateLoss": 0.686581169926993,
+        "baselineMAE": 1.953662665189775,
+        "candidateMAE": 1.8116476167759679,
+        "baselineBrier": 0.25655482335346413,
+        "candidateBrier": 0.24675817078992635,
+        "baselineHits": 45,
+        "candidateHits": 50
+      },
+      "2026-12-13": {
+        "n": 60,
+        "baselineLoss": 0.690596646811534,
+        "candidateLoss": 0.6815946696709047,
+        "baselineMAE": 1.5465683070696372,
+        "candidateMAE": 1.4376346152059132,
+        "baselineBrier": 0.24865094850832914,
+        "candidateBrier": 0.24422418206358704,
+        "baselineHits": 33,
+        "candidateHits": 35
+      },
+      "2026-12-14": {
+        "n": 124,
+        "baselineLoss": 0.6714810260733571,
+        "candidateLoss": 0.6721919755951523,
+        "baselineMAE": 1.5948779301420317,
+        "candidateMAE": 1.5863103911601977,
+        "baselineBrier": 0.2391404085817275,
+        "candidateBrier": 0.2395673833601954,
+        "baselineHits": 77,
+        "candidateHits": 75
+      }
+    }
+  },
+  {
+    "n": 320,
+    "baselineLoss": 0.6940207437039716,
+    "candidateLoss": 0.6844221321351343,
+    "baselineMAE": 2.1489723030390158,
+    "candidateMAE": 2.0727029038753897,
+    "baselineBrier": 0.2503479296239107,
+    "candidateBrier": 0.24566468458422328,
+    "baselineHits": 169,
+    "candidateHits": 189,
+    "stat": "rebounds",
+    "method": "combined",
+    "dates": 4,
+    "daily": {
+      "2026-12-11": {
+        "n": 12,
+        "baselineLoss": 0.7238618143435939,
+        "candidateLoss": 0.7177103892807718,
+        "baselineMAE": 2.222903272970217,
+        "candidateMAE": 1.9277733601584615,
+        "baselineBrier": 0.2647076671882182,
+        "candidateBrier": 0.262167301702716,
+        "baselineHits": 6,
+        "candidateHits": 6
+      },
+      "2026-12-12": {
+        "n": 98,
+        "baselineLoss": 0.6856504470185801,
+        "candidateLoss": 0.6764287286985674,
+        "baselineMAE": 2.1861731498074053,
+        "candidateMAE": 2.086934270539225,
+        "baselineBrier": 0.24620803756143275,
+        "candidateBrier": 0.24167915663408032,
+        "baselineHits": 55,
+        "candidateHits": 62
+      },
+      "2026-12-13": {
+        "n": 72,
+        "baselineLoss": 0.693914042451171,
+        "candidateLoss": 0.689108471886722,
+        "baselineMAE": 2.0310923897490536,
+        "candidateMAE": 2.0012704013836395,
+        "baselineBrier": 0.2501724884441076,
+        "candidateBrier": 0.24799590298900334,
+        "baselineHits": 40,
+        "candidateHits": 42
+      },
+      "2026-12-14": {
+        "n": 138,
+        "baselineLoss": 0.6974256619481347,
+        "candidateLoss": 0.6847589291563051,
+        "baselineMAE": 2.177628093868009,
+        "candidateMAE": 2.1124682717808523,
+        "baselineBrier": 0.2521307146695411,
+        "candidateBrier": 0.24584368899399087,
+        "baselineHits": 68,
+        "candidateHits": 79
+      }
+    }
+  },
+  {
+    "n": 275,
+    "baselineLoss": 0.6792939684347518,
+    "candidateLoss": 0.6772389709800395,
+    "baselineMAE": 1.2315973893759953,
+    "candidateMAE": 1.2279686886410657,
+    "baselineBrier": 0.24319628078027827,
+    "candidateBrier": 0.2421791888420174,
+    "baselineHits": 154,
+    "candidateHits": 156,
+    "stat": "threes",
+    "method": "opportunity",
+    "dates": 4,
+    "daily": {
+      "2026-12-11": {
+        "n": 10,
+        "baselineLoss": 0.6087377955757649,
+        "candidateLoss": 0.6040934925106768,
+        "baselineMAE": 1.228982681144354,
+        "candidateMAE": 1.2207064768231999,
+        "baselineBrier": 0.2084836357575694,
+        "candidateBrier": 0.20638953319463446,
+        "baselineHits": 7,
+        "candidateHits": 8
+      },
+      "2026-12-12": {
+        "n": 90,
+        "baselineLoss": 0.6666349631481296,
+        "candidateLoss": 0.6604550484410108,
+        "baselineMAE": 1.2476474104510515,
+        "candidateMAE": 1.2332731050649,
+        "baselineBrier": 0.23719339548369692,
+        "candidateBrier": 0.2342371092445609,
+        "baselineHits": 51,
+        "candidateHits": 52
+      },
+      "2026-12-13": {
+        "n": 57,
+        "baselineLoss": 0.6544255620143206,
+        "candidateLoss": 0.655574971704195,
+        "baselineMAE": 1.140321023753276,
+        "candidateMAE": 1.1533520965347621,
+        "baselineBrier": 0.23108739026283187,
+        "candidateBrier": 0.23169316501591905,
+        "baselineHits": 35,
+        "candidateHits": 33
+      },
+      "2026-12-14": {
+        "n": 118,
+        "baselineLoss": 0.7069411834377223,
+        "candidateLoss": 0.70670385040317,
+        "baselineMAE": 1.2636685590883336,
+        "candidateMAE": 1.260581997031684,
+        "baselineBrier": 0.25656571202107353,
+        "candidateBrier": 0.2563350115397501,
+        "baselineHits": 61,
+        "candidateHits": 63
+      }
+    }
+  }
+]

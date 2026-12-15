@@ -194,7 +194,7 @@ class V3MergeTests(unittest.TestCase):
 
 class JointRevisionMergeTests(unittest.TestCase):
     def test_joint_ledgers_preserve_first_forecast_and_latest_verified_grade(self):
-        for name in ('v3_joint_forecasts.jsonl','v3_joint_settled.jsonl'):
+        for name in ('v3_joint_forecasts.jsonl','v3_joint_settled.jsonl','v3_production_forecasts.jsonl','v3_production_settled.jsonl'):
             self.assertTrue(is_state('data/'+name))
         a=dict(policy='v3-opportunity-v1',date='2026-12-10',game_id=1,player_id=1,stat='points',logged_at='2026-12-10T18:00:00Z',side='OVER')
         b=dict(a,logged_at='2026-12-10T19:00:00Z',side='UNDER')
@@ -205,3 +205,15 @@ class JointRevisionMergeTests(unittest.TestCase):
         corrected=dict(a,grade=dict(source_fetched_at='2026-12-11T04:00:00Z',result='WIN'))
         got=json.loads(merge_jsonl('data/v3_joint_settled.jsonl','',text(first),text(corrected)))
         self.assertEqual(got,corrected)
+
+class ProductionRevisionMergeTests(unittest.TestCase):
+    def test_repaired_first_question_and_final_correction_survive_merge(self):
+        text=lambda x: json.dumps(x)+'\n'
+        a=dict(policy='v3-opportunity-v1',date='2026-12-15',game_id=7,player_id=1,stat='assists',side='OVER',logged_at='2026-12-15T18:00:00Z')
+        later=dict(a,side='UNDER',logged_at='2026-12-15T18:30:00Z')
+        self.assertEqual(json.loads(merge_jsonl('data/v3_production_forecasts.jsonl','',text(later),text(a))),a)
+        old=dict(a,grade=dict(source_fetched_at='2026-12-16T04:00:00Z',result='WIN'))
+        corrected=dict(a,grade=dict(source_fetched_at='2026-12-16T05:00:00Z',result='LOSS'))
+        self.assertEqual(json.loads(merge_jsonl('data/v3_production_settled.jsonl','',text(old),text(corrected))),corrected)
+        for name in ('v3_production.json','v3_production_model.json'):
+            self.assertTrue(is_state('data/'+name))
