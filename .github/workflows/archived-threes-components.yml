@@ -1,0 +1,39 @@
+name: Archived threes component research
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/archived_opportunity_components.py', 'scripts/test_archived_opportunity_components.py', '.github/workflows/archived-threes-components.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p test_archived_opportunity_components.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48579788174'
+          name: model-run-48579788174-1
+          path: ${{ runner.temp }}/dec10
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49613481631'
+          name: graded-component-replay
+          path: ${{ runner.temp }}/graded
+      - run: |
+          cp "$RUNNER_TEMP/dec10/run_evidence/stats_2026.jsonl" "$RUNNER_TEMP/dec10/data/stats_2026.jsonl"
+          python scripts/archived_opportunity_components.py --stat threes --data "$RUNNER_TEMP/dec10/data" --graded "$RUNNER_TEMP/graded/report.json" --out run_evidence/threes-components/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archived-threes-components
+          path: run_evidence/threes-components/report.json
+          retention-days: 30
+          if-no-files-found: error
