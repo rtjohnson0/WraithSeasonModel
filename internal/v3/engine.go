@@ -146,6 +146,10 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 	if planErr != nil {
 		fmt.Printf("V3 production repair retained prior method: %v\n", planErr)
 	}
+	plan = effectiveProduction(plan)
+	if plan == nil {
+		fresh = nil
+	}
 	settledFile := JointSettledFile
 	if plan != nil {
 		settledFile = ProductionSettledFile

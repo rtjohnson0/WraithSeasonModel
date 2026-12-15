@@ -27,6 +27,7 @@ type ProductionChoice struct {
 	Evidence RefreshCheck `json:"evidence"`
 }
 type ProductionPlan struct {
+	ForwardGuard map[string]RegressionEvidence `json:"forwardGuard,omitempty"`
 	Revision      string                      `json:"revision"`
 	Date          string                      `json:"date"`
 	AsOf          string                      `json:"asOf"`
@@ -137,9 +138,9 @@ func chooseRepairs(checks []RefreshCheck) map[string]ProductionChoice {
 }
 func inputDigest(dir, date string) string {
 	h := sha256.New()
-	fmt.Fprintln(h, ProductionRevision)
+	fmt.Fprintln(h, ProductionRevision, RegressionPolicy)
 	files := []string{}
-	for _, pat := range []string{"stats_*.jsonl", "v2_guardedsettled.jsonl", "model.json", "calibration.json", "combocorr.json", "context/passing_*.jsonl", "context/rebounding_*.jsonl"} {
+	for _, pat := range []string{"stats_*.jsonl", "v2_guardedsettled.jsonl", ProductionSettledFile, "model.json", "calibration.json", "combocorr.json", "context/passing_*.jsonl", "context/rebounding_*.jsonl"} {
 		matches, _ := filepath.Glob(filepath.Join(dir, pat))
 		files = append(files, matches...)
 	}
@@ -209,8 +210,18 @@ func RefreshProductionWithCandidate(dir, date string, at time.Time, candidatePat
 	if len(choices) == 0 {
 		return ProductionPlan{}, fmt.Errorf("no V3 rate method passed earlier-date comparisons")
 	}
+	graded, err := Read[Result](filepath.Join(dir, ProductionSettledFile))
+	if err != nil {
+		return ProductionPlan{}, err
+	}
+	guard := forwardRegressionGuard(graded, choices, date, at)
+	for stat, evidence := range guard {
+		if evidence.Suspended {
+			fmt.Fprintf(os.Stderr, "V3 forward guard: %s %s suspended after %d graded questions across %d dates\n", stat, evidence.Method, evidence.N, evidence.Days)
+		}
+	}
 	historical, _ := eval.LoadCalibration(filepath.Join(dir, "calibration.json"))
-	plan := ProductionPlan{Revision: ProductionRevision, Date: date, AsOf: at.UTC().Format(time.RFC3339Nano), BaselineID: idOf(baseline), ModelID: idOf(fresh), TrainedBefore: fresh.TrainedBefore, Inputs: digest, Choices: choices, Checks: checks, Calibration: historical, CalibrationID: idOf(historical), Correlation: combo.Load(filepath.Join(dir, "combocorr.json"))}
+	plan := ProductionPlan{Revision: ProductionRevision, Date: date, AsOf: at.UTC().Format(time.RFC3339Nano), BaselineID: idOf(baseline), ModelID: idOf(fresh), TrainedBefore: fresh.TrainedBefore, Inputs: digest, Choices: choices, ForwardGuard: guard, Checks: checks, Calibration: historical, CalibrationID: idOf(historical), Correlation: combo.Load(filepath.Join(dir, "combocorr.json"))}
 	if err = atomicJSON(filepath.Join(dir, ProductionModelFile), fresh); err != nil {
 		return plan, err
 	}
@@ -238,6 +249,12 @@ func LoadProduction(dir, date string, at time.Time, baseline *predictor.Model) (
 	}
 	if idOf(fresh) != plan.ModelID || fresh.Version != baseline.Version || pipeline.ConfigName(fresh.Disabled) != pipeline.ConfigName(baseline.Disabled) || fresh.TrainedBefore != plan.TrainedBefore || plan.Calibration.Config != pipeline.ConfigName(baseline.Disabled) {
 		return nil, nil, fmt.Errorf("V3 production model identity mismatch")
+	}
+	for stat, guard := range plan.ForwardGuard {
+		choice, ok := plan.Choices[stat]
+		if !ok || guard.Method != choice.Method || !validRegressionEvidence(guard, date) {
+			return nil, nil, fmt.Errorf("invalid V3 forward regression evidence")
+		}
 	}
 	for stat, c := range plan.Choices {
 		if c.Method == "combined" {
