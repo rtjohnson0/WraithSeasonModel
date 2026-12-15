@@ -1,6 +1,6 @@
 {
   "activeStats": [],
-  "at": "2026-12-15T11:46:53Z",
+  "at": "2026-12-15T16:49:08Z",
   "before": "2026-12-15",
   "byStat": {
     "pa": {
@@ -44,7 +44,7 @@
       "trainingRows": 638
     }
   },
-  "calibratedLogLoss": 0.6970003514941355,
+  "calibratedLogLoss": 0.6971184846881093,
   "eligibleDates": 24,
   "eligibleRows": 6195,
   "evaluationDates": 14,
@@ -53,13 +53,14 @@
   "excluded": {
     "different model version": 2089,
     "final actuals pending or identity review": 311,
+    "forecast date not completed": 88,
     "quote timing or book checks": 1037
   },
-  "gainVsBook": -0.0018756841885606975,
-  "loadedRows": 9632,
+  "gainVsBook": -0.001915001860195524,
+  "loadedRows": 9720,
   "qualifiedStats": [],
-  "rawLogLoss": 0.7219192569729904,
+  "rawLogLoss": 0.7221492025284597,
   "status": "More forward data needed",
   "trainingRows": 2739,
-  "zVsBook": -0.7846388145247141
+  "zVsBook": -0.8013770550495989
 }

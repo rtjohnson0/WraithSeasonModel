@@ -1,0 +1,27 @@
+name: V3 confidence reliability research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 17 * * *'
+  pull_request:
+    paths: ['internal/v3/reliability_audit*', 'cmd/v3reliability/**', '.github/workflows/v3-reliability.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestReliability
+      - run: go run ./cmd/v3reliability
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-reliability-audit
+          path: run_evidence/v3-reliability/report.json
+          retention-days: 30
+          if-no-files-found: error

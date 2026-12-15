@@ -145,7 +145,18 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			n.Correlation = &c
 		}
 		if e.Production != nil && e.Fresh != nil && e.m != nil {
+			// The earlier V3 and refreshed V3 use the same line, market,
+			// rotation and correlation. Capture the prior probability before
+			// changing either the rate model or the calibration.
+			f.Next = n
+			prior, err := forecastPrice(f, p)
+			if err != nil || !finite(prior) {
+				return nil, fmt.Errorf("pre-repair probability invalid")
+			}
 			p, n.Production = e.productionRepair(f, p, e.m.Predict(r.Row.Features()), e.Fresh.Predict(r.Row.Features()))
+			if n.Production != nil {
+				n.Production.BeforeRepair = &RepairComparison{Over: prior, Calibration: n.Calibration}
+			}
 			if c, ok := historicalChoice(e.Production, f.Stat, f.Date); ok && (!n.Calibration.Active || n.Calibration.Source == TransferSource) {
 				n.Calibration = c
 			}
@@ -202,10 +213,20 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			}
 			f.Upgrade = &u
 		}
+		// Evaluate a separate workload challenger without changing production
+		// distributions, probabilities, tiers or the 240-minute team budget.
+		n.WorkloadShadow = buildWorkloadShadow(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, at)
+		n.StarterWorkload = buildStarterWorkload(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, r.Rotation, at)
+		n.MinuteRisk = e.MinuteRisk.Forecast(f)
+ n.GameScript = e.GameScripts.Forecast(f)
+ n.Ensemble = e.Ensemble[f.Stat].Forecast(f)
+ n.LearnedMinutes = learnedMinutesShadow(f,e.LearnedMinutes)
 		if !Valid(f) {
 			continue
 		}
 		out = append(out, f)
 	}
+	attachTeamWorkload(out)
+ attachLearnedTeam(out)
 	return out, nil
 }

@@ -35,6 +35,8 @@ go run ./cmd/comboaudit -singles -policy "${WRAITH_V2_ROTATION_POLICY:-rotation-
 python3 scripts/v22_rolling_audit.py || echo "Rolling V2 diagnostic unavailable; forecasts unchanged"
 echo "== review yesterday (csv) =="
 go run ./cmd/review || echo "review skipped"
+echo "== train and verify independent V3 model =="
+python3 scripts/auto_train_v3.py --timeout 300
 if [ "$SKIP" = 0 ]; then
   echo "== refresh prop model (bounded historical backfill) =="
   python3 scripts/refresh_models.py --season "$SEASON" ${LINEUP:+--lineup}
@@ -42,8 +44,6 @@ fi
 echo "== calibrate game-v2 =="
 python3 scripts/calibrate_games.py --force --season "$((SEASON-1))"
 echo "== snapshot lines and injuries =="
-echo "== refresh validated V3 production recipe =="
-go run ./cmd/v3repair -refresh > /dev/null || echo "V3 repair refresh unavailable; unchanged V3 method retained"
 go run ./cmd/pull snapshot
 go run ./cmd/pull context -live || echo "Projected lineups unavailable; no post-start lineups substituted"
 go run ./cmd/sgo snapshot || echo "sgo snapshot skipped"
@@ -57,6 +57,7 @@ go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live 
 # Read-only evidence: neither command changes picks, prices, or public site data.
 python3 scripts/archive_forward_evidence.py || echo "Versioned evidence archive unavailable"
 python3 scripts/closing_line_audit.py || echo "Closing-line coverage audit unavailable"
+go run ./cmd/v3clv || echo "V3 exact-price closing audit unavailable"
 go run ./cmd/minutesaudit -legacy || echo "Minutes audit unavailable; live model unchanged"
 python3 scripts/minutes_context_diagnostic.py || echo "Minutes context diagnostic unavailable; live model unchanged"
 # Fixed, zero-stake V2 research challenger; never publishes per-pick predictions.

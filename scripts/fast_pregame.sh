@@ -29,7 +29,7 @@ go run ./cmd/v3 -settle || echo "V3 settlement unavailable; record remains pendi
 go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
 
 echo "== FAST: refresh independent V3 recipe (cached when inputs match) =="
-timeout 90s go run ./cmd/v3repair -refresh > /dev/null || echo "V3 repair refresh unavailable; previous method retained"
+python3 scripts/auto_train_v3.py --timeout 90
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
 timeout 360s go run ./cmd/pull snapshot

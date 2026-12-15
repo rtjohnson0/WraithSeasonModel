@@ -6,6 +6,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"propsmodel/internal/predictor"
 	"propsmodel/internal/settlement"
 	"propsmodel/internal/v3"
 	"time"
@@ -17,6 +19,8 @@ func main() {
 	date := flag.String("date", "", "prediction date, Eastern; default today")
 	study := flag.Bool("refresh-study", false, "read-only exact-line walk-forward comparisons")
 	refresh := flag.Bool("refresh", false, "retain validated stat-specific V3 model/recipe; never changes V2")
+	status := flag.Bool("status", false, "verify today's installed V3 model and recipe without changing files")
+	candidate := flag.String("candidate-out", "", "optional research model path outside data (never used for predictions)")
 	flag.Parse()
 	now := time.Now().UTC()
 	loc, _ := time.LoadLocation("America/New_York")
@@ -27,8 +31,21 @@ func main() {
 		fail(err)
 	}
 	var report any
-	if *refresh {
-		plan, err := v3.RefreshProduction(*dir, *date, now)
+	if *status {
+		base, err := predictor.Load(filepath.Join(*dir, "model.json"))
+		if err != nil {
+			fail(err)
+		}
+		plan, _, err := v3.LoadProduction(*dir, *date, now, base)
+		if err != nil {
+			fail(err)
+		}
+		if plan == nil || len(plan.Choices) == 0 {
+			fail(fmt.Errorf("no valid V3 production recipe for %s", *date))
+		}
+		report = plan
+	} else if *refresh {
+		plan, err := v3.RefreshProductionWithCandidate(*dir, *date, now, *candidate)
 		if err != nil {
 			fail(err)
 		}

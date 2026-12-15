@@ -1,0 +1,27 @@
+name: Minutes foul exposure research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 17 * * *'
+  pull_request:
+    paths: ['cmd/minutesfouls/**', '.github/workflows/minutes-foul-risk.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/minutesfouls
+      - run: go run ./cmd/minutesfouls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minutes-foul-risk
+          path: run_evidence/minutesfouls/report.json
+          retention-days: 30
+          if-no-files-found: error

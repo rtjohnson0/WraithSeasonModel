@@ -1,0 +1,7 @@
+# Automatic V3 training and evidence
+
+The existing Daily Actions schedule runs at 9:17 AM Eastern, with later Fast/pretip runs. No local PC or new API key is required. The new wrapper runs the existing chronological V3 component gate, preserves the trained research candidate even if promotion is rejected, and independently verifies the installed date-specific model/recipe pair. Daily runs the gate before slower historical research; Fast and pretip use a bounded attempt and cached inputs. V2's incumbent model and calibration remain unchanged. There is no unconditional full-model promotion.
+
+Each live pipeline attempt retains run_evidence/v3-training/receipt.json (and candidate_model.json if a fresh fit completed) in the normal model-run artifact. The receipt distinguishes validated, reused, refresh failed with valid same-day recipe, and fallback without valid recipe. It reports the base cutoff, candidate cutoff, validated active cutoff, model identity and selected methods. A failed gate must not be represented as new active weights. On failure the existing V3 fallback remains eligible under the normal engine checks; no past forecast or grade is rewritten.
+
+Use the Daily workflow in daily mode to refresh completed games. Source-only pushes normally deploy the site without refreshing live data; a reviewed merge commit carrying [refresh-models] requests a full Daily run. Actual promotion and accuracy must be verified from real workflow receipts and subsequent frozen forecasts, not the success badge of a site-only deployment.

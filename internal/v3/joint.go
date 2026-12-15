@@ -56,6 +56,14 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+ Ensemble *EnsembleEvidence `json:"ensemble,omitempty"`
+ GameScript *ScriptEvidence `json:"gameScript,omitempty"`
+ LearnedTeam *LearnedTeamShadow `json:"learnedTeam,omitempty"`
+ LearnedMinutes *LearnedMinutesEvidence `json:"learnedMinutes,omitempty"`
+	MinuteRisk *MinuteRiskEvidence `json:"minuteRisk,omitempty"`
+	TeamWorkload *TeamWorkloadShadow `json:"teamWorkload,omitempty"`
+	StarterWorkload *StarterWorkload `json:"starterWorkload,omitempty"`
+	WorkloadShadow *WorkloadShadow `json:"workloadShadow,omitempty"`
 	PointsOpportunity  *OpportunityEvidence `json:"pointsOpportunity,omitempty"`
 	Production         *ProductionEvidence  `json:"production,omitempty"`
 	Correlation        *combo.Corr          `json:"correlation,omitempty"`

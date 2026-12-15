@@ -62,3 +62,11 @@ func TestDedicatedLiveBoxGetsBothTeamStatsWithoutGuessingAbsentPlayers(t *testin
  if stats[101].Assists!=4||stats[201].Threes!=1{t.Fatal("incorrect halftime data",stats)}
  if _,_,ok:=parseLiveBox(live,map[string]int{"7/28":222});ok{t.Fatal("unmatched game cannot use another team's live box")}
 }
+
+func TestLiveComboAndOptionalMinutes(t *testing.T){
+ s:=StatLine{Points:15,Rebounds:6,Assists:4,Threes:2}
+ if statValue(s,"pra")!=25||statValue(s,"pr")!=21||statValue(s,"ra")!=10||statValue(s,"pa")!=19{t.Fatal("incorrect cumulative combo")}
+ for _,raw:=range []string{`null`,`"bad"`,`"12:99"`,`""`}{if liveMinutes(json.RawMessage(raw))!=nil{t.Fatal("invalid minutes",raw)}}
+ m:=liveMinutes(json.RawMessage(`"12:30"`))
+ if m==nil||*m!=12.5{t.Fatal("incorrect live minutes")}
+}

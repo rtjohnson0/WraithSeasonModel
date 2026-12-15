@@ -6,7 +6,9 @@ import V3 from './V3.jsx'
 import PrimaryGames from './PrimaryGames.jsx'
 import {primaryModel,resolvePage} from './primaryModel.js'
 import InGame from './InGame.jsx'
+import { newestLiveReport } from './inGameData.js'
 import About from './About.jsx'
+import ModelHealth from './ModelHealth.jsx'
 
 const PRIVATE_BOARD = import.meta.env.VITE_PRIVATE_BOARD === 'true'
 const WHOP_URL = 'https://whop.com/wraithsznbets'
@@ -30,6 +32,7 @@ export default function App() {
   const [page, setPage] = useState(pageFromHash())
   const [site, setSite] = useState(null)
   const [error, setError] = useState('')
+  const [liveFeed, setLiveFeed] = useState(null)
   const [accessRequired,setAccessRequired] = useState(false)
 
   useEffect(() => {
@@ -79,6 +82,29 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (PRIVATE_BOARD || page !== 'ingame') return
+    let active = true, pending = false
+    const controller = new AbortController()
+    const loadLive = async () => {
+      if (pending) return
+      pending = true
+      try {
+        const url = new URL('https://raw.githubusercontent.com/rtjohnson0/WraithSeasonModel/live-feed/live-feed/halftime.json')
+        url.searchParams.set('t', Date.now())
+        const r = await fetch(url, {cache:'no-store', signal:controller.signal})
+        if (r.ok) {
+          const next = await r.json()
+          if (active) setLiveFeed(prev => newestLiveReport(prev, next))
+        }
+      } catch { /* Last capture expires naturally; never invent live data. */ }
+      finally { pending = false }
+    }
+    loadLive()
+    const timer = setInterval(loadLive, 60000)
+    return () => { active=false; clearInterval(timer); controller.abort() }
+  }, [page])
+
   useEffect(()=>{if(['v3','v3-record'].includes(page)&&window.innerWidth<=650){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
 
   const primary=primaryModel(site)
@@ -107,13 +133,14 @@ export default function App() {
       <main>
         {error && <div className="notice" role="alert"><p>{error}</p>{accessRequired && <a className="whop-access" href={WHOP_URL} target="_blank" rel="noopener noreferrer">Open WraithSznBets on Whop ↗</a>}</div>}
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
+        {site && !site.sample && ['board','combos','games','v3','v3-record'].includes(page) && <ModelHealth health={site.modelHealth}/>}
         {site && !primary && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
         {primary && page === 'board' && <Board site={primary} />}
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
         {['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} />}
-        {site && page === 'ingame' && <InGame site={site} />}
+        {site && page === 'ingame' && <InGame site={PRIVATE_BOARD ? site : {...site, halftime:newestLiveReport(site.halftime, liveFeed)}} />}
         {site && page === 'about' && <About site={primary || site} />}
       </main>
 

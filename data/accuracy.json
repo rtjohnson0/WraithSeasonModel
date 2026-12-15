@@ -50,13 +50,14 @@
       }
     ]
   },
-  "at": "2026-12-15T11:46:49Z",
+  "at": "2026-12-15T16:49:04Z",
   "through": "2026-12-14",
   "config": "pregame-7af6e4",
   "modelVersion": 6,
   "accepted": 1205,
   "excluded": {
-    "final_identity_or_source_unverified": 56
+    "final_identity_or_source_unverified": 56,
+    "not_completed_date": 183
   },
   "slices": [
     {
@@ -445,7 +446,7 @@
       "logLoss": 0.7559018442038088,
       "marketLogLoss": 0.701262007883029,
       "gain": -0.054639836320779844,
-      "dateClusteredZ": -0.8011496627203285,
+      "dateClusteredZ": -0.8011496627203283,
       "actualMinusProjected": 2.1956912420304175,
       "mae": 2.2835445941452353,
       "minutesBias": 3.9239682598848344,

@@ -1,0 +1,3 @@
+# V3 live tracker coverage
+
+Live feed includes the newest V3 revision's frozen first-slate shortlist, independently of V2 and legacy rows. No historical shortlist reconstruction. Current verified cumulative singles/combos and optional actual minutes are displayed; missing provider minutes remain unknown. Under exactly at an integer line is not labeled a loss. Client rechecks individual live quote ages (3 minutes) even while a box snapshot is still valid (8 minutes). At early Eastern midnight, a previous slate may still have active games. This is a tracker, not an in-game prediction or recommendation engine. The public feed remains separate from protected Whop delivery.

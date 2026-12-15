@@ -16,7 +16,12 @@ def select(event, requested, schedule, branch, default_branch, now=None):
             raise ValueError('Unknown workflow mode')
         return requested, True
     now = now or datetime.now(ZoneInfo('America/New_York'))
-    hour = int(schedule.split()[1])
+    minute, hours = schedule.split()[:2]
+    if minute == '7,37' and hours == '0-4,15-23':
+        # One cron, no duplicate DST-offset runs. Use current Eastern time
+        # for a queued refresh; there is no reason to replay missed quotes.
+        return 'pretip', 11 <= now.hour <= 23
+    hour = int(hours)
     offset = int(now.utcoffset().total_seconds() // 3600)
     target = {13:9,14:9,19:15,20:15,22:18,23:18,0:20,1:20}.get(hour)
     if target is None:

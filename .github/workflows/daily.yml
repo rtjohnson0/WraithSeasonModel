@@ -13,12 +13,8 @@ on:
     # Both UTC offsets are listed; Pick the mode chooses the Eastern DST offset.
     - cron: "17 13 * * *"
     - cron: "17 14 * * *"
-    - cron: "17 19 * * *"
-    - cron: "17 20 * * *"
-    - cron: "17 22 * * *"
-    - cron: "17 23 * * *"
-    - cron: "17 0 * * *"
-    - cron: "17 1 * * *"
+    # Half-hourly pregame checks, 11 AM–11:59 PM Eastern, DST filtered.
+    - cron: "7,37 0-4,15-23 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -269,6 +265,8 @@ jobs:
             data/*.json
             data/v3_forecasts.jsonl
             data/v3_joint_forecasts.jsonl
+            data/v3_production.json
+            data/v3_production_model.json
             data/v3_production_forecasts.jsonl
             data/*log.jsonl
             data/*settled.jsonl

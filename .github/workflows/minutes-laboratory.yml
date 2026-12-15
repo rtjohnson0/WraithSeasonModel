@@ -1,0 +1,30 @@
+name: Minutes research laboratory
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 15 * * *'
+  pull_request:
+    paths: ['internal/minuteslab/**', 'cmd/minuteslab/**', '.github/workflows/minutes-laboratory.yml']
+permissions:
+  contents: read
+concurrency:
+  group: minutes-lab-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/minuteslab ./cmd/minuteslab
+      - run: go run ./cmd/minuteslab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minutes-walkforward
+          path: run_evidence/minuteslab/report.json
+          retention-days: 30
+          if-no-files-found: error

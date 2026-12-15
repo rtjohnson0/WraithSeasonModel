@@ -25,6 +25,8 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	ShortlistRank int `json:"shortlistRank,omitempty"`
+	ShortlistPolicy string `json:"shortlistPolicy,omitempty"`
 	ActualMinutes    *float64           `json:"actualMinutes,omitempty"`
 	MarketOver       float64            `json:"marketOver"`
 	Blend            float64            `json:"blend"`
@@ -43,6 +45,18 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+ EnsembleScores []EnsembleScore `json:"ensembleScores,omitempty"`
+ GameScriptComparison *WorkloadComparison `json:"gameScriptComparison,omitempty"`
+ GameScriptControl *WorkloadComparison `json:"gameScriptControl,omitempty"`
+ LearnedTeamComparison *WorkloadComparison `json:"learnedTeamComparison,omitempty"`
+ LearnedMinutesComparison *WorkloadComparison `json:"learnedMinutesComparison,omitempty"`
+	MinuteRiskScores []MinuteRiskScore `json:"minuteRiskScores,omitempty"`
+	TeamWorkloadComparison *WorkloadComparison `json:"teamWorkloadComparison,omitempty"`
+	MinutesAudit []MinutesAuditGroup `json:"minutesAudit,omitempty"`
+	StarterComparison *WorkloadComparison `json:"starterComparison,omitempty"`
+	MarketBenchmark []MarketBenchmark `json:"marketBenchmark,omitempty"`
+	WorkloadComparison *WorkloadComparison `json:"workloadComparison,omitempty"`
+	ForwardRepairs []RepairScore `json:"forwardRepairs,omitempty"`
 	Revision    string              `json:"revision"`
 	Archive     *Report             `json:"archive,omitempty"`
 	Diagnostics *Diagnostics        `json:"diagnostics,omitempty"`
@@ -131,6 +145,7 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	}
 	recovered := recoverSources(dir, rows)
 	scores, abl := map[string]*Score{}, map[string]*Score{}
+	pairs := map[string]*RepairScore{}
 	seen := map[string]bool{}
 	for _, f := range rows {
 		if !Valid(f) || seen[key(f)] {
@@ -148,7 +163,7 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 		if display.Source == nil {
 			display.Source = recovered[f.SourceID]
 		}
-		p := PublicPick{MarketOver: f.MarketOver, Blend: f.Blend, Next: f.Next, Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		p := PublicPick{ShortlistRank: f.ShortlistRank, ShortlistPolicy: f.ShortlistPolicy, MarketOver: f.MarketOver, Blend: f.Blend, Next: f.Next, Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
 		if f.Upgrade != nil {
 			p.Revision = f.Upgrade.Revision
 		}
@@ -175,11 +190,19 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 		} else {
 			out.Props = append(out.Props, p)
 		}
+		// Only contemporaneously saved comparisons count. Older records
+		// without the before-repair probability are not reconstructed.
+		if f.Date <= date {
+			addRepairScores(pairs, f, g, category)
+		}
 		selection := f.Selection
 		if selection == "" {
 			selection = "v3-capped-v1"
 		}
 		names := []string{category + "/selection/" + selection, category + "/revision/" + p.Revision, category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
+		if f.ShortlistRank > 0 {
+			names = append(names, category+"/first-shortlist", category+"/first-shortlist/day/"+f.Date)
+		}
 		bin := "50-55"
 		if f.Prob >= .7 {
 			bin = "70+"
@@ -258,6 +281,18 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	}
 	out.Scores = finish(scores)
 	out.Ablations = finish(abl)
+	out.ForwardRepairs = finishRepairScores(pairs)
+	out.WorkloadComparison = scoreWorkloadShadow(rows, grades, actualMinutes, date)
+	out.StarterComparison = scoreSelectedWorkload(rows, grades, actualMinutes, date, func(f Forecast)*WorkloadShadow {if f.Next==nil||f.Next.StarterWorkload==nil{return nil}; return &f.Next.StarterWorkload.WorkloadShadow})
+	out.MarketBenchmark = marketBenchmark(rows, grades, date)
+	out.MinutesAudit = auditMinutes(rows, grades, actualMinutes, date)
+	out.MinuteRiskScores = scoreMinuteRisk(rows, grades, actualMinutes, date)
+ out.EnsembleScores=scoreEnsembles(rows,grades,date)
+ out.GameScriptComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.Minutes,Over:s.Over}})
+ out.GameScriptControl=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.ControlMinutes,Over:s.ControlOver}})
+ out.LearnedTeamComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedTeam==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedTeam.Target,Over:f.Next.LearnedTeam.Over}})
+ out.LearnedMinutesComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedMinutes==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedMinutes.Target,Over:f.Next.LearnedMinutes.Over}})
+	out.TeamWorkloadComparison = scoreSelectedWorkload(rows, grades, actualMinutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.TeamWorkload==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.TeamWorkload.Target,Over:f.Next.TeamWorkload.Over}})
 	sortRows := func(rows []PublicPick) {
 		sort.Slice(rows, func(i, j int) bool {
 			a, b := rows[i].Entry, rows[j].Entry

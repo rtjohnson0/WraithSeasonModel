@@ -20,6 +20,7 @@ import (
  "propsmodel/internal/data"
  "propsmodel/internal/picklog"
  "propsmodel/internal/props"
+ "propsmodel/internal/v3"
 )
 
 type Game struct { ID int `json:"id"`; Status string `json:"status"`; Date string `json:"date"` }
@@ -27,7 +28,7 @@ type StatLine struct {
  GameID int `json:"game_id"`
  PlayerID int `json:"player_id"`
  Period int `json:"period"`
- Minutes string `json:"minutes,omitempty"`
+ Minutes *float64 `json:"minutes,omitempty"`
  Points float64 `json:"points"`
  Rebounds float64 `json:"rebounds"`
  Assists float64 `json:"assists"`
@@ -57,6 +58,7 @@ type Progress struct {
  Matchup string `json:"matchup"`
  GameStatus string `json:"gameStatus"`
  Current float64 `json:"current"`
+ ActualMinutes *float64 `json:"actualMinutes,omitempty"`
  RemainingToOver int `json:"remainingToOver"`
  AtOrAboveLine bool `json:"atOrAboveLine"`
  HasLiveStats bool `json:"hasLiveStats"`
@@ -90,7 +92,46 @@ func running(status string) bool {
 func halftime(status string) bool {return strings.Contains(strings.ToLower(status),"half")}
 func statValue(s StatLine, stat string)float64 {
  switch stat {case "points":return s.Points;case "rebounds":return s.Rebounds;case "assists":return s.Assists;case "threes":return s.Threes}
- return 0
+ var total float64
+ if data.Stat(stat).IsCombo(){for _,part:=range data.Stat(stat).Parts(){total+=statValue(s,string(part))};return total}
+ return math.NaN()
+}
+func liveMinutes(raw json.RawMessage)*float64 {
+ if len(raw)==0||string(raw)=="null"||string(raw)=="\"\"" {return nil}
+ // ParseMinutes is permissive; verify the provider value before using it.
+ var s string
+ if json.Unmarshal(raw,&s)!=nil{s=string(raw)}
+ parts:=strings.Split(s,":")
+ if len(parts)>2{return nil}
+ m,e:=strconv.ParseFloat(parts[0],64)
+ if e!=nil||math.IsNaN(m)||math.IsInf(m,0)||m<0{return nil}
+ if len(parts)==2{
+  sec,e:=strconv.ParseFloat(parts[1],64)
+  if e!=nil||math.IsNaN(sec)||math.IsInf(sec,0)||sec<0||sec>=60{return nil}
+  m+=sec/60
+ }
+ if m>70{return nil}
+ return &m
+}
+// Only actual frozen first-slate selections. No hindsight shortlist
+// reconstruction and no mixing older V3 revisions into the newest slate.
+func v3LiveEntries(dir,date string)([]picklog.Entry,error){
+ for _,name:=range []string{v3.ProductionLogFile,v3.JointLogFile,v3.LogFile}{
+  rows,err:=v3.Read[v3.Forecast](filepath.Join(dir,name))
+  if err!=nil{return nil,err}
+  entries:=[]picklog.Entry{}
+  found:=false
+  seen:=map[string]bool{}
+  for _,f:=range rows{
+   if f.Date!=date||!v3.Valid(f){continue}
+   found=true
+   if f.ShortlistPolicy!=v3.FirstShortlistPolicy||f.ShortlistRank<1||f.ShortlistRank>15||seen[f.ID()]{continue}
+   seen[f.ID()]=true
+   entries=append(entries,f.Entry)
+  }
+  if found{return entries,nil}
+ }
+ return nil,nil
 }
 func parseStats(raw json.RawMessage)(StatLine,bool){
  var r struct{
@@ -105,7 +146,7 @@ func parseStats(raw json.RawMessage)(StatLine,bool){
  }
  if json.Unmarshal(raw,&r)!=nil||r.Game.ID<=0||r.Player.ID<=0||r.Pts==nil||r.Reb==nil||r.Ast==nil||r.Fg3m==nil {return StatLine{},false}
  if r.Period!=nil&&*r.Period!=0{return StatLine{},false} // never mix 1Q with cumulative box score
- return StatLine{GameID:r.Game.ID,PlayerID:r.Player.ID,Points:*r.Pts,Rebounds:*r.Reb,Assists:*r.Ast,Threes:*r.Fg3m},true
+ return StatLine{GameID:r.Game.ID,PlayerID:r.Player.ID,Minutes:liveMinutes(r.Min),Points:*r.Pts,Rebounds:*r.Reb,Assists:*r.Ast,Threes:*r.Fg3m},true
 }
 func parseLiveOffers(raw []byte,gameID int,now,tip time.Time)map[string]props.Line{
  best:=map[string]props.Line{}
@@ -128,10 +169,12 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
   captured,ce:=time.Parse(time.RFC3339,p.LoggedAt)
   if te!=nil||ce!=nil||!captured.Before(tip) {continue}
   s,exists:=stats[p.PlayerID]
+  if math.IsNaN(statValue(s,p.Stat)){continue}
   progress:=Progress{Model:model,GameID:game.ID,Player:p.Player,Stat:p.Stat,OriginalLine:p.Line,OriginalSide:p.Side,OriginalOdds:p.Odds,OriginalProb:p.Prob,OriginalAt:p.LoggedAt,Tip:p.Tip,Matchup:p.Matchup,GameStatus:game.Status,HasLiveStats:exists}
   if exists {
    progress.Box=&Box{Points:s.Points,Rebounds:s.Rebounds,Assists:s.Assists,Threes:s.Threes}
    if halftime(game.Status) {progress.HalftimeBox=progress.Box}
+   progress.ActualMinutes=s.Minutes
    progress.Current=statValue(s,p.Stat)
    progress.RemainingToOver=thresholdRemaining(p.Line,progress.Current)
    progress.AtOrAboveLine=progress.Current>=p.Line
@@ -149,6 +192,7 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
 // game IDs by original schedule team IDs if a provider record omits the ID.
 type apiBoxPlayer struct {
  Player struct{ID int `json:"id"`} `json:"player"`
+ Min json.RawMessage `json:"min"`
  Pts *float64 `json:"pts"`
  Reb *float64 `json:"reb"`
  Ast *float64 `json:"ast"`
@@ -177,7 +221,7 @@ func parseLiveBox(raw json.RawMessage, known map[string]int)(Game,map[int]StatLi
  for _,team:=range []apiBoxTeam{b.Home,b.Away}{
   for _,p:=range team.Players{
    if p.Player.ID<=0||p.Pts==nil||p.Reb==nil||p.Ast==nil||p.Fg3m==nil {continue}
-   stats[p.Player.ID]=StatLine{GameID:expected,PlayerID:p.Player.ID,
+   stats[p.Player.ID]=StatLine{GameID:expected,PlayerID:p.Player.ID,Minutes:liveMinutes(p.Min),
     Points:*p.Pts,Rebounds:*p.Reb,Assists:*p.Ast,Threes:*p.Fg3m}
   }
  }
@@ -222,6 +266,11 @@ func run(c *bdl.Client,dir,date string,now time.Time)(Report,error){
    }
   }
  }
+ v3Entries,err:=v3LiveEntries(dir,date)
+ if err!=nil{
+  fmt.Fprintln(os.Stderr,"V3 live shortlist unavailable:",err)
+  v3Entries=nil
+ }
  report:=Report{Schema:1,Date:date,CapturedAt:now.UTC().Format(time.RFC3339),DataStatus:"Live game boxes; market probabilities are sportsbook-implied, not model predictions",Plays:[]Progress{}}
  var league struct{Data []struct{
   ID int `json:"id"`
@@ -234,7 +283,7 @@ func run(c *bdl.Client,dir,date string,now time.Time)(Report,error){
  if err=json.Unmarshal(raw,&league);err!=nil{return report,err}
  saved:=map[int]bool{}
  for _,g:=range snapshot.Games{saved[g.ID]=true}
- for _,p:=range v2.Plays{
+ for _,p:=range append(append([]picklog.Entry(nil),v2.Plays...),v3Entries...){
   if p.Date==date&&p.Verified()&&p.PlayerID>0&&p.GameID>0 {
    saved[p.GameID]=true
   }
@@ -261,12 +310,13 @@ func run(c *bdl.Client,dir,date string,now time.Time)(Report,error){
    if quotes,e:=c.Get("/nba/v2/odds/player_props",url.Values{"game_id":{strconv.Itoa(game.ID)}});e==nil{
     tip:=now
     for _,item:=range snapshot.Games{if item.ID==game.ID{if v,e:=time.Parse(time.RFC3339,item.Tip);e==nil{tip=v}}}
-    if tip.Equal(now) {for _,p:=range v2.Plays{if p.GameID==game.ID{if v,e:=time.Parse(time.RFC3339,p.Tip);e==nil{tip=v;break}}}}
+    if tip.Equal(now) {for _,p:=range append(append([]picklog.Entry(nil),v2.Plays...),v3Entries...){if p.GameID==game.ID{if v,e:=time.Parse(time.RFC3339,p.Tip);e==nil{tip=v;break}}}}
     offers=parseLiveOffers(quotes,game.ID,now,tip)
    }
   }
   report.Plays=append(report.Plays,makeProgress(snapshot.Plays,"Board",game,stats,offers,report.CapturedAt)...)
   if v2.Date==date{report.Plays=append(report.Plays,makeProgress(v2.Plays,"V2",game,stats,offers,report.CapturedAt)...)}
+  report.Plays=append(report.Plays,makeProgress(v3Entries,"V3",game,stats,offers,report.CapturedAt)...)
  }
  sort.SliceStable(report.Plays,func(i,j int)bool{
   a,b:=report.Plays[i],report.Plays[j]
@@ -290,8 +340,17 @@ func main(){
  if key==""{fmt.Fprintln(os.Stderr,"missing BALLDONTLIE_API_KEY");os.Exit(1)}
  loc,_:=time.LoadLocation("America/New_York")
  now:=time.Now()
- report,err:=run(bdl.New(key),*dataDir,now.In(loc).Format("2006-01-02"),now)
+ client:=bdl.New(key)
+ eastern:=now.In(loc)
+ report,err:=run(client,*dataDir,eastern.Format("2006-01-02"),now)
  if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+ // West Coast games can run past Eastern midnight. Use the previous
+ // slate only if today's slate has no live tracked rows.
+ if eastern.Hour()<3&&len(report.Plays)==0{
+  prior,e:=run(client,*dataDir,eastern.AddDate(0,0,-1).Format("2006-01-02"),now)
+  if e!=nil{fmt.Fprintln(os.Stderr,e);os.Exit(1)}
+  if len(prior.Plays)>0{report=prior}
+ }
  if err=os.MkdirAll(filepath.Dir(*out),0755);err!=nil{panic(err)}
  b,err:=json.MarshalIndent(report,"","  ");if err!=nil{panic(err)}
  if err=os.WriteFile(*out,append(b,'\n'),0644);err!=nil{panic(err)}

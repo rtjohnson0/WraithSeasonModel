@@ -6,11 +6,18 @@ on:
       - 'scripts/test_v22_minutes_points.py'
       - 'internal/v22shadow/**'
       - 'internal/v3/**'
+      - 'cmd/v3repair/**'
+      - 'cmd/v3clv/**'
+      - 'scripts/auto_train_v3.py'
+      - 'scripts/test_auto_train_v3.py'
       - 'cmd/v3/**'
       - 'site/src/v3*'
       - 'site/scripts/check-v3-ui.cjs'
       - 'site/package.json'
       - 'internal/rateupgrade/**'
+      - 'internal/minutesfit/**'
+      - 'internal/minuteslab/**'
+      - 'cmd/minutesgate/**'
       - 'cmd/rateupgrade/**'
       - 'cmd/gamepace/**'
       - 'site/src/primaryModel*'
@@ -29,9 +36,15 @@ on:
       - 'site/src/ingame.scss'
       - 'scripts/publish_in_game.py'
       - 'scripts/test_publish_in_game.py'
+      - 'scripts/publish_live_feed.py'
+      - 'scripts/test_publish_live_feed.py'
       - '.github/workflows/halftime.yml'
       - 'cmd/export/export.go'
       - 'cmd/export/main.go'
+      - 'cmd/export/model_health.go'
+      - 'site/src/ModelHealth.jsx'
+      - 'site/src/modelHealth.js'
+      - 'site/src/modelHealth.test.js'
       - 'scripts/publish_v5_lab.py'
       - 'scripts/test_publish_v5_lab.py'
       - 'site/src/V5LiveEvidence.jsx'
@@ -111,6 +124,7 @@ jobs:
       - name: Run synthetic audit tests (no customer data)
         run: |
           python3 -m unittest discover -s scripts -p 'test_*audit*.py' -v
+          python3 -m unittest discover -s scripts -p test_auto_train_v3.py -v
           python3 -m unittest discover -s scripts -p test_v22_minutes_points.py -v
           python3 -m unittest discover -s scripts -p test_near_tip_minutes_context.py -v
           python3 -m unittest discover -s scripts -p test_phase3_v2_shadow.py -v
@@ -124,6 +138,7 @@ jobs:
           python3 -m unittest discover -s scripts -p test_publish_game_market.py -v
           python3 -m unittest discover -s scripts -p test_workflow_mode.py -v
           python3 -m unittest discover -s scripts -p test_publish_in_game.py -v
+          python3 -m unittest discover -s scripts -p test_publish_live_feed.py -v
       - uses: actions/setup-node@v4
         with:
           node-version: 22

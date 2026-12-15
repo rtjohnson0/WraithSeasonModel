@@ -6,7 +6,7 @@ YEAR=$(date +%Y); MONTH=$(date +%m)
 if [ "$((10#$MONTH))" -ge 8 ]; then SEASON=$YEAR; else SEASON=$((YEAR-1)); fi
 go run ./cmd/pull context -seasons "$SEASON" -feeds passing,rebounding -recentonly -maxminutes 1 || echo "Tracking refresh incomplete"
 echo "== refresh validated V3 production recipe =="
-go run ./cmd/v3repair -refresh > /dev/null || echo "V3 repair refresh unavailable; unchanged V3 method retained"
+python3 scripts/auto_train_v3.py --timeout 90
 go run ./cmd/pull snapshot
 go run ./cmd/pull context -live || echo "Projected lineups unavailable; no post-start lineups substituted"
 go run ./cmd/sgo snapshot || echo "sgo snapshot skipped"
