@@ -52,6 +52,21 @@ def atomic_write(path, obj):
             tmp.unlink()
 
 
+def restore_bytes(path, content):
+    """Restore exact verified bytes via a sibling temporary file."""
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, delete=False) as out:
+            tmp = Path(out.name)
+            out.write(content)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
 def train(data=Path("data"), evidence=Path("run_evidence/v3-training"),
           timeout=300, runner=invoke, now=None):
     data, evidence = Path(data), Path(evidence)
@@ -66,14 +81,35 @@ def train(data=Path("data"), evidence=Path("run_evidence/v3-training"),
     prior = load_json(data / "v3_production.json")
     before = {str(p): digest(p) for p in (base, calibration)}
     args = ["-data", str(data), "-date", day]
+    # Snapshot only a previously verified same-day model/recipe pair. Never
+    # restore yesterday's recipe or an unverified pair.
+    pair = [data / "v3_production_model.json", data / "v3_production.json"]
+    saved = None
+    if prior.get("date") == day and all(p.is_file() for p in pair):
+        snapshot = [p.read_bytes() for p in pair]
+        prior_ok, _ = runner([*args, "-status"], min(timeout, 60))
+        if prior_ok and all(p.read_bytes() == b for p,b in zip(pair,snapshot)):
+            saved = snapshot
     success, reason = runner([*args, "-refresh", "-candidate-out", str(candidate)], timeout)
     verified, verify_reason = runner([*args, "-status"], min(timeout, 60))
+    rollback = "not_needed" if verified else "no_verified_same_day_pair"
+    if not verified and saved is not None:
+        try:
+            for path, content in zip(pair, saved):
+                restore_bytes(path, content)
+            verified, verify_reason = runner([*args, "-status"], min(timeout, 60))
+            rollback = "restored_verified" if verified else "restore_unverified"
+        except OSError:
+            rollback = "restore_failed"
+            verified = False
     plan = load_json(data / "v3_production.json") if verified else {}
     cand = load_json(candidate)
     unchanged = all(digest(Path(p)) == h for p, h in before.items())
     if not unchanged:
         raise RuntimeError("V2 model/calibration unexpectedly changed")
-    if verified and success:
+    if rollback == "restored_verified":
+        state = "rollback_verified_same_day_recipe"
+    elif verified and success:
         state = "reused" if prior.get("modelID") == plan.get("modelID") and prior.get("asOf") == plan.get("asOf") else "validated"
     elif verified:
         state = "refresh_failed_valid_same_day_recipe"
@@ -82,6 +118,7 @@ def train(data=Path("data"), evidence=Path("run_evidence/v3-training"),
     receipt = {
         "date": day, "attemptedAt": now.isoformat(), "status": state,
         "refreshResult": reason, "verificationResult": verify_reason,
+        "rollback": rollback,
         "baseTrainedBefore": load_json(base).get("trained_before"),
         "candidateTrainedBefore": cand.get("trained_before"),
         "candidateSHA256": digest(candidate),

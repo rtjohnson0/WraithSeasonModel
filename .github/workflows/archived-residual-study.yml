@@ -1,0 +1,28 @@
+name: Archived hierarchical player and opponent residual research
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/archived_residual_study.py','scripts/test_archived_residual_study.py','.github/workflows/archived-residual-study.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_archived_residual_study.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49613481631'
+          name: graded-component-replay
+          path: ${{ runner.temp }}/graded
+      - run: python3 scripts/archived_residual_study.py --graded "$RUNNER_TEMP/graded/report.json" --out run_evidence/archived-residual/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archived-hierarchical-residual-study
+          path: run_evidence/archived-residual/report.json
+          retention-days: 30
+          if-no-files-found: error
