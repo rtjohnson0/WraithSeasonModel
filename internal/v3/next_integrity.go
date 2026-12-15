@@ -33,7 +33,7 @@ func validNext(f Forecast) bool {
 			return false
 		}
 	}
-	if !validWorkloadShadow(f) {
+	if !validWorkloadShadow(f) || !validStarterWorkload(f) {
 		return false
 	}
 	if !validProduction(f) || (n.Correlation != nil && !validCorrelation(*n.Correlation, f.Date)) {

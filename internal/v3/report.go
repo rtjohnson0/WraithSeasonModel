@@ -45,6 +45,8 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+	MinutesAudit []MinutesAuditGroup `json:"minutesAudit,omitempty"`
+	StarterComparison *WorkloadComparison `json:"starterComparison,omitempty"`
 	MarketBenchmark []MarketBenchmark `json:"marketBenchmark,omitempty"`
 	WorkloadComparison *WorkloadComparison `json:"workloadComparison,omitempty"`
 	ForwardRepairs []RepairScore `json:"forwardRepairs,omitempty"`
@@ -274,7 +276,9 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out.Ablations = finish(abl)
 	out.ForwardRepairs = finishRepairScores(pairs)
 	out.WorkloadComparison = scoreWorkloadShadow(rows, grades, actualMinutes, date)
+	out.StarterComparison = scoreSelectedWorkload(rows, grades, actualMinutes, date, func(f Forecast)*WorkloadShadow {if f.Next==nil||f.Next.StarterWorkload==nil{return nil}; return &f.Next.StarterWorkload.WorkloadShadow})
 	out.MarketBenchmark = marketBenchmark(rows, grades, date)
+	out.MinutesAudit = auditMinutes(rows, grades, actualMinutes, date)
 	sortRows := func(rows []PublicPick) {
 		sort.Slice(rows, func(i, j int) bool {
 			a, b := rows[i].Entry, rows[j].Entry

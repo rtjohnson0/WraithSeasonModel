@@ -111,6 +111,9 @@ type WorkloadComparison struct {
 }
 
 func scoreWorkloadShadow(rows []Forecast, grades map[string]picklog.Settled, minutes map[string]*float64, date string)*WorkloadComparison{
+ return scoreSelectedWorkload(rows, grades, minutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil{return nil};return f.Next.WorkloadShadow})
+}
+func scoreSelectedWorkload(rows []Forecast, grades map[string]picklog.Settled, minutes map[string]*float64, date string, selectShadow func(Forecast)*WorkloadShadow)*WorkloadComparison{
 	out:=&WorkloadComparison{}
 	old,newScores:=map[string]*Score{},map[string]*Score{}
 	seen,players,days:=map[string]bool{},map[string]bool{},map[string]bool{}
@@ -120,9 +123,9 @@ func scoreWorkloadShadow(rows []Forecast, grades map[string]picklog.Settled, min
 		return key(ordered[i])<key(ordered[j])
 	})
 	for _,f:=range ordered{
-		if f.Date>date||f.Next==nil||f.Next.WorkloadShadow==nil||seen[key(f)]||!Valid(f){continue}
+		s:=selectShadow(f)
+		if f.Date>date||s==nil||seen[key(f)]||!Valid(f){continue}
 		seen[key(f)]=true
-		s:=f.Next.WorkloadShadow
 		g:=grades[key(f)]
 		stamp,err:=time.Parse(time.RFC3339Nano,g.SourceFetchedAt)
 		tip,te:=time.Parse(time.RFC3339Nano,f.Tip)
