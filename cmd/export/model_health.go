@@ -48,6 +48,7 @@ func modelHealth(dir string, at time.Time, site *Site) *ModelHealth {
 				}
 			}
 			sort.Strings(h.V3SuspendedMethods)
+			if len(h.V3SuspendedMethods)==h.V3MethodCount {h.V3PlanStatus="suspended"}
 		}
 	}
 	latest := time.Time{}
