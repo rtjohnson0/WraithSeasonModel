@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {MarginProof} from './V3Evidence.jsx'
+import {GameResultCards} from './GameRecord.jsx'
 import {marketRows,marketSummary,marketSlices,calibrationBins,gamePick,coverValue,segment,MARKET_NAMES} from './v3Markets.js'
 import {oddsText,shortDate} from './format.js'
 import {bookName} from './quote.js'
@@ -18,10 +19,10 @@ function GameCard({row:r}){const f=r.forecastModel||r.context?.forecast,done=['W
  <div className="v3-card-foot"><span className={`v3-status ${r.result?.toLowerCase()}`}>{({WIN:'Hit',LOSS:'Miss',PUSH:'Push',PENDING:'Awaiting final',REVIEW:'In review'})[r.result]||r.result}</span><span>{done?`${r.away} ${r.awayScore} · ${r.home} ${r.homeScore}`:'Paper test · 0 staked'}</span></div>
  <details className="v3-analysis"><summary>Forecast & result <span>↗</span></summary><div className="v3-analysis-body"><p className="v3-note">The saved V3 score inputs and any validated corrections are shown above. Candidate-only adjustments do not change the ticket. V2 remains the comparison baseline.</p><div className="v3-variants"><span>Projected home margin<b>{f?.Margin!=null?`${r.home} ${signed(f.Margin)}`:'Unavailable'}</b></span><span>Projected total<b>{number(f?.Total,1)}</b></span><span>Projected pace<b>{number(f?.Pace,1)}</b></span>{done&&<span>{r.market==='moneyline'?'Winning margin':'Distance beyond quoted line'}<b>{signed(value)} pts</b></span>}</div><p className="v3-note">{r.calibration?.Ready?`Calibration fit on earlier results from this V3 score revision · ${r.calibration.N} games / ${r.calibration.Dates} dates.`:'Calibration unchanged until its earlier-game/date requirements are met.'} Quote frozen before tip. Check the current price.</p>{r.reason&&r.result==='REVIEW'&&<p className="v3-note">{r.reason}</p>}</div></details>
  </article>}
-export default function V3Games({report,market,date}){
- const [window,setWindow]=useState(0),[show,setShow]=useState('board'),[revision,setRevision]=useState('all')
+export default function V3Games({report,market,date,initialView="board"}){
+ const [window,setWindow]=useState(0),[show,setShow]=useState(initialView==='record'?'record':'board'),[revision,setRevision]=useState('all'),[limit,setLimit]=useState(6)
  const rawRows=marketRows(report?.games||[],market,window,report?.date),revisions=[...new Set(rawRows.map(r=>r.forecastModel?.revision||'earlier-v3'))].sort().reverse()
- const all=rawRows.filter(r=>revision==='all'||(r.forecastModel?.revision||'earlier-v3')===revision),s=marketSummary(all),plan=plans[market],slices=marketSlices(all,market),bins=calibrationBins(all)
+ const all=rawRows.filter(r=>revision==='all'||(r.forecastModel?.revision||'earlier-v3')===revision),s=marketSummary(show==='evaluation'?all:all.filter(r=>date==='ALL'||r.date===date)),plan=plans[market],slices=marketSlices(all,market),bins=calibrationBins(all)
  const visible=all.filter(r=>(date==='ALL'||r.date===date)&&(show==='board'||r.result!=='PENDING')).sort((a,b)=>a.date.localeCompare(b.date)||Date.parse(a.tip)-Date.parse(b.tip))
  const gain=s.paired?s.v2Loss-s.v3Loss:null
  return <div className="v3-market-view">
@@ -37,7 +38,8 @@ export default function V3Games({report,market,date}){
   </>}
   {show!=='evaluation'&&<>
   <div className="v3-section-heading compact"><div><span className="v3-eyebrow">FROZEN BEFORE TIP</span><h2>{MARKET_NAMES[market]} forecasts <em>{visible.length}</em></h2></div><p>Game time order · See Evaluation for this market’s scorecard.</p></div>
-  {visible.length?<div className="v3-grid">{visible.map(r=><GameCard row={r} key={`${r.date}/${r.game_id}/${r.market}`}/>)}</div>:<div className="v3-empty"><span>◇</span><h3>{show==='record'?'Results are still on the way.':'No forecasts in this view.'}</h3><p>{show==='record'?'Frozen predictions stay pending until matching final scores are verified.':'Try another date or check after the next pregame refresh.'}</p></div>}
+  {visible.length?(show==='record'?<GameResultCards rows={visible.slice(0,limit)}/>:<div className="v3-grid">{visible.slice(0,limit).map(r=><GameCard row={r} key={`${r.date}/${r.game_id}/${r.market}`}/>)}</div>):<div className="v3-empty"><span>◇</span><h3>{show==='record'?'Results are still on the way.':'No forecasts in this view.'}</h3><p>{show==='record'?'Frozen predictions stay pending until matching final scores are verified.':'Try another date or check after the next pregame refresh.'}</p></div>}
+  {visible.length>6&&<button className="record-more" aria-expanded={limit>6} onClick={()=>setLimit(limit>=visible.length?6:Math.min(visible.length,limit+6))}>{limit>=visible.length?'Show fewer game results':`Show ${Math.min(6,visible.length-limit)} more games`}</button>}
   </>}
   {show==='evaluation'&&<aside className="v3-next-test"><span className="v3-eyebrow">NEXT EXPERIMENT / NOT APPLIED YET</span><h3>{plan.next}</h3></aside>}
  </div>

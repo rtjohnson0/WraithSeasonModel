@@ -206,6 +206,9 @@ func main() {
 			fatal(fmt.Errorf("no saved board or matching published slate; run pretip before publishing"))
 		}
 	}
+	if err := attachResultMinutes(&site, *dir); err != nil {
+		fmt.Println("Verified result minutes unavailable:", err)
+	}
 	if err := os.MkdirAll(filepath.Dir(*out), 0o755); err != nil {
 		fatal(err)
 	}

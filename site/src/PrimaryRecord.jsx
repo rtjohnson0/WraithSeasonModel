@@ -1,14 +1,16 @@
 import {useState} from 'react'
-import Record,{Table,ResultList} from './Record.jsx'
+import Record,{Table} from './Record.jsx'
 import GameRecord from './GameRecord.jsx'
 import {Seg} from './Board.jsx'
 import {statLabel} from './format.js'
+import ResultsExplorer from './ResultCards.jsx'
 export default function PrimaryRecord({site}) {
  const [view,setView]=useState('props')
  return <>
-  <section className="day"><h1>V2 results</h1><Seg label="Record type" value={view} onChange={setView} options={[["props","Player props"],["combos","Combos"],["games","ML · Spreads · O/U"]]}/></section>
+  <section className="day record-hub"><div><span className="card-eyebrow">THE TRACK RECORD</span><h1>V2 results</h1></div><a className="record-link" href="#/v3-record">V3 results & record ↗</a><Seg label="Record type" value={view} onChange={setView} options={[["props","Player props"],["combos","Combos"],["games","ML · Spreads · O/U"]]}/></section>
   {view==='props'&&<Record site={{...site,hideGameRecord:true}}/>}
   {view==='games'&&<GameRecord rows={site.gameRecord}/>}
-  {view==='combos'&&<section className="record"><h2>V2 combo results</h2><p className="small">Verified full-game combo outcomes. Research comparisons, tracked separately from singles and game markets.</p>{site.combos?.rows?.length?<><Table rows={site.combos.rows.map(r=>({...r,name:statLabel[r.name]||r.name}))}/><ResultList rows={site.combos.recent||[]}/></>:<p className="notice">No verified combo results yet. Missing final stats remain pending.</p>}</section>}
+  {view==='combos'&&<section className="record-page combo-record-page"><header className="record-intro"><span className="card-eyebrow">V2 / CONNECTED MARKETS</span><h1>Combo results</h1><p>Actual totals and minutes, compared with the frozen line and projection. Each combo is one combined-market question, not a parlay.</p></header><ResultsExplorer rows={site.combos?.recent||[]} title="Combo results" combo/><details className="record-analysis"><summary>All-time combo breakdown</summary><Table rows={(site.combos?.rows||[]).map(r=>({...r,name:statLabel[r.name]||r.name}))}/></details></section>}
+
  </>
 }

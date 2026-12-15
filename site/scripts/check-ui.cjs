@@ -7,7 +7,7 @@ const {JSDOM}=require('jsdom');
 const dom=new JSDOM('<div id="root"></div>',{url:'https://preview.test/'});
 global.window=dom.window;global.document=dom.window.document;global.navigator=dom.window.navigator;global.IS_REACT_ACT_ENVIRONMENT=true;
 const {createRoot}=require('react-dom/client');
-for(const name of ['Board','Combos','Record','Rotation','GamePace'])esbuild.buildSync({entryPoints:[path.join(siteDir,'src',name+'.jsx')],outfile:path.join(tempDir,`${name}.cjs`),bundle:true,platform:'node',format:'cjs',jsx:'automatic',packages:'external'});
+for(const name of ['Board','Combos','Record','Rotation','GamePace'])esbuild.buildSync({entryPoints:[path.join(siteDir,'src',name+'.jsx')],outfile:path.join(tempDir,`${name}.cjs`),bundle:true,platform:'node',format:'cjs',jsx:'automatic',packages:'external',loader:{'.scss':'empty'}});
 const Board=require(path.join(tempDir,'Board.cjs')).default,Combos=require(path.join(tempDir,'Combos.cjs')).default;
 const Record=require(path.join(tempDir,'Record.cjs')).default;
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/board-ui.json')));
@@ -75,6 +75,8 @@ click($$('[aria-label="View"] button').find(b=>b.textContent.includes('Line comp
 check('Research comparison shows projected total instead of raw probability',$('.combo-prob').textContent.includes('37.3')&&!$('.combo-prob').textContent.includes('81'));
 check('Research comparison has player image',$$('.combo-grid .player-portrait img').length===1);
 input($('input[type="search"]'),'UnknownPlayer');check('Combo empty search state',$$('.combo-grid>.combo-row').length===0&&document.body.textContent.includes('No combo plays match'));
+click($$('[aria-label="View"] button').find(b=>b.textContent.includes('Results & record')));
+check('Combo results have a dedicated view and explicit empty state',Boolean($('.result-explorer'))&&document.body.textContent.includes('No combo results match'));
 act(()=>root.unmount());
 root=createRoot($('#root'));
 const recordFixture={record:{since:'2026-11-14',until:'2026-11-15',days:2,tiers:[{name:'Everything tracked',wins:2,losses:1,pushes:0,hitRate:2/3,predicted:.6,units:.8}],stats:[],sides:[],daily:[],buckets:[],recent:[

@@ -255,19 +255,22 @@ type Bucket struct {
 
 // Result is one settled play.
 type Result struct {
-	Date    string  `json:"date"`
-	Player  string  `json:"player"`
-	Team    string  `json:"team"`
-	Matchup string  `json:"matchup"`
-	Stat    string  `json:"stat"`
-	Side    string  `json:"side"`
-	Line    float64 `json:"line"`
-	Actual  float64 `json:"actual"`
-	Result  string  `json:"result"`
-	Tier    string  `json:"tier"`
-	Prob    float64 `json:"prob"`
-	Grade   string  `json:"grade"`
-	Label   string  `json:"label"`
+	ProjectedMinutes float64  `json:"projectedMinutes,omitempty"`
+	ActualMinutes    *float64 `json:"actualMinutes,omitempty"`
+	entry            picklog.Entry
+	Date             string  `json:"date"`
+	Player           string  `json:"player"`
+	Team             string  `json:"team"`
+	Matchup          string  `json:"matchup"`
+	Stat             string  `json:"stat"`
+	Side             string  `json:"side"`
+	Line             float64 `json:"line"`
+	Actual           float64 `json:"actual"`
+	Result           string  `json:"result"`
+	Tier             string  `json:"tier"`
+	Prob             float64 `json:"prob"`
+	Grade            string  `json:"grade"`
+	Label            string  `json:"label"`
 	// Proj is what the model projected for the stat, shown next to what he finished with.
 	Proj float64 `json:"proj,omitempty"`
 }
@@ -836,7 +839,7 @@ func buildRecord(settled []picklog.Settled, recentN int) Record {
 			actual = math.NaN()
 		}
 		res := Result{Date: r.Date, Player: settledPlayerName(r), Team: r.Team, Matchup: matchupOf(r.Entry), Stat: r.Stat, Side: r.Side,
-			Line: r.Line, Result: r.Result, Tier: t, Prob: r.Prob, Grade: grade(r.Prob, t), Label: label(t, r.Prob), Proj: r.ProjMean}
+			Line: r.Line, Result: r.Result, Tier: t, Prob: r.Prob, Grade: grade(r.Prob, t), Label: label(t, r.Prob), Proj: r.ProjMean, ProjectedMinutes: r.ProjMin, entry: r.Entry}
 		if !math.IsNaN(actual) {
 			res.Actual = actual
 		}
