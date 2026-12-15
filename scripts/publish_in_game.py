@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 PUBLIC_BOARD = "https://rtjohnson0.github.io/WraithSeasonModel/data/picks.json"
 
 
-def accept(board, halftime):
+def accept(board, halftime, now=None):
     if (not isinstance(board, dict) or not isinstance(halftime, dict)
             or halftime.get("schema") != 1 or not isinstance(halftime.get("plays"), list)):
         raise ValueError("Invalid board or verified halftime format")
@@ -29,7 +29,8 @@ def accept(board, halftime):
         raise ValueError("Missing verified halftime capture time") from exc
     if instant.tzinfo is None:
         raise ValueError("Naive halftime capture timestamp")
-    if abs((datetime.now(timezone.utc)-instant).total_seconds()) > 8*60:
+    now = now or datetime.now(timezone.utc)
+    if not -60 <= (now-instant).total_seconds() <= 480:
         raise ValueError("Refusing to publish an outdated in-game snapshot")
     # Work with a fresh JSON object, preserving the entire original public
     # dashboard: records, source timestamps, historical picks, game markets.
