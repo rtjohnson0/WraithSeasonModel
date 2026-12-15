@@ -1,0 +1,46 @@
+name: Historical regulation half context
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 10 * * *'
+  pull_request:
+    paths: ['internal/halfcontext/**', 'cmd/halfcontext/**', '.github/workflows/half-context.yml']
+permissions:
+  contents: read
+concurrency:
+  group: half-context-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/halfcontext ./cmd/halfcontext
+      - uses: actions/cache/restore@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: data/half_context
+          key: half-context-v1-${{ github.run_id }}
+          restore-keys: half-context-v1-
+      - name: Collect bounded final quarter labels
+        if: github.event_name != 'pull_request'
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+        run: go run ./cmd/halfcontext -days 60 -maxgames 12
+      - uses: actions/cache/save@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          path: data/half_context
+          key: half-context-v1-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          name: half-context-labels
+          path: data/half_context
+          retention-days: 14
+          if-no-files-found: ignore
