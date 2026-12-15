@@ -20,6 +20,7 @@ type HalftimeResearch struct{
  RemainingMinutes float64 `json:"remainingMinutes"`
  WorkloadMean float64 `json:"workloadMean"`
  AdaptiveMean float64 `json:"adaptiveMean"`
+ Margin *MarginResearch `json:"margin,omitempty"`
 }
 func validLiveCounts(values ...float64)bool{
  for _,v:=range values{if math.IsNaN(v)||math.IsInf(v,0)||v<0||v!=math.Trunc(v){return false}}
@@ -37,7 +38,7 @@ func halftimeResearch(p picklog.Entry,s StatLine,at string)*HalftimeResearch{
  remaining:=math.Min(24,.5*math.Max(0,p.ProjMin-m)+.5*m)
  rate:=p.ProjMean/p.ProjMin
  adaptive:=(y+24*rate)/(m+24)
- return &HalftimeResearch{halftimeResearchPolicy,p,at,m,y,remaining,y+remaining*rate,y+remaining*adaptive}
+ return &HalftimeResearch{halftimeResearchPolicy,p,at,m,y,remaining,y+remaining*rate,y+remaining*adaptive,nil}
 }
 type ResearchArtifact struct{
  Policy string `json:"policy"`
