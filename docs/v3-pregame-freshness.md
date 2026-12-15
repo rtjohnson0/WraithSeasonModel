@@ -1,0 +1,2 @@
+# Frozen pregame freshness audit
+Daily counts of first valid elapsed-tip questions by concrete policy, date and market category, their lead time to tip and quote age at capture. Explicit own-player expected/confirmed starter evidence requires valid saved five-player lineup and both provider update/capture within 30 minutes. Missing fresh starter evidence includes bench players and does not prove injury data is absent. No historical recovery, latest-board freshness claim or publication changes. Report informs collection priorities; no model accuracy claim.

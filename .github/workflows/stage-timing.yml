@@ -1,0 +1,13 @@
+name: Daily stage timing tests
+on:
+  pull_request:
+    paths: ['scripts/stage_timing.sh','scripts/test_stage_timing.py','scripts/daily.sh','.github/workflows/stage-timing.yml']
+permissions:
+  contents: read
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n scripts/daily.sh scripts/stage_timing.sh
+      - run: python3 -m unittest discover -s scripts -p test_stage_timing.py

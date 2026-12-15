@@ -1,0 +1,14 @@
+import os,subprocess,tempfile,unittest
+from pathlib import Path
+class TimingTest(unittest.TestCase):
+    def test_preserves_status_and_redacts_arguments(self):
+        script=Path(__file__).with_name("stage_timing.sh").resolve()
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"report.tsv"
+            env=dict(os.environ,STAGE_TIMING_FILE=str(out))
+            subprocess.run(["bash","-ec",'source "$1"; stage_timing_init; timed_stage true secret; timed_stage false secret || test "$?" = 1',"_",str(script)],env=env,check=True)
+            rows=out.read_text().splitlines()
+            self.assertEqual(len(rows),3)
+            self.assertTrue(rows[1].endswith("\t0"))
+            self.assertTrue(rows[2].endswith("\t1"))
+            self.assertNotIn("secret",out.read_text())
