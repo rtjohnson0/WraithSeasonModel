@@ -1,0 +1,32 @@
+name: Minutes role and fourth-quarter research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 16 * * *'
+  pull_request:
+    paths: ['cmd/minutesroles/**', '.github/workflows/minutes-roles.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/minutesroles
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/minutes_context
+          key: minutes-context-v1-${{ github.run_id }}
+          restore-keys: minutes-context-v1-
+      - run: go run ./cmd/minutesroles
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minutes-role-study
+          path: run_evidence/minutesroles/report.json
+          retention-days: 30
+          if-no-files-found: error
