@@ -23,6 +23,8 @@ class ModeTests(unittest.TestCase):
         self.assertEqual(select('workflow_dispatch','daily','','main','main'),('daily',True))
         self.assertEqual(select('push','','','main','main'),('site',True))
         self.assertEqual(select('push','daily','','main','main'),('daily',True))
+        self.assertEqual(select('push','pretip','','main','main'),('pretip',True))
+        self.assertEqual(select('push','fast','','main','main'),('site',True))
         with self.assertRaises(ValueError):select('workflow_dispatch','site','','feature','main')
 
 if __name__=='__main__':unittest.main()

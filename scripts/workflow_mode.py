@@ -1,6 +1,7 @@
 """Select DST-correct Eastern run slots, using cron rather than queue start hour."""
 # Maintainers can explicitly request full Daily on a push using the
-# [refresh-models] commit marker; otherwise pushes remain site-only.
+# [refresh-models] commit marker, or a tested pretip path with [refresh-fast].
+# Otherwise pushes remain site-only.
 import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -10,7 +11,7 @@ def select(event, requested, schedule, branch, default_branch, now=None):
     if branch != default_branch:
         raise ValueError('Publishing is restricted to the default branch.')
     if event == 'push':
-        return ('daily' if requested == 'daily' else 'site'), True
+        return (requested if requested in {'daily','pretip'} else 'site'), True
     if event == 'workflow_dispatch':
         if requested not in {'bootstrap', 'daily', 'pretip', 'site', 'fast'}:
             raise ValueError('Unknown workflow mode')
