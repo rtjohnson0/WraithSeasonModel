@@ -191,6 +191,7 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
    over,under:=noVig(q.OverOdds,q.UnderOdds)
    progress.Live=&Offer{Book:q.Vendor,Line:q.Line,OverOdds:q.OverOdds,UnderOdds:q.UnderOdds,OverMarketProb:over,UnderMarketProb:under,UpdatedAt:q.UpdatedAt}
   }
+  if progress.Research!=nil&&progress.Live!=nil{progress.Research.LiveProbability=halftimeProbability(*progress.Research,*progress.Live)}
   out=append(out,progress)
  }
  return out
