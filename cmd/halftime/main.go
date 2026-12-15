@@ -45,6 +45,7 @@ type Offer struct {
 }
 type Box struct { Points float64 `json:"points"`; Rebounds float64 `json:"rebounds"`; Assists float64 `json:"assists"`; Threes float64 `json:"threes"` }
 type Progress struct {
+ Research *HalftimeResearch `json:"-"`
  Model string `json:"model"`
  GameID int `json:"gameId"`
  Player string `json:"player"`
@@ -183,6 +184,7 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
    progress.Current=statValue(s,p.Stat)
    progress.RemainingToOver=thresholdRemaining(p.Line,progress.Current)
    progress.AtOrAboveLine=progress.Current>=p.Line
+   if halftime(game.Status)&&model=="V3"{progress.Research=halftimeResearch(p,s,at)}
   }
   if q,found:=offers[fmt.Sprintf("%d:%s",p.PlayerID,p.Stat)];found&&exists {
    over,under:=noVig(q.OverOdds,q.UnderOdds)
@@ -226,6 +228,8 @@ func parseLiveBox(raw json.RawMessage, known map[string]int)(Game,map[int]StatLi
  for _,team:=range []apiBoxTeam{b.Home,b.Away}{
   for _,p:=range team.Players{
    if p.Player.ID<=0||p.Pts==nil||p.Reb==nil||p.Ast==nil||p.Fg3m==nil {continue}
+   if !validLiveCounts(*p.Pts,*p.Reb,*p.Ast,*p.Fg3m){continue}
+   if _,exists:=stats[p.Player.ID];exists{return Game{},nil,false}
    stats[p.Player.ID]=StatLine{GameID:expected,PlayerID:p.Player.ID,Minutes:liveMinutes(p.Min),
     Points:*p.Pts,Rebounds:*p.Reb,Assists:*p.Ast,Threes:*p.Fg3m}
   }
@@ -340,7 +344,10 @@ func run(c *bdl.Client,dir,date string,now time.Time)(Report,error){
 func main(){
  dataDir:=flag.String("data","data","directory holding pregame boards")
  out:=flag.String("out","data/halftime.json","site data report output")
+ researchOut:=flag.String("research-out","","optional separate halftime research artifact")
+ gradePath:=flag.String("grade-research","","grade previously saved research artifact without API access")
  flag.Parse()
+ if *gradePath!=""{if err:=gradeHalftimeResearch(*dataDir,*gradePath);err!=nil{panic(err)};return}
  key:=os.Getenv("BALLDONTLIE_API_KEY")
  if key==""{fmt.Fprintln(os.Stderr,"missing BALLDONTLIE_API_KEY");os.Exit(1)}
  loc,_:=time.LoadLocation("America/New_York")
@@ -359,5 +366,6 @@ func main(){
  if err=os.MkdirAll(filepath.Dir(*out),0755);err!=nil{panic(err)}
  b,err:=json.MarshalIndent(report,"","  ");if err!=nil{panic(err)}
  if err=os.WriteFile(*out,append(b,'\n'),0644);err!=nil{panic(err)}
+ if *researchOut!=""{if err:=saveHalftimeResearch(*researchOut,report);err!=nil{panic(err)}}
  fmt.Printf("Live halftime board: %d pregame props with verified current stats, saved %s\n",len(report.Plays),*out)
 }
