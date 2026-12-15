@@ -1,5 +1,5 @@
 package main
-import("math";"time";"sort";"propsmodel/internal/settlement")
+import("math";"time";"sort";"propsmodel/internal/settlement";"propsmodel/internal/livequote")
 type liveOffer struct{Book,UpdatedAt string;Line,OverMarketProb,UnderMarketProb float64;OverOdds,UnderOdds int}
 type liveProbability struct{Policy string;Offer liveOffer;RemainingMean,Over,Under,Push float64}
 type probabilityScore struct{Scope string;Captured,Resolved,Pushes,Pending,Hits,Dates int;ModelLoss,MarketLoss,ModelBrier,MarketBrier float64;days map[string]bool}
@@ -7,6 +7,7 @@ func validProbability(v row)bool{
  p:=v.LiveProbability;if p==nil||p.Policy!="halftime-poisson-control-v1"{return false};q:=p.Offer
  at,e:=time.Parse(time.RFC3339Nano,v.CapturedAt);stamp,z:=time.Parse(time.RFC3339Nano,q.UpdatedAt);tip,t:=time.Parse(time.RFC3339Nano,v.Question.Tip)
  if e!=nil||z!=nil||t!=nil||!stamp.After(tip)||stamp.After(at)||at.Sub(stamp)>3*time.Minute||q.Book==""||!finite(q.Line)||q.Line<0||!finite(q.OverMarketProb)||q.OverMarketProb<=0||q.OverMarketProb>=1||!finite(q.UnderMarketProb)||math.Abs(q.OverMarketProb+q.UnderMarketProb-1)>1e-8{return false}
+ if !livequote.Matches(q.OverOdds,q.UnderOdds,q.OverMarketProb,q.UnderMarketProb){return false}
  m:=v.AdaptiveMean-v.FirstHalfTotal;if !finite(m)||m<0||m>200||!finite(p.RemainingMean)||math.Abs(m-p.RemainingMean)>1e-8{return false}
  o,u,push:=0.,0.,0.;mass:=math.Exp(-m)
  for k:=0;k<=1000;k++{x:=v.FirstHalfTotal+float64(k);if x>q.Line{o+=mass}else if x<q.Line{u+=mass}else{push+=mass};mass*=m/float64(k+1)}
