@@ -1,0 +1,27 @@
+name: V3 pregame quote and lineup freshness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 16 * * *'
+  pull_request:
+    paths: ['internal/v3/pregame_freshness_audit*','cmd/v3pregamefreshness/**','.github/workflows/v3-pregame-freshness.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestPregameFreshness
+      - run: go run ./cmd/v3pregamefreshness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-pregame-freshness
+          path: run_evidence/v3-pregame-freshness/report.json
+          retention-days: 30
+          if-no-files-found: error
