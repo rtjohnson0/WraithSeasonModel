@@ -20,3 +20,11 @@ export function liveRows(rows,sort='percentage',filter='all') {
   return odds(b)-odds(a)
  })
 }
+
+// The independent public feed can advance without a Pages rebuild. An empty
+// newer capture intentionally clears an older in-progress report.
+export function newestLiveReport(a,b){
+ const valid=x=>x?.schema===1&&Array.isArray(x.plays)&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<=Date.now()+60000
+ if(!valid(b))return valid(a)?a:null
+ return !valid(a)||Date.parse(b.capturedAt)>=Date.parse(a.capturedAt)?b:a
+}
