@@ -1,0 +1,27 @@
+name: V3 research coverage inventory
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 15 * * *'
+  pull_request:
+    paths: ['internal/v3/research_coverage*', 'cmd/v3coverage/**', '.github/workflows/v3-research-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run 'TestRankAnomalies|TestEmptyResearchCoverage'
+      - run: go run ./cmd/v3coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-research-coverage
+          path: run_evidence/v3-research-coverage/report.json
+          retention-days: 30
+          if-no-files-found: error

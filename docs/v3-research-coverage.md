@@ -1,0 +1,2 @@
+# Research coverage inventory
+Read-only daily breakdown per revision, slate and singles/combos. Counts first valid frozen questions, verified resolved/push/pending grades and actual saved challenger coverage, along with invalid/repeated rows and duplicate/gapped first-shortlist ranks. Captured questions are not all offered props. A missing candidate is not a loss, and a rank anomaly must not be silently repaired or retrospectively reranked. No production changes.
