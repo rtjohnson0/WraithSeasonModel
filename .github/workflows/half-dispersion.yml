@@ -1,0 +1,20 @@
+name: Half dispersion study
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 18 * * *'
+  pull_request:
+    paths: ['scripts/*half_dispersion.py', '.github/workflows/half-dispersion.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_half_dispersion.py
+      - run: python3 scripts/half_dispersion.py --out run_evidence/half-dispersion.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: half-dispersion
+          path: run_evidence/half-dispersion.json
