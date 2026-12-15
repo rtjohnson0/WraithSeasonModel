@@ -125,6 +125,12 @@ func TestProductionRepricesAndPreservesEarlierCohorts(t *testing.T) {
 		t.Fatal(err, repaired)
 	}
 	got := repaired[0]
+	if got.Next.Production == nil || got.Next.Production.BeforeRepair == nil {
+		t.Fatal("missing frozen prior forecast")
+	}
+	if math.Abs(got.Next.Production.BeforeRepair.Over-old[0].Variants["full"]) > 1e-8 {
+		t.Fatal("prior probability differs from earlier V3 on identical line")
+	}
 	if got.Next.Production == nil || got.Next.Calibration.Source != HistoricalSource || got.Distributions["full"].Rate[data.StatIndex(data.Assists)] <= f.Distributions["full"].Rate[data.StatIndex(data.Assists)] {
 		t.Fatal(got.Next)
 	}
@@ -153,6 +159,11 @@ func TestProductionRepricesAndPreservesEarlierCohorts(t *testing.T) {
 	}
 	if n, e := Append(dir, repaired); e != nil || n != 0 {
 		t.Fatal("first repair ticket replaced", n, e)
+	}
+	paired := clone(got)
+	paired.Next.Production.BeforeRepair.Over = .99
+	if Valid(paired) {
+		t.Fatal("tampered prior probability accepted")
 	}
 	tampered := clone(got)
 	tampered.Next.Production.AfterRate[0]++
