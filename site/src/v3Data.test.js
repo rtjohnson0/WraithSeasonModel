@@ -24,3 +24,5 @@ test('all V3 record revisions remain accessible and latest completed revision op
  assert.equal(v3ResultRevision(fresh),'archive');assert.equal(v3Revisions(fresh)[2].report,oldest)
  fresh.archive.archive.archive=fresh;assert.equal(v3Revisions(fresh).length,3)
 })
+
+test('V3 search matches multiple terms across saved player, market and matchup fields',async()=>{const {filterV3Rows}=await import('./v3Data.js');const rows=[{entry:{player:'John Collins',team:'LAC',stat:'rebounds',matchup:'LAC @ BOS'}},{entry:{player:'John Smith',team:'NYK',stat:'points'}}];assert.deepEqual(filterV3Rows(rows,{query:'  collins BOS rebounds '}),[rows[0]]);assert.equal(filterV3Rows(rows,{query:'john missing'}).length,0);assert.equal(filterV3Rows(rows,{query:'   '}).length,2)})
