@@ -213,6 +213,9 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			}
 			f.Upgrade = &u
 		}
+		// Evaluate a separate workload challenger without changing production
+		// distributions, probabilities, tiers or the 240-minute team budget.
+		n.WorkloadShadow = buildWorkloadShadow(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, at)
 		if !Valid(f) {
 			continue
 		}
