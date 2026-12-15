@@ -34,9 +34,18 @@ jobs:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
         run: |
           test -n "$BALLDONTLIE_API_KEY" || { echo "Missing BALLDONTLIE_API_KEY"; exit 1; }
-          timeout 180s go run ./cmd/halftime -data data -out data/halftime.json
+          timeout 180s go run ./cmd/halftime -data data -out data/halftime.json -research-out run_evidence/halftime-research.json
 
       - name: Publish only the public in-game feed
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/publish_live_feed.py
+
+      - name: Retain actual halftime research receipt
+        if: always() && hashFiles('run_evidence/halftime-research.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: halftime-research-${{ github.run_id }}
+          path: run_evidence/halftime-research.json
+          retention-days: 30
+          if-no-files-found: error
