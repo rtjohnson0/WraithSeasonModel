@@ -6,6 +6,9 @@ on:
       - 'scripts/test_v22_minutes_points.py'
       - 'internal/v22shadow/**'
       - 'internal/v3/**'
+      - 'cmd/v3repair/**'
+      - 'scripts/auto_train_v3.py'
+      - 'scripts/test_auto_train_v3.py'
       - 'cmd/v3/**'
       - 'site/src/v3*'
       - 'site/scripts/check-v3-ui.cjs'
@@ -111,6 +114,7 @@ jobs:
       - name: Run synthetic audit tests (no customer data)
         run: |
           python3 -m unittest discover -s scripts -p 'test_*audit*.py' -v
+          python3 -m unittest discover -s scripts -p test_auto_train_v3.py -v
           python3 -m unittest discover -s scripts -p test_v22_minutes_points.py -v
           python3 -m unittest discover -s scripts -p test_near_tip_minutes_context.py -v
           python3 -m unittest discover -s scripts -p test_phase3_v2_shadow.py -v

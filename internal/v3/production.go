@@ -165,6 +165,13 @@ func atomicJSON(path string, v any) error {
 // RefreshProduction retains the fitted V3 model instead of discarding it. V2's
 // model/calibration pair remains untouched. Failed checks keep the old method.
 func RefreshProduction(dir, date string, at time.Time) (ProductionPlan, error) {
+	return RefreshProductionWithCandidate(dir, date, at, "")
+}
+
+// RefreshProductionWithCandidate optionally retains the fitted research weights
+// even when selection rejects promotion. The caller supplies an evidence path,
+// never the live model path. Prediction code does not read this candidate.
+func RefreshProductionWithCandidate(dir, date string, at time.Time, candidatePath string) (ProductionPlan, error) {
 	baseline, err := predictor.Load(filepath.Join(dir, "model.json"))
 	if err != nil {
 		return ProductionPlan{}, err
@@ -173,15 +180,20 @@ func RefreshProduction(dir, date string, at time.Time) (ProductionPlan, error) {
 	if old, _, e := LoadProduction(dir, date, at, baseline); e == nil && old != nil && old.Inputs == digest {
 		return *old, nil
 	}
-	checks, err := StudyRefreshAt(dir, date, at)
-	if err != nil {
-		return ProductionPlan{}, err
-	}
 	games, err := data.LoadStatsResearchDir(dir)
 	if err != nil {
 		return ProductionPlan{}, err
 	}
 	fresh, err := FreshBoxModel(games, date, at, baseline.Disabled)
+	if err != nil {
+		return ProductionPlan{}, err
+	}
+	if candidatePath != "" {
+		if err = atomicJSON(candidatePath, fresh); err != nil {
+			return ProductionPlan{}, fmt.Errorf("retain research candidate: %w", err)
+		}
+	}
+	checks, err := StudyRefreshAt(dir, date, at)
 	if err != nil {
 		return ProductionPlan{}, err
 	}
