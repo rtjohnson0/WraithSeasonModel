@@ -43,11 +43,14 @@ function Market({ game, market, now, evidence, experimental=false }) {
 }
 export default function GameMarkets({ data }) {
  const now=useNow()
+ const [query,setQuery]=useState(''),[market,setMarket]=useState('all')
  if (!data?.games?.length) return null
+ const games=data.games.filter(g=>`${g.away} ${g.home}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>(Date.parse(a.tip)||Infinity)-(Date.parse(b.tip)||Infinity))
  return <section className="game-markets"><div className="game-market-heading"><h2>Moneyline, spreads & totals</h2></div><p className="small">Model picks and score projections · updated {clock(data.at)}. Tap a pick for the numbers behind it.</p>
- {data.games.map((g) => <article className="game-market-card" key={g.id}><header className="matchup-header"><div><span className="card-eyebrow">NBA · Full game</span><h3><span>{g.away}</span><small>AT</small><span>{g.home}</span></h3></div><span className="tip-chip">{clock(g.tip)}</span></header>
+ <div className="record-controls"><label>Find matchup <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Team abbreviation"/></label><label>Market <select value={market} onChange={e=>setMarket(e.target.value)}><option value="all">All markets</option><option value="moneyline">Moneyline</option><option value="spread">Spread</option><option value="total">Total</option></select></label></div><p className="small" role="status">{games.length} of {data.games.length} matchups</p>
+ {games.map((g) => <article className="game-market-card" key={g.id}><header className="matchup-header"><div><span className="card-eyebrow">NBA · Full game</span><h3><span>{g.away}</span><small>AT</small><span>{g.home}</span></h3></div><span className="tip-chip">{clock(g.tip)}</span></header>
  <div className="projection-summary"><span>Projected score<b>{g.away} {g.awayScore.toFixed(1)} · {g.home} {g.homeScore.toFixed(1)}</b></span><span>Projected total<b>{g.total.toFixed(1)}</b></span></div>
- <details className="team-context"><summary>Team comparison & defensive rankings <span aria-hidden="true">⌄</span></summary><TeamRanks teams={[g.awayContext,g.homeContext]}/></details><Market game={g} market="moneyline" now={now} evidence={data.z} experimental={data.policy==='game-pace-v1'||data.policy==='v3-game-calibration-v1'}/><Market game={g} market="spread" now={now} evidence={data.z} experimental={data.policy==='game-pace-v1'||data.policy==='v3-game-calibration-v1'}/><Market game={g} market="total" now={now} evidence={data.z} experimental={data.policy==='game-pace-v1'||data.policy==='v3-game-calibration-v1'}/></article>)}
+ <details className="team-context"><summary>Team comparison & defensive rankings <span aria-hidden="true">⌄</span></summary><TeamRanks teams={[g.awayContext,g.homeContext]}/></details>{['moneyline','spread','total'].filter(m=>market==='all'||m===market).map(m=><Market key={m} game={g} market={m} now={now} evidence={data.z} experimental={data.policy==='game-pace-v1'||data.policy==='v3-game-calibration-v1'}/>)}</article>)}
  </section>
 }
 
