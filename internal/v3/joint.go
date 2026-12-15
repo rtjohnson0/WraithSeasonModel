@@ -56,6 +56,7 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+ Ensemble *EnsembleEvidence `json:"ensemble,omitempty"`
  GameScript *ScriptEvidence `json:"gameScript,omitempty"`
  LearnedTeam *LearnedTeamShadow `json:"learnedTeam,omitempty"`
  LearnedMinutes *LearnedMinutesEvidence `json:"learnedMinutes,omitempty"`

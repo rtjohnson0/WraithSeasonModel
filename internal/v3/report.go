@@ -45,6 +45,7 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+ EnsembleScores []EnsembleScore `json:"ensembleScores,omitempty"`
  GameScriptComparison *WorkloadComparison `json:"gameScriptComparison,omitempty"`
  GameScriptControl *WorkloadComparison `json:"gameScriptControl,omitempty"`
  LearnedTeamComparison *WorkloadComparison `json:"learnedTeamComparison,omitempty"`
@@ -286,6 +287,7 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out.MarketBenchmark = marketBenchmark(rows, grades, date)
 	out.MinutesAudit = auditMinutes(rows, grades, actualMinutes, date)
 	out.MinuteRiskScores = scoreMinuteRisk(rows, grades, actualMinutes, date)
+ out.EnsembleScores=scoreEnsembles(rows,grades,date)
  out.GameScriptComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.Minutes,Over:s.Over}})
  out.GameScriptControl=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.ControlMinutes,Over:s.ControlOver}})
  out.LearnedTeamComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedTeam==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedTeam.Target,Over:f.Next.LearnedTeam.Over}})
