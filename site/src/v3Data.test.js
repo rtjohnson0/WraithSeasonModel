@@ -7,3 +7,12 @@ test('pending, review, pushes and unknown actuals never boost V3 hit rate',()=>{
 
 test('V3 rows can search and filter combo types without deleting risky leans',async()=>{const {filterV3Rows}=await import('./v3Data.js');const rows=[{entry:{player:'John Collins',team:'LAC',stat:'pr',side:'OVER'},result:'PENDING'},{entry:{player:'Stephen Curry',team:'GSW',stat:'pra',side:'UNDER'},result:'WIN'}];assert.equal(filterV3Rows(rows,{query:'collins',stat:'pr',side:'OVER'}).length,1);assert.equal(filterV3Rows(rows,{outcome:'WIN'}).length,1);assert.equal(rows.length,2)})
 test('V3 game groups follow tip time and put main tests first without losing others',async()=>{const {groupV3Rows}=await import('./v3Data.js');const make=(game,tip,tier,prob)=>({entry:{date:'2026-12-14',game_id:game,tip,tier,prob,player:'Test'}});const rows=[make(2,'2026-12-15T02:00:00Z','PAPER',.56),make(1,'2026-12-15T00:00:00Z','LEAN',.7),make(1,'2026-12-15T00:00:00Z','PAPER',.55)];const groups=groupV3Rows(rows,[{id:1,away:'NYK',home:'BOS'}]);assert.equal(groups[0].matchup,'NYK @ BOS');assert.equal(groups[0].rows.length,2);assert.equal(groups[0].rows[0].entry.tier,'PAPER');assert.equal(groups[1].key,'2026-12-14/2')})
+
+test('featured shortlist is capped at 15 by frozen score, independent of outcomes',async()=>{
+ const {v3FeaturedRows}=await import('./v3Data.js')
+ const props=Array.from({length:400},(_,i)=>({entry:{player_id:i+1,date:'2026-12-14',stat:'points',tier:'PAPER',prob:.6+i*.0001},variants:{minutes:.6+i*.0001,context:.6+i*.0001,opportunity:.6+i*.0001,full:.6+i*.0001},result:i%2?'WIN':'LOSS'}))
+ const before=JSON.stringify(props),a=v3FeaturedRows({props},'props','main','2026-12-14')
+ assert.equal(a.length,15);assert.equal(a[0].entry.player_id,400);assert.equal(a[14].entry.player_id,386);assert.equal(JSON.stringify(props),before)
+ const flipped=props.map(r=>({...r,result:r.result==='WIN'?'LOSS':'WIN'}))
+ assert.deepEqual(v3FeaturedRows({props:flipped}).map(r=>r.entry.player_id),a.map(r=>r.entry.player_id))
+})

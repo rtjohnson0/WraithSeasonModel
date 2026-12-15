@@ -18,6 +18,7 @@ const PAGES = [
   ['games', 'Game markets'],
   ['ingame', 'In-Game'], 
   ['v3', 'V3 testing'],
+  ['v3-record','V3 record'],
   ['about', 'How it works'],
 ]
 
@@ -78,7 +79,7 @@ export default function App() {
     }
   }, [])
 
-  useEffect(()=>{if(page==='v3'&&window.innerWidth<=650){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
+  useEffect(()=>{if(['v3','v3-record'].includes(page)&&window.innerWidth<=650){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
 
   const primary=primaryModel(site)
   return (
@@ -111,7 +112,7 @@ export default function App() {
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
-        {page === 'v3' && <V3 site={site} />}
+        {['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} />}
         {site && page === 'ingame' && <InGame site={site} />}
         {site && page === 'about' && <About site={primary || site} />}
       </main>

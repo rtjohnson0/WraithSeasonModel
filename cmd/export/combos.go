@@ -94,7 +94,7 @@ func buildComboRecord(settled []picklog.Settled, recentN int) ComboRecord {
 	}
 	for _, r := range sorted {
 		res := Result{Date: r.Date, Player: settledPlayerName(r), Team: r.Team, Matchup: matchupOf(r.Entry), Stat: r.Stat, Side: r.Side,
-			Line: r.Line, Result: r.Result, Tier: "COMBO", Prob: r.Prob, Label: "Tracking", Proj: r.ProjMean}
+			Line: r.Line, Result: r.Result, Tier: "COMBO", Prob: r.Prob, Label: "Tracking", Proj: r.ProjMean, ProjectedMinutes: r.ProjMin, entry: r.Entry}
 		if r.Result != "VOID" && !math.IsNaN(r.Actual) {
 			res.Actual = r.Actual
 		}

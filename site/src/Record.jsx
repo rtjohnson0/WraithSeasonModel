@@ -1,6 +1,6 @@
 import GameRecord from './GameRecord.jsx'
+import ResultsExplorer,{ResultCards} from './ResultCards.jsx'
 import { useState } from 'react'
-import PlayerPortrait from './PlayerPortrait.jsx'
 import { DayGrid, HitRateBars, UnitsChart } from './Charts.jsx'
 import Lines from './Lines.jsx'
 import { pct, prettyDate, shortDate, statLabel } from './format.js'
@@ -56,14 +56,7 @@ export function DaySummary({ rows }) {
 }
 
 export function ResultList({ rows, cards = false }) {
-  if (cards) return <ul className="prop-result-cards">{rows.map((r,i) => <li key={`${r.date}-${r.player}-${r.stat}-${r.side}-${i}`} className={r.result.toLowerCase()}>
-    <PlayerPortrait name={r.player} team={r.team} />
-    <span className="res">{r.result === 'WIN' ? 'Hit' : r.result === 'LOSS' ? 'Miss' : r.result === 'PUSH' ? 'Push' : 'Void'}</span>
-    <span className="what"><strong>{r.player}</strong><small>{r.side === 'OVER' ? 'Over' : 'Under'} {r.line} {statLabel[r.stat] || r.stat}</small></span>
-    <span className="result-matchup">{shortDate(r.date)}{r.matchup ? ` · ${r.matchup}` : r.team ? ` · ${r.team}` : ''}</span>
-    <div className="result-values"><span>Final result<b>{r.result === 'VOID' ? '—' : r.actual}</b></span><span>Model projection<b>{r.proj > 0 ? r.proj.toFixed(1) : '—'}</b></span><span>At posting<b>{r.tier === 'PICK' ? 'Staked' : r.tier === 'LEAN' ? 'Lean' : r.tier === 'CHECK' ? 'Check' : 'Paper'}</b></span></div>
-    <span className="result-stake-note">{r.tier === 'PICK' ? 'Tracked at the posted stake' : 'Not staked · tracked for comparison'}</span>
-  </li>)}</ul>
+  if (cards) return <ResultCards rows={rows}/>
   return <ul>{rows.map((r,i) => <li key={`${r.player}-${r.stat}-${r.side}-${i}`} className={r.result.toLowerCase()}>
     <span className="res">{r.result === 'WIN' ? 'Hit' : r.result === 'LOSS' ? 'Miss' : r.result === 'PUSH' ? 'Push' : 'Void'}</span>
     <span className="what">{r.player} {r.team && <em>{r.team}</em>}<br /><small>{r.side} {r.line} {statLabel[r.stat] || r.stat}{r.result !== 'VOID' && <>, finished with {r.actual}</>}{r.proj > 0 && <>, model projected {r.proj.toFixed(1)}</>}</small></span><span className="tag">{r.label}</span>
@@ -80,25 +73,7 @@ export default function Record({ site }) {
   </div>
 }
 
-function PropResults({ rows = [] }) {
- const dates = [...new Set(rows.map(r => r.date))].sort().reverse()
- const [date,setDate] = useState('')
- const [result,setResult] = useState('ALL')
- const [query,setQuery] = useState('')
- const activeDate = date === 'ALL' ? 'ALL' : dates.includes(date) ? date : dates[0]
- const dated = rows.filter(r => activeDate === 'ALL' || r.date === activeDate)
- const shown = dated.filter(r => (result === 'ALL' || r.result === result) && `${r.player} ${r.team} ${r.stat} ${r.side}`.toLowerCase().includes(query.toLowerCase())).sort((a,b) => b.date.localeCompare(a.date))
- return <section className="prop-results" aria-label="Individual player prop results">
-   <div className="record-section-head"><div><span className="card-eyebrow">EVERY HIT. EVERY MISS.</span><h2>Player prop results</h2></div><span className="record-count">{shown.length} of {dated.length} results</span></div>
-   <div className="record-controls">
-    <label>Date<select value={activeDate || ''} onChange={e => setDate(e.target.value)}>{dates.map(d => <option key={d} value={d}>{prettyDate(d)}</option>)}<option value="ALL">All available dates</option></select></label>
-    <label>Find a player<input type="search" placeholder="Player, team or stat" value={query} onChange={e => setQuery(e.target.value)} /></label>
-    <div className="record-result-filter" role="group" aria-label="Prop result"><button aria-pressed={result === 'ALL'} onClick={() => setResult('ALL')}>All</button><button aria-pressed={result === 'WIN'} onClick={() => setResult('WIN')}>Hits</button><button aria-pressed={result === 'LOSS'} onClick={() => setResult('LOSS')}>Misses</button><button aria-pressed={result === 'PUSH'} onClick={() => setResult('PUSH')}>Pushes</button><button aria-pressed={result === 'VOID'} onClick={() => setResult('VOID')}>Voids</button></div>
-   </div>
-   <div className="record-day-caption">{activeDate === 'ALL' ? 'All available dates' : activeDate ? prettyDate(activeDate) : 'No completed dates'} <DaySummary rows={dated} /></div>
-   {shown.length ? <ResultList rows={shown} cards /> : <p className="notice" role="status">No prop results match these filters.</p>}
- </section>
-}
+function PropResults({rows=[]}) {return <ResultsExplorer rows={rows}/>}
 
 function RecordBody({ site, title = "The prop record", archive = false }) {
   const { record } = site

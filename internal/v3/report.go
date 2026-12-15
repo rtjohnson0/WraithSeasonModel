@@ -25,6 +25,7 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	ActualMinutes    *float64           `json:"actualMinutes,omitempty"`
 	MarketOver       float64            `json:"marketOver"`
 	Blend            float64            `json:"blend"`
 	Next             *NextEvidence      `json:"next,omitempty"`
@@ -156,6 +157,9 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 		if g.Verified() {
 			a := g.Actual
 			p.Actual = &a
+			if m := actualMinutes[key(f)]; m != nil && finite(*m) && *m >= 0 {
+				p.ActualMinutes = m
+			}
 		}
 		category := "props"
 		if data.Stat(f.Stat).IsCombo() {

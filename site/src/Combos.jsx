@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { FormBars } from './Charts.jsx'
 import { Seg } from './Board.jsx'
-import { ResultList, Table } from './Record.jsx'
+import { Table } from './Record.jsx'
+import ResultsExplorer from './ResultCards.jsx'
 import { marketLabel, oddsText, pct, prettyDate, shortDate, statLabel } from './format.js'
 import { tipState, useNow } from './time.js'
 import QuoteDetails from './QuoteDetails.jsx'
@@ -52,7 +53,7 @@ export default function Combos({ site }) {
   const [sort,setSort] = useState('value')
   const [view, setView] = useState(()=>comboGroups(board.combos||[]).picks.length?'picks':'comparisons')
   const groups = comboGroups((board.combos || []).filter((p) => visibleQuote(p)))
-  const plays = groups[view]
+  const plays = groups[view] || []
   const list = plays.filter((c) => (stat === 'all' || c.stat === stat) && (side === 'ALL' || c.side === side) && (!q || `${c.player} ${c.team} ${c.matchup}`.toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>view==='comparisons' ? a.player.localeCompare(b.player) : sort==='probability'?b.prob-a.prob:comparePlayValue(a,b))
   const groupsByTime = groupTimedCards(list,c=>({matchup:c.matchup,tip:c.tip}))
   const chronological = groupsByTime.flatMap(group=>group.cards)
@@ -69,12 +70,13 @@ export default function Combos({ site }) {
         <Seg label="View" value={view} onChange={setView} options={[
           ['picks', 'Selected plays', groups.picks.length],
           ['comparisons', 'Line comparisons', groups.comparisons.length],
+          ['record','Results & record'],
         ]}/>
-        {!groups.picks.length && groups.comparisons.length>0 && <p className="small">Showing available projections while the combo selection checks gather evidence.</p>}
+        {view!=='record' && !groups.picks.length && groups.comparisons.length>0 && <p className="small">Showing available projections while the combo selection checks gather evidence.</p>}
         {site.modelLabel==='V2' && <p className="small">V2 combos remain tracked research comparisons. Clearing a model estimate or price check does not promote them to selected plays; their probabilities need separate combo validation.</p>}
         {view === 'comparisons' && <p className="small">Research comparisons, not selected bets. Projections and recent games are available below; raw simulations have not earned a reliable hit-rate estimate.</p>}
 
-        {!plays.length && <p className="notice">{view === 'picks' ? 'No combo currently clears the calibrated selection rules. Line comparisons remain available in the next tab.' : 'No combo line comparisons are available for this slate.'}</p>}
+        {view!=='record' && !plays.length && <p className="notice">{view === 'picks' ? 'No combo currently clears the calibrated selection rules. Line comparisons remain available in the next tab.' : 'No combo line comparisons are available for this slate.'}</p>}
       </section>
 
       {plays.length > 0 && (
@@ -110,44 +112,9 @@ export default function Combos({ site }) {
 
         {board.comboInfo?.blocked && <div className="combo-readiness"><b>Why combos were not selected</b><ul>{Object.entries(board.comboInfo.blocked).map(([reason,count])=><li key={reason}>{reason}: {count} priced quotes</li>)}</ul></div>}
         {site.comboHealth && <div className="combo-readiness"><b>Combo readiness</b><p>{site.comboHealth.status}</p>{site.comboHealth.byStat && site.comboHealth.excluded && <p className="small">{site.comboHealth.excluded['forecast date not completed'] || 0} forecasts await a completed date. {site.comboHealth.excluded['different model version'] || 0} belong to an earlier model and cannot validate this one.</p>}{site.comboHealth.byStat && <details><summary>Evidence by combo type</summary><div className="scroll"><table><thead><tr><th>Combo</th><th>Training rows</th><th>Later rows</th><th>Later dates</th></tr></thead><tbody>{Object.entries(site.comboHealth.byStat).map(([stat,s])=><tr key={stat}><th>{stat.toUpperCase()}</th><td>{s.trainingRows} / {s.requiredTrainingRows}</td><td>{s.evaluationRows} / {s.requiredEvaluationRows}</td><td>{s.evaluationDates} / {s.requiredEvaluationDates}</td></tr>)}</tbody></table></div><p className="small">Each slate counts once when testing improvement; many correlated player lines from one night do not establish independent evidence.</p></details>}<p className="small">{site.comboHealth.eligibleRows} eligible pregame forecasts across {site.comboHealth.eligibleDates||0} dates · {site.comboHealth.trainingRows} for calibration · {site.comboHealth.evaluationRows} on later dates. Each combo type needs at least 30 later evaluation dates and improvement over raw and sportsbook probabilities. Current evaluation: {site.comboHealth.evaluationDates||0}/30 dates. {site.comboHealth.gainVsBook<=0?'The evaluated calibration has not improved on the sportsbook baseline.':''}</p></div>}
-      {site.combos?.rows?.length>0 && site.historicalCombos?.rows?.length>0 && <section className="record"><h2>Historical combo results</h2><Table rows={site.historicalCombos.rows}/><ResultList rows={(site.historicalCombos.recent||[]).slice(0,30)}/></section>}
-      <section className="record" aria-label="Combo record">
-        <h2>Combo record</h2>
-        {rows.length === 0 ? (
-          <p className="notice">No combo plays have been graded yet. Results appear here the morning after games finish.</p>
-        ) : (
-          <>
-            <p className="counts">
-              {rec.since === rec.until ? shortDate(rec.since) : `${shortDate(rec.since)} to ${shortDate(rec.until)}`}, {rec.days} {rec.days === 1 ? 'day' : 'days'} of results
-            </p>
-            <p className="small">
-              Every graded combo play, wins and losses. One play per player, combo and side per day. Units are a flat 1 per play for comparison, since combos are never
-              staked. These are research comparisons, separate from selected singles. Results span all posted runs, including later-dropped plays; correlated lines from one night do not establish a stable hit rate.
-            </p>
-            <Table rows={rows} />
-            {rec.buckets?.length > 0 && (
-              <div className="buckets">
-                {rec.buckets.map((b) => (
-                  <div key={b.label} className="bucket">
-                    <span className="lbl">{b.label}</span>
-                    <span className="pair">
-                      <i className="pred" style={{ width: `${b.predicted * 100}%` }} />
-                      <i className="act" style={{ width: `${b.actual * 100}%` }} />
-                    </span>
-                    <span className="nums">
-                      said {pct(b.predicted)}, hit {pct(b.actual)} over {b.picks}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-            <h3>Recent combo results</h3>
-            <section className="resultday">
-              <ResultList rows={(rec.recent || []).slice(0, 30)} />
-            </section>
-          </>
-        )}
-      </section>
+      {view==='record'&&<section className="record-page" aria-label="Combo record"><ResultsExplorer rows={rec.recent||[]} title="Combo results" combo/><p className="small">Full-game combined stats, graded at the frozen line. Research comparisons remain separate from singles. Display filters do not rewrite the tracked record.</p><details className="record-analysis"><summary>All-time combo breakdown & calibration</summary><Table rows={rows}/>{rec.buckets?.map(b=><p className="small" key={b.label}>{b.label}: predicted {pct(b.predicted)}, hit {pct(b.actual)} over {b.picks} questions.</p>)}</details></section>}
+      {view==='record' && site.combos?.rows?.length>0 && site.historicalCombos?.rows?.length>0 && <details className="record-archive"><summary>Historical combo archive · separate record</summary><ResultsExplorer rows={site.historicalCombos.recent||[]} title="Historical combo results" combo/></details>}
+
     </div>
   )
 }

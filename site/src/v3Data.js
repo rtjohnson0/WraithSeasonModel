@@ -20,3 +20,11 @@ export function v3BoardRows(report,kind='props',scope='main',date='ALL'){
   return scope==='main'?main:!main&&s+1e-9>=LEAN_SCORE_FLOOR
  }).sort(compareV3Strength)
 }
+
+// Presentation shortlist only. Never consult results or change frozen records.
+export function v3FeaturedRows(report,kind='props',scope='main',date='ALL'){
+ return v3BoardRows(report,kind,scope,date).slice(0,15)
+}
+export function v3CompletedDate(report,kind='props'){
+ return v3Rows(report,kind).filter(r=>['WIN','LOSS','PUSH'].includes(r.result)&&Number.isFinite(r.actual)).map(r=>r.entry.date).sort().at(-1)
+}
