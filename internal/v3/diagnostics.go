@@ -72,6 +72,12 @@ func reviewLoss(f Forecast, g data.PlayerGame, ix *opportunity.Index, result str
 	if f.Upgrade != nil {
 		revision = f.Upgrade.Revision
 	}
+	if f.Next != nil {
+		revision = f.Next.Policy
+		if f.Next.Production != nil {
+			revision = f.Next.Production.Revision
+		}
+	}
 	p := f.Distributions["full"]
 	out := LossReview{Key: key(f), Date: f.Date, Player: f.Player, Stat: f.Stat, Side: f.Side, Revision: revision, Result: result, Line: f.Line, Projection: f.ProjMean, Actual: g.Value(data.Stat(f.Stat)), ProjectedMinutes: f.ProjMin, ActualMinutes: g.Minutes, Flags: []string{}}
 	rate := 0.
@@ -82,8 +88,15 @@ func reviewLoss(f Forecast, g data.PlayerGame, ix *opportunity.Index, result str
 	for _, s := range parts(data.Stat(f.Stat)) {
 		k := data.StatIndex(s)
 		known := false
+		evidence := []OpportunityEvidence{}
 		if f.Upgrade != nil {
-			for _, e := range f.Upgrade.Opportunities {
+			evidence = append(evidence, f.Upgrade.Opportunities...)
+		}
+		if f.Next != nil && f.Next.PointsOpportunity != nil {
+			evidence = append(evidence, *f.Next.PointsOpportunity)
+		}
+		if len(evidence) > 0 {
+			for _, e := range evidence {
 				if e.Stat != string(s) || !e.Available {
 					continue
 				}
@@ -143,6 +156,11 @@ func BuildDiagnostics(dir, date string, at time.Time) (Diagnostics, error) {
 		return out, e
 	}
 	finals = append(finals, joint...)
+	production, e := Read[Result](filepath.Join(dir, ProductionSettledFile))
+	if e != nil {
+		return out, e
+	}
+	finals = append(finals, production...)
 	rows := []data.PlayerGame{}
 	files, _ := filepath.Glob(filepath.Join(dir, "stats_*.jsonl"))
 	if len(files) > 0 {
@@ -160,7 +178,7 @@ func BuildDiagnostics(dir, date string, at time.Time) (Diagnostics, error) {
 			boxes[[2]int{g.GameID, g.PlayerID}] = g
 		}
 	}
-	ix, e := opportunity.Load(dir, observed)
+	ix, e := opportunity.LoadAt(dir, observed, at)
 	if e != nil {
 		return out, e
 	}

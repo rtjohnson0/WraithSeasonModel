@@ -42,6 +42,8 @@ fi
 echo "== calibrate game-v2 =="
 python3 scripts/calibrate_games.py --force --season "$((SEASON-1))"
 echo "== snapshot lines and injuries =="
+echo "== refresh validated V3 production recipe =="
+go run ./cmd/v3repair -refresh > /dev/null || echo "V3 repair refresh unavailable; unchanged V3 method retained"
 go run ./cmd/pull snapshot
 go run ./cmd/pull context -live || echo "Projected lineups unavailable; no post-start lineups substituted"
 go run ./cmd/sgo snapshot || echo "sgo snapshot skipped"

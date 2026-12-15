@@ -40,7 +40,13 @@ type Index struct {
 }
 
 func Load(dir string, games []data.PlayerGame) (*Index, error) {
-	ix := &Index{AsOf: time.Now(), cache: map[signalKey][]Signal{}, Rows: map[Key]Observation{}, History: map[int][]data.PlayerGame{}, Coverage: map[string]int{}, Rejected: map[string]int{}}
+	return LoadAt(dir, games, time.Now())
+}
+
+// LoadAt chooses the newest source version already available at the cutoff,
+// rather than letting a later refresh hide a valid earlier observation.
+func LoadAt(dir string, games []data.PlayerGame, asOf time.Time) (*Index, error) {
+	ix := &Index{AsOf: asOf, cache: map[signalKey][]Signal{}, Rows: map[Key]Observation{}, History: map[int][]data.PlayerGame{}, Coverage: map[string]int{}, Rejected: map[string]int{}}
 	identities := map[[2]int]data.PlayerGame{}
 	for _, g := range games {
 		if g.SourceFinal && g.BoxScoreComplete && g.Minutes > 0 && g.Minutes <= 70 {
@@ -93,7 +99,7 @@ func Load(dir string, games []data.PlayerGame) (*Index, error) {
 				continue
 			}
 			stamp, e := time.Parse(time.RFC3339Nano, w.At)
-			if e != nil {
+			if e != nil || (!asOf.IsZero() && stamp.After(asOf)) {
 				ix.Rejected["capture timestamp"]++
 				continue
 			}

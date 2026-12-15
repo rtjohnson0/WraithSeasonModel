@@ -24,9 +24,9 @@ func attachV3(site *Site, dir, date string, form Form) error {
 	}
 	enrich(r.Props)
 	enrich(r.Combos)
-	if r.Archive != nil {
-		enrich(r.Archive.Props)
-		enrich(r.Archive.Combos)
+	for archive := r.Archive; archive != nil; archive = archive.Archive {
+		enrich(archive.Props)
+		enrich(archive.Combos)
 	}
 	site.V3 = &r
 	return nil

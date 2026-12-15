@@ -11,6 +11,10 @@ import (
 // PropCalibration learns each exact stat/combination separately from the new
 // revision's own frozen raw predictions. No previous policy wins are imported.
 type PropCalibration struct {
+	SourceID       string  `json:"sourceID,omitempty"`
+	FittedThrough  string  `json:"fittedThrough,omitempty"`
+	Config         string  `json:"config,omitempty"`
+	Source         string  `json:"source,omitempty"`
 	Stat           string  `json:"stat"`
 	N              int     `json:"n"`
 	Days           int     `json:"days"`
@@ -186,11 +190,15 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
 }
 func forecastPrice(f Forecast, p predictor.Pred) (float64, error) {
 	if f.Next != nil && f.Next.Calibration.Active {
-		raw, err := unblendedPrice(p, statOf(f), f.Line, f.GameID, f.PlayerID)
+		raw, err := forecastRaw(f, p)
 		if err != nil {
 			return 0, err
 		}
 		return f.Next.Calibration.probability(raw, f.MarketOver), nil
+	}
+	if f.Next != nil && f.Next.Correlation != nil {
+		raw, err := forecastRaw(f, p)
+		return clamp(f.Blend*raw+(1-f.Blend)*f.MarketOver, .01, .99), err
 	}
 	return price(p, statOf(f), f.Line, f.MarketOver, f.Blend, f.GameID, f.PlayerID)
 }

@@ -23,6 +23,9 @@ import (
 )
 
 type Engine struct {
+	Correlation combo.Corr
+	Production  *ProductionPlan
+	Fresh       *predictor.Model
 	PropCal     map[string]PropCalibration
 	styleCache  map[int][]opportunity.Metric
 	Lineups     LineupFit
@@ -65,7 +68,7 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 			return a.GameID < b.GameID
 		})
 	}
-	ix, e := opportunity.Load(dir, available)
+	ix, e := opportunity.LoadAt(dir, available, at)
 	if e != nil {
 		return nil, e
 	}
@@ -79,6 +82,11 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 		return nil, e
 	}
 	frozen = append(frozen, joint...)
+	productionRows, err := Read[Forecast](filepath.Join(dir, ProductionLogFile))
+	if err != nil {
+		return nil, err
+	}
+	frozen = append(frozen, productionRows...)
 	finals, e := settlement.Load(dir)
 	if e != nil {
 		return nil, e
@@ -134,17 +142,35 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 			names[g.TeamID] = g.TeamAbbr
 		}
 	}
-	graded, e := Read[Result](filepath.Join(dir, JointSettledFile))
+	plan, fresh, planErr := LoadProduction(dir, date, at, m)
+	if planErr != nil {
+		fmt.Printf("V3 production repair retained prior method: %v\n", planErr)
+	}
+	settledFile := JointSettledFile
+	if plan != nil {
+		settledFile = ProductionSettledFile
+	}
+	graded, e := Read[Result](filepath.Join(dir, settledFile))
 	if e != nil {
 		return nil, e
 	}
-	return &Engine{PropCal: fitPropCalibrations(graded, date, at), Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
+	ownCal := fitPropCalibrations(graded, date, at)
+	transferred, _, err := TransferCalibrations(dir, date, at, finals)
+	if err != nil {
+		return nil, err
+	}
+	for stat, c := range transferred {
+		if !ownCal[stat].Active && c.Active {
+			ownCal[stat] = c
+		}
+	}
+	return &Engine{Correlation: combo.Load(filepath.Join(dir, "combocorr.json")), Production: plan, Fresh: fresh, PropCal: ownCal, Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
 func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
 	var q model.Probs
 	var e error
 	if s.IsCombo() {
-		q, e = combo.Simulate(p, combo.Default, 2000, int64(player)*1000003+int64(game)).ProbOver(s, line)
+		q, e = combo.CachedSimulate(p, combo.Default, 2000, int64(player)*1000003+int64(game)).ProbOver(s, line)
 	} else {
 		q, e = p.ProbOver(s, line)
 	}

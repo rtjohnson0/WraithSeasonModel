@@ -76,3 +76,21 @@ func TestPregameFeedDistinguishesExpectedAndRejectsPostTip(t *testing.T) {
 		t.Fatal("duplicate starter accepted")
 	}
 }
+
+func TestLoadAtKeepsEarlierVersionWhenLaterCorrectionIsUnavailable(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "context"), 0755)
+	g := data.PlayerGame{PlayerID: 1, GameID: 1, TeamID: 1, Date: "2026-11-01", SourceFinal: true, BoxScoreComplete: true, Minutes: 30}
+	rows := `{"captured_at":"2026-11-02T10:00:00Z","row":{"player_id":1,"game_id":1,"team_id":1,"stats":{"potential_ast":10}}}` + "\n" + `{"captured_at":"2026-11-04T10:00:00Z","row":{"player_id":1,"game_id":1,"team_id":1,"stats":{"potential_ast":999}}}` + "\n"
+	os.WriteFile(filepath.Join(dir, "context", "passing_2026.jsonl"), []byte(rows), 0600)
+	at, _ := time.Parse(time.RFC3339, "2026-11-03T12:00:00Z")
+	ix, err := LoadAt(dir, []data.PlayerGame{g}, at)
+	if err != nil || len(ix.Rows) != 1 {
+		t.Fatal(err, ix)
+	}
+	for _, r := range ix.Rows {
+		if r.Value("potential_ast") != 10 {
+			t.Fatal("later download hid valid earlier version", r)
+		}
+	}
+}
