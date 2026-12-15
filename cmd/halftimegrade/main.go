@@ -3,6 +3,7 @@ package main
 import("encoding/json";"flag";"fmt";"math";"os";"path/filepath";"sort";"time";"propsmodel/internal/picklog";"propsmodel/internal/settlement")
 const policy="v3-halftime-remaining-mean-v1"
 type row struct{
+ Margin *marginReceipt
  LiveProbability *liveProbability
  Policy string
  Question picklog.Entry
@@ -22,6 +23,7 @@ type score struct{
  days map[string]bool
 }
 type report struct{
+ MarginScores []marginScore `json:"marginScores"`
  Policy string `json:"policy"`
  AsOf string `json:"asOf"`
  Files int `json:"files"`
@@ -58,6 +60,7 @@ func main(){
  rows,repeats,e:=first(all);if e!=nil{panic(e)};r.FirstCaptures,r.Repeated=len(rows),repeats
  ix,e:=settlement.Load(*dir);if e!=nil{panic(e)}
  r.ProbabilityScores=gradeProbabilities(rows,ix,now)
+ r.MarginScores=gradeMargins(rows,ix,now)
  groups:=map[string]*score{}
  for _,v:=range rows{
   p:=v.Question;g:=ix.Grade(p,0);m,ok:=ix.VerifiedMinutes(p);at,_:=time.Parse(time.RFC3339Nano,v.CapturedAt);final,fe:=time.Parse(time.RFC3339Nano,g.SourceFetchedAt)
