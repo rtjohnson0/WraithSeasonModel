@@ -51,9 +51,17 @@ func (ix *Index) Signals(player int, date string, baseline [data.NStats]float64)
 		success, chances, recentCh, recentMin := 0., 0., 0., 0.
 		recentN := 0
 		latestRecent := ""
+		boxSignal := st == data.Points || st == data.Threes
+		boxProvenance := !ix.AsOf.IsZero()
 		for i, g := range prior {
 			c, y := math.NaN(), g.Value(st)
 			capture := ""
+			boxStamp, boxErr := time.Parse(time.RFC3339Nano, g.SourceFetchedAt)
+			// A later correction to an earlier game cannot be used for a
+			// historical box-based opportunity estimate.
+			if boxSignal && boxErr == nil && !ix.AsOf.IsZero() && boxStamp.After(ix.AsOf) {
+				continue
+			}
 			switch st {
 			case data.Assists:
 				if r, ok := ix.row(player, g.GameID, "passing", date); ok {
@@ -81,6 +89,16 @@ func (ix *Index) Signals(player int, date string, baseline [data.NStats]float64)
 			if st != data.Points && y > c {
 				continue
 			}
+			if boxSignal {
+				day, dayErr := time.Parse("2006-01-02", g.Date)
+				if boxErr != nil || dayErr != nil || boxStamp.Before(day) || !g.SourceFinal || !g.BoxScoreComplete {
+					// Preserve legacy calculations with incomplete provenance,
+					// but never certify the aggregate as timestamped.
+					boxProvenance = false
+				} else {
+					capture = g.SourceFetchedAt
+				}
+			}
 			if stamp, e := time.Parse(time.RFC3339Nano, capture); e == nil {
 				old, _ := time.Parse(time.RFC3339Nano, s.LatestCapture)
 				if stamp.After(old) {
@@ -97,6 +115,9 @@ func (ix *Index) Signals(player int, date string, baseline [data.NStats]float64)
 					latestRecent = g.Date
 				}
 			}
+		}
+		if boxSignal && !boxProvenance {
+			s.LatestCapture = ""
 		}
 		s.Through = latestRecent
 		s.Games = recentN
