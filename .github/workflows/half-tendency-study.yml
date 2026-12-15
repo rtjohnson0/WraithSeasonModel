@@ -1,0 +1,29 @@
+name: Historical half tendency research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 16 * * *'
+  pull_request:
+    paths: ['scripts/half_tendency_study.py', 'scripts/test_half_tendency_study.py', '.github/workflows/half-tendency-study.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_half_tendency_study.py
+      - uses: actions/cache/restore@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: data/half_context
+          key: half-context-v1-${{ github.run_id }}
+          restore-keys: half-context-v1-
+      - run: python3 scripts/half_tendency_study.py --out run_evidence/half-tendencies/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: half-tendency-study
+          path: run_evidence/half-tendencies/report.json
+          retention-days: 30
+          if-no-files-found: error

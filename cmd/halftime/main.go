@@ -23,8 +23,9 @@ import (
  "propsmodel/internal/v3"
 )
 
-type Game struct { ID int `json:"id"`; Status string `json:"status"`; Date string `json:"date"` }
+type Game struct { HomeID, AwayID int; HomeScore, AwayScore *float64; ID int `json:"id"`; Status string `json:"status"`; Date string `json:"date"` }
 type StatLine struct {
+ TeamID int `json:"team_id,omitempty"`
  GameID int `json:"game_id"`
  PlayerID int `json:"player_id"`
  Period int `json:"period"`
@@ -184,7 +185,7 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
    progress.Current=statValue(s,p.Stat)
    progress.RemainingToOver=thresholdRemaining(p.Line,progress.Current)
    progress.AtOrAboveLine=progress.Current>=p.Line
-   if halftime(game.Status)&&model=="V3"{progress.Research=halftimeResearch(p,s,at)}
+   if halftime(game.Status)&&model=="V3"{progress.Research=halftimeResearch(p,s,at);if progress.Research!=nil{progress.Research.Margin=marginResearch(*progress.Research,game,s.TeamID)}}
   }
   if q,found:=offers[fmt.Sprintf("%d:%s",p.PlayerID,p.Stat)];found&&exists {
    over,under:=noVig(q.OverOdds,q.UnderOdds)
@@ -215,6 +216,8 @@ func parseLiveBox(raw json.RawMessage, known map[string]int)(Game,map[int]StatLi
   GameID int `json:"game_id"`
   Date string `json:"date"`
   Status string `json:"status"`
+  HomeScore *float64 `json:"home_team_score"`
+  AwayScore *float64 `json:"visitor_team_score"`
   Home apiBoxTeam `json:"home_team"`
   Away apiBoxTeam `json:"visitor_team"`
  }
@@ -230,11 +233,11 @@ func parseLiveBox(raw json.RawMessage, known map[string]int)(Game,map[int]StatLi
    if p.Player.ID<=0||p.Pts==nil||p.Reb==nil||p.Ast==nil||p.Fg3m==nil {continue}
    if !validLiveCounts(*p.Pts,*p.Reb,*p.Ast,*p.Fg3m){continue}
    if _,exists:=stats[p.Player.ID];exists{return Game{},nil,false}
-   stats[p.Player.ID]=StatLine{GameID:expected,PlayerID:p.Player.ID,Minutes:liveMinutes(p.Min),
+   stats[p.Player.ID]=StatLine{TeamID:team.ID,GameID:expected,PlayerID:p.Player.ID,Minutes:liveMinutes(p.Min),
     Points:*p.Pts,Rebounds:*p.Reb,Assists:*p.Ast,Threes:*p.Fg3m}
   }
  }
- return Game{ID:expected,Status:b.Status,Date:b.Date},stats,true
+ return Game{ID:expected,Status:b.Status,Date:b.Date,HomeID:b.Home.ID,AwayID:b.Away.ID,HomeScore:b.HomeScore,AwayScore:b.AwayScore},stats,true
 }
 func run(c *bdl.Client,dir,date string,now time.Time)(Report,error){
  snapshot,err:=boardstate.Load(dir)
