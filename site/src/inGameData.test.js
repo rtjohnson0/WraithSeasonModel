@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {liveFresh,liveBookConfidence,liveRows,newestLiveReport} from './inGameData.js'
+import {liveFresh,liveBookConfidence,liveRows,newestLiveReport,verifiedLiveQuote} from './inGameData.js'
 const now=Date.parse('2026-11-25T21:00:00Z')
 const valid={schema:1,capturedAt:'2026-11-25T20:57:00Z',plays:[]}
 test('stale halftime scoreboard never masquerades as live',()=>{
@@ -29,4 +29,13 @@ test('new live feed wins without overwriting pregame board; empty feed clears ol
  assert.equal(newestLiveReport(old,next),next)
  assert.equal(newestLiveReport(next,old),next)
  assert.equal(newestLiveReport(next,{schema:2}),next)
+})
+
+test('individual quotes expire before the scoreboard and model filter is independent',()=>{
+ const q={overMarketProb:.6,underMarketProb:.4,updatedAt:'2026-11-25T20:58:00Z'}
+ assert.equal(verifiedLiveQuote(q,now),q)
+ assert.equal(verifiedLiveQuote(q,now+120000),null)
+ assert.equal(verifiedLiveQuote({...q,updatedAt:undefined},now),null)
+ const rows=[{model:'V3',gameId:1,player:'A'},{model:'V2',gameId:1,player:'B'}]
+ assert.deepEqual(liveRows(rows,'game','all','V3').map(r=>r.player),['A'])
 })
