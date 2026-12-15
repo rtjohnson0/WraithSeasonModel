@@ -8,6 +8,7 @@ import {primaryModel,resolvePage} from './primaryModel.js'
 import InGame from './InGame.jsx'
 import { newestLiveReport } from './inGameData.js'
 import About from './About.jsx'
+import ModelHealth from './ModelHealth.jsx'
 
 const PRIVATE_BOARD = import.meta.env.VITE_PRIVATE_BOARD === 'true'
 const WHOP_URL = 'https://whop.com/wraithsznbets'
@@ -132,6 +133,7 @@ export default function App() {
       <main>
         {error && <div className="notice" role="alert"><p>{error}</p>{accessRequired && <a className="whop-access" href={WHOP_URL} target="_blank" rel="noopener noreferrer">Open WraithSznBets on Whop ↗</a>}</div>}
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
+        {site && !site.sample && ['board','combos','games','v3','v3-record'].includes(page) && <ModelHealth health={site.modelHealth}/>}
         {site && !primary && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
         {primary && page === 'board' && <Board site={primary} />}
         {primary && page === 'combos' && <Combos site={primary} />}

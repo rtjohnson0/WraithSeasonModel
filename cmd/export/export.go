@@ -303,6 +303,7 @@ type Record struct {
 
 // Site is everything the website reads.
 type Site struct {
+	ModelHealth *ModelHealth `json:"modelHealth,omitempty"`
 	V3                   *v3.Report          `json:"v3,omitempty"`
 	Halftime             json.RawMessage     `json:"halftime,omitempty"`
 	HistoricalCombos     ComboRecord         `json:"historicalCombos,omitempty"`
