@@ -206,6 +206,7 @@ func main() {
 			fatal(fmt.Errorf("no saved board or matching published slate; run pretip before publishing"))
 		}
 	}
+	site.ModelHealth = modelHealth(*dir, time.Now(), &site)
 	if err := attachResultMinutes(&site, *dir); err != nil {
 		fmt.Println("Verified result minutes unavailable:", err)
 	}
