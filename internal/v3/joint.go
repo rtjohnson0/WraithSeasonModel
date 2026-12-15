@@ -56,6 +56,7 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+ LearnedMinutes *LearnedMinutesEvidence `json:"learnedMinutes,omitempty"`
 	MinuteRisk *MinuteRiskEvidence `json:"minuteRisk,omitempty"`
 	TeamWorkload *TeamWorkloadShadow `json:"teamWorkload,omitempty"`
 	StarterWorkload *StarterWorkload `json:"starterWorkload,omitempty"`
