@@ -24,6 +24,8 @@ const ProductionLogFile = "v3_production_forecasts.jsonl"
 const ProductionSettledFile = "v3_production_settled.jsonl"
 
 type Forecast struct {
+	ShortlistRank int `json:"shortlistRank,omitempty"`
+	ShortlistPolicy string `json:"shortlistPolicy,omitempty"`
 	Next      *NextEvidence  `json:"next,omitempty"`
 	Selection string         `json:"selectionPolicy,omitempty"`
 	Upgrade   *Upgrade       `json:"upgrade,omitempty"`
@@ -85,6 +87,13 @@ func Valid(f Forecast) bool {
 		return false
 	}
 
+	if f.ShortlistPolicy != "" && f.ShortlistPolicy != FirstShortlistPolicy {
+		return false
+	}
+	if f.ShortlistRank < 0 || f.ShortlistRank > 15 || (f.ShortlistRank > 0 &&
+		(f.ShortlistPolicy != FirstShortlistPolicy || f.Selection != SelectionPolicy || f.Tier != "PAPER")) {
+		return false
+	}
 	if f.Selection != "" && f.Selection != SelectionPolicy {
 		return false
 	}
