@@ -43,6 +43,7 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+	ForwardRepairs []RepairScore `json:"forwardRepairs,omitempty"`
 	Revision    string              `json:"revision"`
 	Archive     *Report             `json:"archive,omitempty"`
 	Diagnostics *Diagnostics        `json:"diagnostics,omitempty"`
@@ -131,6 +132,7 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	}
 	recovered := recoverSources(dir, rows)
 	scores, abl := map[string]*Score{}, map[string]*Score{}
+	pairs := map[string]*RepairScore{}
 	seen := map[string]bool{}
 	for _, f := range rows {
 		if !Valid(f) || seen[key(f)] {
@@ -174,6 +176,11 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 			out.Combos = append(out.Combos, p)
 		} else {
 			out.Props = append(out.Props, p)
+		}
+		// Only contemporaneously saved comparisons count. Older records
+		// without the before-repair probability are not reconstructed.
+		if f.Date <= date {
+			addRepairScores(pairs, f, g, category)
 		}
 		selection := f.Selection
 		if selection == "" {
@@ -258,6 +265,7 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	}
 	out.Scores = finish(scores)
 	out.Ablations = finish(abl)
+	out.ForwardRepairs = finishRepairScores(pairs)
 	sortRows := func(rows []PublicPick) {
 		sort.Slice(rows, func(i, j int) bool {
 			a, b := rows[i].Entry, rows[j].Entry

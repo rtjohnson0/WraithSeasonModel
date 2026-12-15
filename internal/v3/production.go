@@ -40,7 +40,15 @@ type ProductionPlan struct {
 	CalibrationID string                      `json:"calibrationID"`
 	Correlation   combo.Corr                  `json:"correlation"`
 }
+// RepairComparison freezes the exact joint V3 probability and calibration
+// before the newly fitted rates and transferred calibration are applied.
+type RepairComparison struct {
+	Over float64 `json:"over"`
+	Calibration PropCalibration `json:"calibration"`
+}
+
 type ProductionEvidence struct {
+	BeforeRepair *RepairComparison `json:"beforeRepair,omitempty"`
 	Revision      string                  `json:"revision"`
 	ModelID       string                  `json:"modelID"`
 	BaselineID    string                  `json:"baselineID"`
@@ -341,6 +349,23 @@ func validProduction(f Forecast) bool {
 		}
 	}
 	full := f.Distributions["full"]
+	if c := p.BeforeRepair; c != nil {
+		if !finite(c.Over) || c.Over <= 0 || c.Over >= 1 || c.Calibration.Stat != f.Stat ||
+			c.Calibration.Through >= f.Date || c.Calibration.Source == HistoricalSource {
+			return false
+		}
+		before := full
+		before.Rate, before.Alpha = p.BeforeRate, p.BeforeAlpha
+		prior := f
+		next := *n
+		next.Production = nil
+		next.Calibration = c.Calibration
+		prior.Next = &next
+		over, err := forecastPrice(prior, before)
+		if err != nil || !finite(over) || math.Abs(over-c.Over) > 1e-8 {
+			return false
+		}
+	}
 	for k, stat := range data.Stats {
 		if !finite(p.BeforeRate[k]) || !finite(p.BeforeAlpha[k]) || !finite(p.AfterRate[k]) || !finite(p.AfterAlpha[k]) || math.Abs(p.AfterRate[k]-full.Rate[k]) > 1e-8 || math.Abs(p.AfterAlpha[k]-full.Alpha[k]) > 1e-8 {
 			return false
