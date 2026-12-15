@@ -15,6 +15,7 @@ type StarterWorkload struct{
  OwnStatus string `json:"ownStatus"`
  Absent rotation.Status `json:"absent"`
  AbsentBaseline float64 `json:"absentBaseline"`
+ AbsentPosition string `json:"absentPosition"`
  PlayerPosition string `json:"playerPosition"`
 }
 // Research scenario conditional on playing. Not a confirmed start or a new
@@ -23,18 +24,20 @@ func starterPosition(s string)string{
  switch strings.ToUpper(s){case "PG","SG","G":return "G";case "SF","PF","F","W":return "F";case "C","B":return "C"}
  return ""
 }
+func exactStarterSlot(s string)bool{switch s{case "PG","SG","SF","PF","C":return true};return false}
 func starterInputs(f Forecast,s *StarterWorkload,at time.Time)bool{
  l:=s.Lineup
  captured,e:=time.Parse(time.RFC3339Nano,l.Captured)
  updated,u:=time.Parse(time.RFC3339Nano,l.Updated)
  out,o:=time.Parse(time.RFC3339Nano,s.Absent.At)
  if e!=nil||u!=nil||o!=nil||captured.After(at)||updated.After(captured)||out.After(at)||at.Sub(captured)>30*time.Minute||at.Sub(out)>30*time.Minute||l.Game!=f.GameID||l.Team<=0||len(l.Lineup)!=5||(l.Status!="expected"&&l.Status!="confirmed")||!strings.EqualFold(s.Absent.Status,"out")||s.Absent.PlayerID<=0||s.Absent.PlayerID==f.PlayerID||!finite(s.AbsentBaseline)||s.AbsentBaseline<15||s.AbsentBaseline>48{return false}
- status:=strings.ToLower(s.OwnStatus)
- if status=="out"||status=="doubtful"{return false}
+ status:=strings.ToLower(strings.TrimSpace(s.OwnStatus))
+ switch status {case "", "available", "active", "probable", "questionable", "gtd", "game time decision", "day-to-day", "day to day": default:return false}
+ if starterPosition(s.AbsentPosition)==""||starterPosition(s.AbsentPosition)!=starterPosition(s.PlayerPosition){return false}
  ids,slots:=map[int]bool{},map[string]bool{}
  found:=false
  for _,p:=range l.Lineup{
-  if p.Player.ID<=0||ids[p.Player.ID]||slots[p.Position]||starterPosition(p.Position)==""||p.Player.ID==s.Absent.PlayerID{return false}
+  if p.Player.ID<=0||ids[p.Player.ID]||slots[p.Position]||!exactStarterSlot(p.Position)||p.Player.ID==s.Absent.PlayerID{return false}
   ids[p.Player.ID]=true;slots[p.Position]=true
   if p.Player.ID==f.PlayerID&&p.Position==s.PlayerPosition{found=true}
  }
@@ -42,6 +45,7 @@ func starterInputs(f Forecast,s *StarterWorkload,at time.Time)bool{
 }
 func starterTarget(samples []WorkloadSample,baseline float64)(float64,float64,bool){
  if len(samples)!=5||!finite(baseline)||baseline<=0||baseline>48{return 0,0,false}
+ for _,v:=range samples{if !finite(v.Minutes)||v.Minutes<=0||v.Minutes>70{return 0,0,false}}
  median:=medianMinutes(samples)
  // Robust median of recent appearances instead of assuming one short game
  // proves a reduced role. Cap and shrink; never hardcode a 30-minute floor.
@@ -60,7 +64,7 @@ func buildStarterWorkload(f Forecast,hist []data.PlayerGame,team int,r *rotation
  for _,out:=range r.ConfirmedOut{
   for _,p:=range r.TeamRotation{
    if p.PlayerID==out.PlayerID&&starterPosition(p.Position)==starterPosition(s.PlayerPosition)&&p.Projected==0&&p.Baseline>s.AbsentBaseline{
-    s.Absent=out;s.AbsentBaseline=p.Baseline
+    s.Absent=out;s.AbsentBaseline=p.Baseline;s.AbsentPosition=p.Position
    }
   }
  }
