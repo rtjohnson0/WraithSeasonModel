@@ -89,7 +89,11 @@ func running(status string) bool {
  if s==""||strings.Contains(s,"final")||strings.Contains(s,"postpon")||strings.Contains(s,"cancel")||strings.Contains(s,"scheduled")||strings.Contains(s,"pre-game")||s=="not started" {return false}
  return strings.Contains(s,"half")||strings.Contains(s,"quarter")||strings.Contains(s,"qtr")||strings.Contains(s,"in progress")||strings.Contains(s,"end of")||strings.Contains(s,"overtime")||strings.Contains(s," ot")
 }
-func halftime(status string) bool {return strings.Contains(strings.ToLower(status),"half")}
+func halftime(status string) bool {
+ s:=strings.ToLower(strings.TrimSpace(status))
+ switch s {case "halftime","half time","half-time","end of 2nd quarter","end of second quarter","end of 2nd","end of q2","end of 2nd qtr":return true}
+ return false
+}
 func statValue(s StatLine, stat string)float64 {
  switch stat {case "points":return s.Points;case "rebounds":return s.Rebounds;case "assists":return s.Assists;case "threes":return s.Threes}
  var total float64
@@ -145,6 +149,7 @@ func parseStats(raw json.RawMessage)(StatLine,bool){
   Fg3m *float64 `json:"fg3m"`
  }
  if json.Unmarshal(raw,&r)!=nil||r.Game.ID<=0||r.Player.ID<=0||r.Pts==nil||r.Reb==nil||r.Ast==nil||r.Fg3m==nil {return StatLine{},false}
+ for _,v:=range []float64{*r.Pts,*r.Reb,*r.Ast,*r.Fg3m}{if math.IsNaN(v)||math.IsInf(v,0)||v<0||v!=math.Trunc(v){return StatLine{},false}}
  if r.Period!=nil&&*r.Period!=0{return StatLine{},false} // never mix 1Q with cumulative box score
  return StatLine{GameID:r.Game.ID,PlayerID:r.Player.ID,Minutes:liveMinutes(r.Min),Points:*r.Pts,Rebounds:*r.Reb,Assists:*r.Ast,Threes:*r.Fg3m},true
 }

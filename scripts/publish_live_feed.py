@@ -33,7 +33,7 @@ def combine(previous, current, now):
         return None
     if previous and previous.get("date") == current.get("date"):
         from publish_in_game import accept
-        current = accept({"board":{"date":current["date"]},"halftime":previous}, current)["halftime"]
+        current = accept({"board":{"date":current["date"]},"halftime":previous}, current, now=now)["halftime"]
     return current
 
 def main():
