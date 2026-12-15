@@ -217,6 +217,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		// distributions, probabilities, tiers or the 240-minute team budget.
 		n.WorkloadShadow = buildWorkloadShadow(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, at)
 		n.StarterWorkload = buildStarterWorkload(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, r.Rotation, at)
+		n.MinuteRisk = e.MinuteRisk.Forecast(f)
 		if !Valid(f) {
 			continue
 		}
