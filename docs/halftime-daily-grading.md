@@ -1,0 +1,2 @@
+# Automated halftime mean grading
+Daily read-only job retrieves up to 200 recent research receipts (14 days, 10 inventory pages), validates the captured formula and grades the first available capture per date/game/player/stat against verified later finals. Conflicting first captures fail, repeated polls are counted, missing outcomes remain pending. The finite inventory and artifact retention can omit early captures; this is not a complete live record. The PR run exercises tests and empty coverage, not authenticated downloads. No publication or live probabilities.

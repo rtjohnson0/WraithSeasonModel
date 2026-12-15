@@ -1,0 +1,33 @@
+name: Daily halftime research grading
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 16 * * *'
+  pull_request:
+    paths: ['cmd/halftimegrade/**', 'scripts/download_halftime_research.py', '.github/workflows/halftime-research-grade.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/halftimegrade
+      - name: Retrieve bounded recent captures
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/download_halftime_research.py --out run_evidence/halftime-captures
+      - run: go run ./cmd/halftimegrade
+      - uses: actions/upload-artifact@v4
+        with:
+          name: halftime-mean-grades
+          path: run_evidence/halftime-grades/report.json
+          retention-days: 30
+          if-no-files-found: error
