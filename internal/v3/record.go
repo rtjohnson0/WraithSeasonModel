@@ -264,14 +264,19 @@ func Append(dir string, rows []Forecast) (int, error) {
 	return n, nil
 }
 func Grade(dir string) error {
+	var ix *settlement.Index
 	for _, p := range [][2]string{{LogFile, SettledFile}, {JointLogFile, JointSettledFile}, {ProductionLogFile, ProductionSettledFile}} {
-		if e := gradeRevision(dir, p[0], p[1]); e != nil {
+		if e := gradeRevisionWithIndex(dir, p[0], p[1], &ix); e != nil {
 			return e
 		}
 	}
 	return nil
 }
 func gradeRevision(dir, logName, settledName string) error {
+ var ix *settlement.Index
+ return gradeRevisionWithIndex(dir, logName, settledName, &ix)
+}
+func gradeRevisionWithIndex(dir, logName, settledName string, shared **settlement.Index) error {
 	rows, e := Read[Forecast](filepath.Join(dir, logName))
 	if e != nil {
 		return e
@@ -279,10 +284,10 @@ func gradeRevision(dir, logName, settledName string) error {
 	if len(rows) == 0 {
 		return nil
 	}
-	ix, e := settlement.Load(dir)
-	if e != nil {
-		return e
-	}
+	if *shared==nil {
+  ix,err:=settlement.Load(dir);if err!=nil{return err};*shared=ix
+ }
+ ix:=*shared
 	out := []Result{}
 	seen := map[string]bool{}
 	for _, f := range rows {
@@ -291,11 +296,12 @@ func gradeRevision(dir, logName, settledName string) error {
 		}
 		seen[key(f)] = true
 		g := picklog.Settled{Entry: f.Entry, Result: "REVIEW", SettlementReason: "Invalid V3 forecast integrity"}
-		if Valid(f) {
+		valid:=Valid(f)
+		if valid {
 			g = ix.Grade(f.Entry, 0)
 		}
 		r := Result{Forecast: f, Grade: g}
-		if Valid(f) && g.Verified() {
+		if valid && g.Verified() {
 			if minutes, ok := ix.VerifiedMinutes(f.Entry); ok {
 				r.ActualMinutes = &minutes
 			}

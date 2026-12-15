@@ -1,0 +1,2 @@
+# Shared V3 settlement index
+Load the final-box index lazily once for all three V3 revision ledgers within one Grade invocation. Reuse each immutable forecast's integrity validation within its grading loop. Retain the same per-revision files, first recorded question selection, and verified settlement rules. This reduces redundant reads and makes the three ledgers share one in-memory final-box view. No runtime benchmark or accuracy gain claimed.
