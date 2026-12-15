@@ -1,0 +1,41 @@
+name: Archived points shooting-volume research
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['internal/v3/archived_shooting*', 'cmd/v3archivedshooting/**', '.github/workflows/v3-archived-shooting.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestArchivedShooting
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48579788174'
+          name: model-run-48579788174-1
+          path: ${{ runner.temp }}/dec10
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49613481631'
+          name: graded-component-replay
+          path: ${{ runner.temp }}/graded
+      - name: Compare reconstructed earlier-only scoring rates
+        run: |
+          cp "$RUNNER_TEMP/dec10/run_evidence/stats_2026.jsonl" "$RUNNER_TEMP/dec10/data/stats_2026.jsonl"
+          go run ./cmd/v3archivedshooting -data "$RUNNER_TEMP/dec10/data" -graded "$RUNNER_TEMP/graded/report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archived-shooting-study
+          path: run_evidence/archived-shooting/report.json
+          retention-days: 30
+          if-no-files-found: error
