@@ -1,0 +1,2 @@
+# Three-point attempt volume and conversion replay
+Separate recent three-point attempts per minute from historical beta-shrunk shooting conversion. Compare incumbent, recent makes/minute and component challenger on the same earlier-only archived questions with original minutes and fixed shrink/cap. Missing attempts are not zeros. Known retrospective development dates, no live pricing or production changes. Shared helper is identical to the other stat PRs.
