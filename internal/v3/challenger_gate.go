@@ -2,6 +2,7 @@ package v3
 
 import (
  "fmt"
+ "math"
  "path/filepath"
  "sort"
  "time"
@@ -33,7 +34,12 @@ type ChallengerGateScore struct {
  TestHits int `json:"testHits"`
  Ready bool `json:"readyForReview"`
  Reasons []string `json:"reasons"`
+ IncumbentGainSE *float64 `json:"incumbentGainSE,omitempty"`
+ MarketGainSE *float64 `json:"marketGainSE,omitempty"`
+ IncumbentGainLower *float64 `json:"incumbentGainLower,omitempty"`
+ MarketGainLower *float64 `json:"marketGainLower,omitempty"`
  daily map[string]float64
+ clusters map[string]gateCluster
 }
 type ChallengerGateReport struct {
  Policy string `json:"policy"`
@@ -42,10 +48,13 @@ type ChallengerGateReport struct {
  Scores []ChallengerGateScore `json:"scores"`
  Note string `json:"note"`
 }
+type gateCluster struct { N int; Base, Market float64 }
 func (s *ChallengerGateScore)add(date string,p,q,market,y float64){
  if s.daily==nil{s.daily=map[string]float64{}}
  s.N++;s.BaseLoss+=ensembleLoss(p,y);s.TestLoss+=ensembleLoss(q,y);s.MarketLoss+=ensembleLoss(market,y)
  s.daily[date]+=ensembleLoss(p,y)-ensembleLoss(q,y)
+ if s.clusters==nil{s.clusters=map[string]gateCluster{}}
+ d:=s.clusters[date];d.N++;d.Base+=ensembleLoss(p,y)-ensembleLoss(q,y);d.Market+=ensembleLoss(market,y)-ensembleLoss(q,y);s.clusters[date]=d
  s.BaseBrier+=(p-y)*(p-y);s.TestBrier+=(q-y)*(q-y);s.MarketBrier+=(market-y)*(market-y)
  if (p>=.5)==(y==1){s.BaseHits++};if (q>=.5)==(y==1){s.TestHits++}
 }
@@ -55,6 +64,14 @@ func (s *ChallengerGateScore)finish(){
  if s.Eligible>0{s.Coverage=float64(s.Captured)/float64(s.Eligible)}
  if s.N>0{n:=float64(s.N);s.BaseLoss/=n;s.TestLoss/=n;s.MarketLoss/=n;s.BaseBrier/=n;s.TestBrier/=n;s.MarketBrier/=n}
  s.Reasons=[]string{}
+ if s.Days>=14&&s.N>0{
+  base,market:=s.BaseLoss-s.TestLoss,s.MarketLoss-s.TestLoss
+  dates:=make([]string,0,len(s.clusters));for date:=range s.clusters{dates=append(dates,date)};sort.Strings(dates)
+  vb,vm:=0.,0.;for _,date:=range dates{d:=s.clusters[date];x:=d.Base-float64(d.N)*base;y:=d.Market-float64(d.N)*market;vb+=x*x;vm+=y*y}
+  correction:=float64(s.Days)/float64(s.Days-1);sb,sm:=math.Sqrt(correction*vb)/float64(s.N),math.Sqrt(correction*vm)/float64(s.N)
+  lb,lm:=base-2.2*sb,market-2.2*sm;s.IncumbentGainSE=&sb;s.MarketGainSE=&sm;s.IncumbentGainLower=&lb;s.MarketGainLower=&lm
+ }
+
  if s.N<300||s.Days<14{s.Reasons=append(s.Reasons,"Need 300 resolved questions and 14 dates")}
  if s.Coverage<.7{s.Reasons=append(s.Reasons,"Candidate covers less than 70% of eligible captured questions")}
  if s.BaseLoss-s.TestLoss<.001||s.MarketLoss-s.TestLoss<.001{s.Reasons=append(s.Reasons,"Log-loss gain below .001 against incumbent or market")}
