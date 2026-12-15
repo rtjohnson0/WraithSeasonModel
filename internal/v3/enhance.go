@@ -218,6 +218,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		n.WorkloadShadow = buildWorkloadShadow(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, at)
 		n.StarterWorkload = buildStarterWorkload(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, r.Rotation, at)
 		n.MinuteRisk = e.MinuteRisk.Forecast(f)
+ n.LearnedMinutes = learnedMinutesShadow(f,e.LearnedMinutes)
 		if !Valid(f) {
 			continue
 		}
