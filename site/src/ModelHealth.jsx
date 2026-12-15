@@ -8,7 +8,7 @@ export default function ModelHealth({health}){
  return <details className="notice" aria-label="Model and board freshness">
   <summary><b>Model &amp; data status</b> · {freshness.label}{Number.isFinite(freshness.minutes)?' · '+freshness.minutes+' min ago':''} · {trainingStatus(health,now)}</summary>
   <p>V2 board capture: {clock(health?.primaryCapturedAt)}. V2 base trained before: {health?.baseTrainedBefore||'Unavailable'}.</p>
-  <p>V3 verified recipe: {health?.v3TrainedBefore?'trained before '+health.v3TrainedBefore:'Unavailable'} · {health?.v3MethodCount||0} validated stat methods · checked {clock(health?.checkedAt)}.</p>
+  <p>V3 verified recipe: {health?.v3TrainedBefore?'trained before '+health.v3TrainedBefore:'Unavailable'} · {health?.v3MethodCount||0} historically validated stat methods{health?.v3SuspendedMethods?.length?' · suspended: '+health.v3SuspendedMethods.join(', '):''} · checked {clock(health?.checkedAt)}.</p>
   <p>Latest repaired V3 forecast: {clock(health?.v3LatestForecastAt)} · weights trained before {health?.v3LatestForecastTrainedBefore||'unavailable'}.</p>
   <p>Capture age is not a guarantee that any individual sportsbook line is still available. The page checks for updates automatically.</p>
  </details>
