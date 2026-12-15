@@ -1,3 +1,4 @@
+import LiveReadiness from './LiveReadiness.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { statLabel, oddsText } from './format.js'
 import { liveRows, liveFresh, liveBookConfidence, verifiedLiveQuote } from './inGameData.js'
@@ -21,6 +22,7 @@ export default function InGame({ site }) {
     {!data && <p className="notice">Waiting for the automatic live feed. New verified game snapshots appear here during games.</p>}
     {data && !valid && <p className="notice" role="status">The last halftime snapshot is too old for a live comparison. The dashboard checks automatically for a newer capture. Earlier pregame plays remain available on the Board and V2 pages.</p>}
     {valid && <>
+      <LiveReadiness rows={rows} now={now}/>
       <div className="ingame-bar">
         <span><b>{rows.length}</b> original props tracked</span>
         <span>Box score checked {new Date(data.capturedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>
