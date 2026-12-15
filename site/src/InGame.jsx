@@ -15,10 +15,10 @@ export default function InGame({ site }) {
       <p className="card-eyebrow">WRAITH / LIVE GAME TRACKER</p>
       <h1>HALFTIME<span> CHECK.</span></h1>
       <p>Compare saved pregame picks with the player's current box score and any verified in-play full-game sportsbook lines.</p>
-      <div className="ingame-hero-notes"><span>Original picks stay frozen</span><span>No automatic halftime bets</span><span>Live quote or no live ranking</span></div>
+      <div className="ingame-hero-notes"><span>Original picks stay frozen</span><span>No unvalidated live-model picks</span><span>Live quote or no live ranking</span></div>
     </header>
-    {!data && <p className="notice">No halftime refresh published yet. Run the separate <b>Wraith halftime refresh</b> GitHub Action once games start.</p>}
-    {data && !valid && <p className="notice" role="status">The last halftime snapshot is too old for a live comparison. Refresh the halftime action to see verified current stats. Earlier pregame plays remain available on the Board and V2 pages.</p>}
+    {!data && <p className="notice">Waiting for the automatic live feed. New verified game snapshots appear here during games.</p>}
+    {data && !valid && <p className="notice" role="status">The last halftime snapshot is too old for a live comparison. The dashboard checks automatically for a newer capture. Earlier pregame plays remain available on the Board and V2 pages.</p>}
     {valid && <>
       <div className="ingame-bar">
         <span><b>{rows.length}</b> original props tracked</span>

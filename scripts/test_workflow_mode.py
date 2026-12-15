@@ -10,6 +10,13 @@ class ModeTests(unittest.TestCase):
             now=datetime(2026,month,10,22,tzinfo=ZoneInfo('America/New_York'))
             self.assertEqual(select('schedule','',f'17 {accepted} * * *','main','main',now),('daily',True))
             self.assertEqual(select('schedule','',f'17 {rejected} * * *','main','main',now),('daily',False))
+    def test_half_hourly_pregame_window(self):
+        cron='7,37 0-4,15-23 * * *'
+        for month in (1,7):
+            for hour,active in ((0,False),(10,False),(11,True),(17,True),(23,True)):
+                now=datetime(2026,month,10,hour,37,tzinfo=ZoneInfo('America/New_York'))
+                self.assertEqual(select('schedule','',cron,'main','main',now),('pretip',active))
+
     def test_manual_mode_and_branch(self):
         self.assertEqual(select('workflow_dispatch','site','','main','main'),('site',True))
         self.assertEqual(select('workflow_dispatch','fast','','main','main'),('fast',True))

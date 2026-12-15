@@ -32,6 +32,8 @@ on:
       - 'site/src/ingame.scss'
       - 'scripts/publish_in_game.py'
       - 'scripts/test_publish_in_game.py'
+      - 'scripts/publish_live_feed.py'
+      - 'scripts/test_publish_live_feed.py'
       - '.github/workflows/halftime.yml'
       - 'cmd/export/export.go'
       - 'cmd/export/main.go'
@@ -128,6 +130,7 @@ jobs:
           python3 -m unittest discover -s scripts -p test_publish_game_market.py -v
           python3 -m unittest discover -s scripts -p test_workflow_mode.py -v
           python3 -m unittest discover -s scripts -p test_publish_in_game.py -v
+          python3 -m unittest discover -s scripts -p test_publish_live_feed.py -v
       - uses: actions/setup-node@v4
         with:
           node-version: 22
