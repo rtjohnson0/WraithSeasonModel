@@ -57,6 +57,7 @@ go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live 
 # Read-only evidence: neither command changes picks, prices, or public site data.
 python3 scripts/archive_forward_evidence.py || echo "Versioned evidence archive unavailable"
 python3 scripts/closing_line_audit.py || echo "Closing-line coverage audit unavailable"
+go run ./cmd/v3clv || echo "V3 exact-price closing audit unavailable"
 go run ./cmd/minutesaudit -legacy || echo "Minutes audit unavailable; live model unchanged"
 python3 scripts/minutes_context_diagnostic.py || echo "Minutes context diagnostic unavailable; live model unchanged"
 # Fixed, zero-stake V2 research challenger; never publishes per-pick predictions.

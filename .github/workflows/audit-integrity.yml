@@ -7,6 +7,7 @@ on:
       - 'internal/v22shadow/**'
       - 'internal/v3/**'
       - 'cmd/v3repair/**'
+      - 'cmd/v3clv/**'
       - 'scripts/auto_train_v3.py'
       - 'scripts/test_auto_train_v3.py'
       - 'cmd/v3/**'
