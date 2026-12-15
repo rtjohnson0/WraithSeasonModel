@@ -1,0 +1,27 @@
+name: Minutes forward promotion readiness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '55 16 * * *'
+  pull_request:
+    paths: ['cmd/minutesgate/**', '.github/workflows/minutes-promotion-gate.yml']
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/minutesgate
+      - run: go run ./cmd/minutesgate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minutes-promotion-readiness
+          path: run_evidence/minutesgate/receipt.json
+          retention-days: 30
+          if-no-files-found: error
