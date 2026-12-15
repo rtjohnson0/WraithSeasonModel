@@ -1,0 +1,27 @@
+name: V3 contextual combo correlation research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 17 * * *'
+  pull_request:
+    paths: ['internal/v3/combo_context_lab*', 'cmd/v3combocontext/**', '.github/workflows/v3-combo-context.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestComboContext
+      - run: go run ./cmd/v3combocontext
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-combo-context-study
+          path: run_evidence/v3-combo-context/report.json
+          retention-days: 30
+          if-no-files-found: error
