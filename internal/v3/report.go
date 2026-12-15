@@ -45,6 +45,8 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+ GameScriptComparison *WorkloadComparison `json:"gameScriptComparison,omitempty"`
+ GameScriptControl *WorkloadComparison `json:"gameScriptControl,omitempty"`
  LearnedTeamComparison *WorkloadComparison `json:"learnedTeamComparison,omitempty"`
  LearnedMinutesComparison *WorkloadComparison `json:"learnedMinutesComparison,omitempty"`
 	MinuteRiskScores []MinuteRiskScore `json:"minuteRiskScores,omitempty"`
@@ -284,6 +286,8 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out.MarketBenchmark = marketBenchmark(rows, grades, date)
 	out.MinutesAudit = auditMinutes(rows, grades, actualMinutes, date)
 	out.MinuteRiskScores = scoreMinuteRisk(rows, grades, actualMinutes, date)
+ out.GameScriptComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.Minutes,Over:s.Over}})
+ out.GameScriptControl=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.ControlMinutes,Over:s.ControlOver}})
  out.LearnedTeamComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedTeam==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedTeam.Target,Over:f.Next.LearnedTeam.Over}})
  out.LearnedMinutesComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedMinutes==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedMinutes.Target,Over:f.Next.LearnedMinutes.Over}})
 	out.TeamWorkloadComparison = scoreSelectedWorkload(rows, grades, actualMinutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.TeamWorkload==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.TeamWorkload.Target,Over:f.Next.TeamWorkload.Over}})
