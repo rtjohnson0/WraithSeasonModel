@@ -25,6 +25,8 @@ type Score struct {
 	days            map[string]bool
 }
 type PublicPick struct {
+	ShortlistRank int `json:"shortlistRank,omitempty"`
+	ShortlistPolicy string `json:"shortlistPolicy,omitempty"`
 	ActualMinutes    *float64           `json:"actualMinutes,omitempty"`
 	MarketOver       float64            `json:"marketOver"`
 	Blend            float64            `json:"blend"`
@@ -150,7 +152,7 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 		if display.Source == nil {
 			display.Source = recovered[f.SourceID]
 		}
-		p := PublicPick{MarketOver: f.MarketOver, Blend: f.Blend, Next: f.Next, Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
+		p := PublicPick{ShortlistRank: f.ShortlistRank, ShortlistPolicy: f.ShortlistPolicy, MarketOver: f.MarketOver, Blend: f.Blend, Next: f.Next, Selection: f.Selection, Upgrade: f.Upgrade, Revision: "v3-initial", Analysis: AnalysisFor(display), Entry: f.Entry, Result: g.Result, Reason: g.SettlementReason, Variants: f.Variants, MatchupGames: f.Context.MatchupGames, TrainingN: f.TrainingN}
 		if f.Upgrade != nil {
 			p.Revision = f.Upgrade.Revision
 		}
@@ -187,6 +189,9 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 			selection = "v3-capped-v1"
 		}
 		names := []string{category + "/selection/" + selection, category + "/revision/" + p.Revision, category, category + "/" + f.Stat, category + "/" + f.Side, category + "/" + f.Tier, category + "/day/" + f.Date}
+		if f.ShortlistRank > 0 {
+			names = append(names, category+"/first-shortlist", category+"/first-shortlist/day/"+f.Date)
+		}
 		bin := "50-55"
 		if f.Prob >= .7 {
 			bin = "70+"

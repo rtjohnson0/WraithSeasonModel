@@ -103,6 +103,9 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 	if skipped > 0 {
 		fmt.Println("V3 capture exclusions:", reasons)
 	}
+	if e := v3.FreezeFirstShortlist(dir, ready); e != nil {
+		return 0, skipped, fmt.Errorf("V3 shortlist: %w", e)
+	}
 	n, e := v3.Append(dir, ready)
 	if e != nil {
 		return n, skipped, fmt.Errorf("V3 capture: %w", e)
