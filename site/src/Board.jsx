@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FormBars, MoveSpark, OutcomeCurve } from './Charts.jsx'
 import Icon from './Icons.jsx'
 import QuoteDetails from './QuoteDetails.jsx'
+import SlateAvailability from './SlateAvailability.jsx'
 import RunStatus from './RunStatus.jsx'
 import { MatchupDetails } from './GameMarkets.jsx'
 import QuarterBoard from './QuarterBoard.jsx'
@@ -380,6 +381,7 @@ export default function Board({ site }) {
 
       <nav className="record-hub" aria-label="Board shortcuts"><a className="record-link" href="#/combos">Combo forecasts</a><a className="record-link" href="#/games">Game markets</a><a className="record-link" href="#/record">V2 results</a><a className="record-link" href="#/v3">V3 research</a></nav>
       <RunStatus site={site} />
+      <SlateAvailability games={board.games||[]}/>
       <div className="section-heading prop-section-heading"><div><span className="card-eyebrow">The daily slate</span><h2>Player props<span className="section-dot">/</span></h2></div>{(board.overs||[]).some(o=>!["live","done"].includes(tipState(o.tip,now).state)) && <a className="overs-jump" href="#overs-watch" onClick={e=>{e.preventDefault();document.getElementById("overs-watch")?.scrollIntoView({behavior:"smooth",block:"start"})}}>Over comparisons ↗</a>}</div>
       {/* Published picks remain visible; quote freshness is shown on each card. */}
 
