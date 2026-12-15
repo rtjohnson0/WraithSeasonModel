@@ -95,7 +95,8 @@ func Load(dir string)([]Sample,error){
    if s,ok:=extract(f,g.Grade,g.ActualMinutes,p[2]);ok{all=append(all,s)}
   }
  }
- return all,nil
+ legacy,e:=loadGuardedMinutes(dir);if e!=nil{return nil,e}
+ return append(all,legacy...),nil
 }
 
 type Model struct {
