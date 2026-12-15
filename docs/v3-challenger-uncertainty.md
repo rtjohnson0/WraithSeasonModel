@@ -1,0 +1,2 @@
+# Date-cluster uncertainty
+Readiness reports now include descriptive paired log-loss gain standard errors and lower bounds against incumbent and market. Aggregate residuals within slate date, use finite cluster correction and fixed 2.2 multiplier, require 14 dates. These are approximate diagnostics, not independent significance or a multiple-testing correction. Existing readiness thresholds remain unchanged; no production switch.
