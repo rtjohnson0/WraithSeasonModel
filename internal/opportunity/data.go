@@ -48,12 +48,30 @@ func Load(dir string, games []data.PlayerGame) (*Index, error) {
 func LoadAt(dir string, games []data.PlayerGame, asOf time.Time) (*Index, error) {
 	ix := &Index{AsOf: asOf, cache: map[signalKey][]Signal{}, Rows: map[Key]Observation{}, History: map[int][]data.PlayerGame{}, Coverage: map[string]int{}, Rejected: map[string]int{}}
 	identities := map[[2]int]data.PlayerGame{}
+	conflicts := map[[2]int]bool{}
 	for _, g := range games {
-		if g.SourceFinal && g.BoxScoreComplete && g.Minutes > 0 && g.Minutes <= 70 {
-			identities[[2]int{g.GameID, g.PlayerID}] = g
-
+		if !g.SourceFinal || !g.BoxScoreComplete || !finite(g.Minutes) || g.Minutes <= 0 || g.Minutes > 70 || g.GameID <= 0 || g.PlayerID <= 0 {continue}
+		stamp, err := time.Parse(time.RFC3339Nano,g.SourceFetchedAt)
+		if err == nil && !asOf.IsZero() && stamp.After(asOf) {
+			ix.Rejected["future box capture"]++
+			continue
 		}
+		k := [2]int{g.GameID,g.PlayerID}
+		if old,ok := identities[k];ok {
+			prior, pe := time.Parse(time.RFC3339Nano,old.SourceFetchedAt)
+			if old.TeamID!=g.TeamID || old.Date!=g.Date {conflicts[k]=true;continue}
+			if err==nil && pe==nil {
+				if stamp.Before(prior) {continue}
+				if stamp.Equal(prior) {if old!=g {conflicts[k]=true};continue}
+			} else if old!=g {
+				// Without comparable source times we cannot order a correction.
+				conflicts[k]=true
+				continue
+			}
+		}
+		identities[k]=g
 	}
+	for k:=range conflicts {delete(identities,k);ix.Rejected["ambiguous box versions"]++}
 	for _, g := range identities {
 		ix.History[g.PlayerID] = append(ix.History[g.PlayerID], g)
 	}

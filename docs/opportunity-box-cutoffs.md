@@ -1,0 +1,2 @@
+# Opportunity box history cutoffs
+LoadAt now rejects known future box versions for all opportunity features, not just points/threes signals. It retains the newest available comparable version and excludes ambiguous or inconsistent identities. Legacy single rows without a valid capture stamp remain available for existing non-strict calculations; they are not newly certified. Historical strict callers must continue to filter missing timestamps before invoking LoadAt. No accuracy claim or model promotion.
