@@ -1,0 +1,2 @@
+# Live ranking
+Research-only helper ranks absolute difference from no-vig market, caps 15 and rejects stale snapshots and quotes. Not connected to public recommendations; no expected return or readiness claim.
