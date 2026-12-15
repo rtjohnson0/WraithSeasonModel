@@ -145,7 +145,18 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			n.Correlation = &c
 		}
 		if e.Production != nil && e.Fresh != nil && e.m != nil {
+			// The earlier V3 and refreshed V3 use the same line, market,
+			// rotation and correlation. Capture the prior probability before
+			// changing either the rate model or the calibration.
+			f.Next = n
+			prior, err := forecastPrice(f, p)
+			if err != nil || !finite(prior) {
+				return nil, fmt.Errorf("pre-repair probability invalid")
+			}
 			p, n.Production = e.productionRepair(f, p, e.m.Predict(r.Row.Features()), e.Fresh.Predict(r.Row.Features()))
+			if n.Production != nil {
+				n.Production.BeforeRepair = &RepairComparison{Over: prior, Calibration: n.Calibration}
+			}
 			if c, ok := historicalChoice(e.Production, f.Stat, f.Date); ok && (!n.Calibration.Active || n.Calibration.Source == TransferSource) {
 				n.Calibration = c
 			}
