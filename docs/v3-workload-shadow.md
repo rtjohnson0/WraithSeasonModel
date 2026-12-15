@@ -1,0 +1,5 @@
+# Persistent role-change workload challenger
+
+Shadow only: the existing V3 prediction, team budget, ranking, shortlist and ledger identity remain unchanged. On the same exact quote, freeze an alternative distribution with only minutes changed. Use eight distinct earlier verified appearances for the current team within 35 days. Require a 4-minute median change (latest 3 vs preceding 5), a consistent recent workload, and an incumbent projection still lagging the new role by at least 2 minutes. Shrink the gap 50%, cap the adjustment at 3 minutes. These are predetermined research hypotheses, not fitted optimal thresholds.
+
+Persist samples and timestamps with the forecast and reproduce the alternative probability during integrity checks. Compare both models on identical verified outcomes, separating singles, combos, stats and frozen first shortlist. Measure actual minutes MAE/RMSE once per player-game, not per prop. No retroactive backfill or automatic promotion. This is a single-player shadow experiment, not a jointly rebalanced rotation; before production promotion, evaluate a separate team-budget-constrained variant and later-date validation.

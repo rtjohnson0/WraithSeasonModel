@@ -33,6 +33,9 @@ func validNext(f Forecast) bool {
 			return false
 		}
 	}
+	if !validWorkloadShadow(f) {
+		return false
+	}
 	if !validProduction(f) || (n.Correlation != nil && !validCorrelation(*n.Correlation, f.Date)) {
 		return false
 	}
