@@ -8,12 +8,18 @@ go run ./cmd/pull context -seasons "$SEASON" -feeds passing,rebounding -recenton
 echo "== refresh validated V3 production recipe =="
 python3 scripts/auto_train_v3.py --timeout 90
 go run ./cmd/pull snapshot
+if python3 scripts/verify_pregame_injuries.py --empty-slate; then
+  echo "No scheduled NBA games; original board preserved."
+  exit 0
+fi
+python3 scripts/verify_pregame_injuries.py
 go run ./cmd/pull context -live || echo "Projected lineups unavailable; no post-start lineups substituted"
 go run ./cmd/sgo snapshot || echo "sgo snapshot skipped"
 go run ./cmd/accuracy
 python3 scripts/accuracy_report.py
 go run ./cmd/combos calibrate || echo "combo calibration unavailable; comparison mode retained"
 # V2.2 rotation-v5 actually changes V2 projections; revert with WRAITH_V2_ROTATION_POLICY=rotation-v4.
+python3 scripts/verify_pregame_injuries.py
 go run ./cmd/predict -rotationpolicy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}"
 go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live V2 retained"
 # Read-only evidence: neither command changes picks, prices, or public site data.

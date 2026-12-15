@@ -29,6 +29,20 @@ def timestamp(value):
     return result.astimezone(timezone.utc)
 
 
+def empty_slate(snapshot_dir: Path, now: datetime):
+    """Only an explicitly empty, fresh, current-day schedule is an off-night."""
+    if now.tzinfo is None:
+        return False
+    date = now.astimezone(EASTERN).date().isoformat()
+    try:
+        schedule = json.loads((snapshot_dir / f"schedule_{date}.json").read_text(encoding="utf-8"))
+        at = timestamp(schedule.get("captured_at"))
+        return (schedule.get("date") == date and schedule.get("games") == []
+                and -CLOCK_SKEW <= now - at <= MAX_AGE)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def verify(snapshot_dir: Path, now: datetime):
     if now.tzinfo is None:
         raise ValueError("verification time must have a timezone")
@@ -81,7 +95,11 @@ def verify(snapshot_dir: Path, now: datetime):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshots", type=Path, default=Path("data/snapshots"))
+    parser.add_argument("--empty-slate", action="store_true",
+                        help="Exit zero only for a fresh explicitly empty schedule")
     args = parser.parse_args()
+    if args.empty_slate:
+        raise SystemExit(0 if empty_slate(args.snapshots, datetime.now(timezone.utc)) else 1)
     try:
         result = verify(args.snapshots, datetime.now(timezone.utc))
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
