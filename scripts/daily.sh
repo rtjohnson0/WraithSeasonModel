@@ -35,6 +35,8 @@ go run ./cmd/comboaudit -singles -policy "${WRAITH_V2_ROTATION_POLICY:-rotation-
 python3 scripts/v22_rolling_audit.py || echo "Rolling V2 diagnostic unavailable; forecasts unchanged"
 echo "== review yesterday (csv) =="
 go run ./cmd/review || echo "review skipped"
+echo "== train and verify independent V3 model =="
+python3 scripts/auto_train_v3.py --timeout 300
 if [ "$SKIP" = 0 ]; then
   echo "== refresh prop model (bounded historical backfill) =="
   python3 scripts/refresh_models.py --season "$SEASON" ${LINEUP:+--lineup}
@@ -42,8 +44,6 @@ fi
 echo "== calibrate game-v2 =="
 python3 scripts/calibrate_games.py --force --season "$((SEASON-1))"
 echo "== snapshot lines and injuries =="
-echo "== refresh validated V3 production recipe =="
-go run ./cmd/v3repair -refresh > /dev/null || echo "V3 repair refresh unavailable; unchanged V3 method retained"
 go run ./cmd/pull snapshot
 go run ./cmd/pull context -live || echo "Projected lineups unavailable; no post-start lineups substituted"
 go run ./cmd/sgo snapshot || echo "sgo snapshot skipped"

@@ -17,7 +17,7 @@ Run "prepare game-v2 calibration" { python scripts/calibrate_games.py }
 $now = Get-Date
 $Season = if ($now.Month -ge 8) { $now.Year } else { $now.Year - 1 }
 Run "tracking opportunities" { go run ./cmd/pull context -seasons "$Season" -feeds passing,rebounding -recentonly -maxminutes 1 } -Optional
-Run "refresh validated V3 production recipe" { go run ./cmd/v3repair -refresh | Out-Null } -Optional
+Run "train and verify independent V3 model" { python scripts/auto_train_v3.py --timeout 90 }
 Run "snapshot lines and injuries"  { go run ./cmd/pull snapshot }
 Run "pregame projected lineups" { go run ./cmd/pull context -live } -Optional
 Run "extra books (SportsGameOdds)" { go run ./cmd/sgo snapshot } -Optional

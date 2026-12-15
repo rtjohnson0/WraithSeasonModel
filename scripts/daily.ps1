@@ -51,6 +51,7 @@ Run "V2 single-stat diagnostic" { go run ./cmd/comboaudit -singles -policy $rota
 Run "rolling V2 calibration diagnostic" { python scripts/v22_rolling_audit.py } -Optional
 Run "review yesterday (csv)"        { go run ./cmd/review } -Optional
 
+Run "train and verify independent V3 model" { python scripts/auto_train_v3.py --timeout 300 }
 if (-not $SkipTrain) {
     $refreshFlags = @("--season", "$Season")
     if ($Lineup) { $refreshFlags += "--lineup" }
@@ -58,7 +59,6 @@ if (-not $SkipTrain) {
 }
 
 Run "calibrate game-v2" { python scripts/calibrate_games.py --force --season ($Season - 1) }
-Run "refresh validated V3 production recipe" { go run ./cmd/v3repair -refresh | Out-Null } -Optional
 Run "snapshot lines and injuries"  { go run ./cmd/pull snapshot }
 Run "pregame projected lineups" { go run ./cmd/pull context -live } -Optional
 Run "extra books (SportsGameOdds)" { go run ./cmd/sgo snapshot } -Optional
