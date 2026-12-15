@@ -98,6 +98,8 @@ func (c *Client) Paginate(path string, q url.Values, fn func(json.RawMessage) er
 	}
 	params.Set("per_page", "100")
 	pages, rows := 0, 0
+	seenCursors := map[string]bool{}
+	if initial := params.Get("cursor"); initial != "" { seenCursors[initial] = true }
 
 	for {
 		body, err := c.Get(path, params)
@@ -125,6 +127,8 @@ func (c *Client) Paginate(path string, q url.Values, fn func(json.RawMessage) er
 		if cursor == "" || cursor == "null" {
 			return nil
 		}
+		if seenCursors[cursor] { return fmt.Errorf("pagination cursor repeated on %s", path) }
+		seenCursors[cursor] = true
 		params.Set("cursor", cursor)
 	}
 }

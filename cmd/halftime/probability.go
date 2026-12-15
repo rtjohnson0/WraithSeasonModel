@@ -1,5 +1,5 @@
 package main
-import("math";"time")
+import("math";"time";"propsmodel/internal/livequote")
 // Conditional on continued participation; fixed Poisson control, not calibrated.
 type HalftimeProbability struct {
  Policy string `json:"policy"`
@@ -21,6 +21,7 @@ func remainingMass(current,mean,line float64)(over,under,push float64,ok bool){
 func halftimeProbability(s HalftimeResearch,q Offer)*HalftimeProbability{
  at,e:=time.Parse(time.RFC3339Nano,s.CapturedAt);stamp,z:=time.Parse(time.RFC3339Nano,q.UpdatedAt);tip,t:=time.Parse(time.RFC3339Nano,s.Question.Tip)
  if e!=nil||z!=nil||t!=nil||!stamp.After(tip)||stamp.After(at)||at.Sub(stamp)>3*time.Minute||q.Book==""||!researchFinite(q.OverMarketProb)||q.OverMarketProb<=0||q.OverMarketProb>=1||!researchFinite(q.UnderMarketProb)||math.Abs(q.OverMarketProb+q.UnderMarketProb-1)>1e-8{return nil}
+ if !livequote.Matches(q.OverOdds,q.UnderOdds,q.OverMarketProb,q.UnderMarketProb){return nil}
  mean:=s.AdaptiveMean-s.FirstHalfTotal
  o,u,p,ok:=remainingMass(s.FirstHalfTotal,mean,q.Line);if !ok{return nil}
  return &HalftimeProbability{"halftime-poisson-control-v1",q,mean,o,u,p}
