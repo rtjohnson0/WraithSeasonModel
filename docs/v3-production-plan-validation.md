@@ -1,0 +1,2 @@
+# Production recipe validation
+Reject missing choices, unsupported stat/method labels, a mismatched calibration identity or version, invalid training date or same-day/future calibration cutoff when loading any V3 production plan. Existing model hash, config, prior-date proof, method guard and pair verification remain required. Invalid plans fail closed through the existing fallback. No new methods activated or historical evidence rewritten. This is an integrity check, not a statistical improvement or automatic promotion.

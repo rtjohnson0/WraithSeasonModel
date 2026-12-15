@@ -279,3 +279,26 @@ func TestProductionRealDataCapture(t *testing.T) {
 	}
 	t.Logf("Synthetic-quote integration only: %d props, %d combos, %d stat families; no production files changed", len(report.Props), len(report.Combos), len(statSeen))
 }
+
+func TestProductionRejectsUnrecognizedMethodsAndMismatchedCalibration(t *testing.T) {
+ dir:=t.TempDir()
+ base,fresh:=tinyModel(.15),tinyModel(.18)
+ at,_:=time.Parse(time.RFC3339,"2026-12-10T18:00:00Z")
+ original:=ProductionPlan{Revision:ProductionRevision,Date:"2026-12-10",AsOf:"2026-12-10T17:00:00Z",BaselineID:idOf(base),ModelID:idOf(fresh),TrainedBefore:fresh.TrainedBefore,Choices:map[string]ProductionChoice{"assists":{"refit",repairProof("assists","refit")}},Calibration:eval.Calibration{ModelVersion:6,TrainedBefore:"2026-06-13",Config:pipeline.ConfigName(base.Disabled)}}
+ original.CalibrationID=idOf(original.Calibration)
+ if err:=atomicJSON(filepath.Join(dir,ProductionModelFile),fresh);err!=nil{t.Fatal(err)}
+ verify:=func(p ProductionPlan,valid bool){
+  t.Helper()
+  if err:=atomicJSON(filepath.Join(dir,ProductionFile),p);err!=nil{t.Fatal(err)}
+  got,_,err:=LoadProduction(dir,p.Date,at,base)
+  if valid&&(err!=nil||got==nil){t.Fatal("valid recipe rejected",err)}
+  if !valid&&err==nil{t.Fatal("invalid recipe accepted",p)}
+ }
+ verify(original,true)
+ bad:=original;bad.CalibrationID="unrelated";verify(bad,false)
+ bad=original;bad.Calibration.ModelVersion=5;bad.CalibrationID=idOf(bad.Calibration);verify(bad,false)
+ bad=original;bad.Calibration.TrainedBefore=bad.Date;bad.CalibrationID=idOf(bad.Calibration);verify(bad,false)
+ bad=original;bad.Choices=map[string]ProductionChoice{"assists":{"unsupported",repairProof("assists","unsupported")}};verify(bad,false)
+ bad=original;bad.Choices=map[string]ProductionChoice{"unknown":{"refit",repairProof("unknown","refit")}};verify(bad,false)
+ bad=original;bad.Choices=nil;verify(bad,false)
+}

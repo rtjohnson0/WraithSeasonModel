@@ -250,6 +250,26 @@ func LoadProduction(dir, date string, at time.Time, baseline *predictor.Model) (
 	if idOf(fresh) != plan.ModelID || fresh.Version != baseline.Version || pipeline.ConfigName(fresh.Disabled) != pipeline.ConfigName(baseline.Disabled) || fresh.TrainedBefore != plan.TrainedBefore || plan.Calibration.Config != pipeline.ConfigName(baseline.Disabled) {
 		return nil, nil, fmt.Errorf("V3 production model identity mismatch")
 	}
+	// Verify the complete calibration identity even when no combined arm is
+	// selected. A mismatched pair must never look like a valid recipe.
+	if plan.CalibrationID != idOf(plan.Calibration) || plan.Calibration.ModelVersion != baseline.Version || len(plan.Choices)==0 {
+		return nil,nil,fmt.Errorf("V3 production calibration identity or choices mismatch")
+	}
+	if _,err:=time.Parse("2006-01-02",plan.TrainedBefore);err!=nil {
+		return nil,nil,fmt.Errorf("invalid V3 training cutoff")
+	}
+	if _,err:=time.Parse("2006-01-02",plan.Calibration.TrainedBefore);err!=nil||plan.Calibration.TrainedBefore>=date {
+		return nil,nil,fmt.Errorf("invalid V3 calibration cutoff")
+	}
+	for stat, choice := range plan.Choices {
+		known:=false
+		for _,s:=range data.Stats { if stat==string(s){known=true;break} }
+		if !known {return nil,nil,fmt.Errorf("unsupported V3 production stat")}
+		switch choice.Method {
+		case "combined","refit","opportunity","dispersion":
+		default:return nil,nil,fmt.Errorf("unsupported V3 production method")
+		}
+	}
 	for stat, guard := range plan.ForwardGuard {
 		choice, ok := plan.Choices[stat]
 		if !ok || guard.Method != choice.Method || !validRegressionEvidence(guard, date) {
