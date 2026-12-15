@@ -1,0 +1,27 @@
+name: V3 teammate absence rate research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 17 * * *'
+  pull_request:
+    paths: ['internal/v3/absence_rate_lab*', 'cmd/v3absencerate/**', '.github/workflows/v3-absence-rate.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestAbsenceRateFit
+      - run: go run ./cmd/v3absencerate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-absence-rate-study
+          path: run_evidence/v3-absence-rate/report.json
+          retention-days: 30
+          if-no-files-found: error
