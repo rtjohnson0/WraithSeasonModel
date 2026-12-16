@@ -31,3 +31,6 @@ export function v3CompletedDate(report,kind='props'){
 
 export function v3Revisions(report){const result=[];const seen=new Set();let next=report;while(next&&!seen.has(next)&&result.length<10){seen.add(next);const i=result.length;result.push({id:i===0?'current':i===1?'archive':`archive-${i}`,label:i===0?'Current V3 revision':i===1?'Earlier V3 record':`Initial V3 archive${i>2?' '+i:''}`,report:next});next=next.archive}return result}
 export function v3ResultRevision(report){return v3Revisions(report).find(({report:r})=>[...(r.props||[]),...(r.combos||[])].some(x=>['WIN','LOSS','PUSH'].includes(x.result)))?.id||'current'}
+
+// All filtered qualifying rows, not a global shortlist. Sorting is outcome blind.
+export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g=>({...g,rows:[...g.rows].sort(compareV3Strength)}))}
