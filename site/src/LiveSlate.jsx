@@ -1,0 +1,19 @@
+import {useMemo,useState} from 'react'
+import {liveFresh,verifiedLiveQuote} from './inGameData.js'
+import './live-slate.scss'
+const clock=t=>Number.isFinite(Date.parse(t))?new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'Time unavailable'
+const east=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(t)
+const half=s=>/^(halftime|half time|half-time|end of (2nd|second)( quarter| qtr)?|end of q2)$/i.test(String(s||'').trim())
+export function slateRows(site,now){
+ const games=new Map(),feed=site?.halftime,fresh=liveFresh(feed,now),current=fresh?feed.plays:[]
+ const add=g=>{const id=String(g.id??g.game_id??g.gameId??'');if(!id)return;const prev=games.get(id)||{};games.set(id,{...prev,id,tip:g.tip||prev.tip,matchup:g.matchup||(g.away&&g.home?g.away+' @ '+g.home:null)||prev.matchup||'Game '+id})}
+ for(const g of [...(site?.v2?.board?.games||[]),...(site?.gameChallenger?.games||[]),...(site?.v3?.gameBoard?.games||[])])add(g)
+ for(const p of current)add(p)
+ return [...games.values()].map(g=>{const tracked=current.filter(p=>String(p.gameId)===g.id),tip=Date.parse(g.tip),delta=(now-tip)/60000,verified=tracked.length>0,quotes=tracked.filter(p=>verifiedLiveQuote(p.live,now)).length,status=verified?(tracked.some(p=>half(p.gameStatus))?'Confirmed halftime':tracked[0].gameStatus||'Tracked in progress'):!Number.isFinite(tip)?'Schedule unknown':delta<0?'Scheduled':delta<45?'Tip passed · no verified feed':delta<=85?'Expected halftime window · unverified':delta<=210?'Tip passed · no verified feed':'Expected finished · unverified'
+ return {...g,tracked:tracked.length,quotes,status,verified,window:Number.isFinite(tip)?clock(new Date(tip+55*60000).toISOString())+' – '+clock(new Date(tip+70*60000).toISOString()):'—',delta}
+ }).filter(g=>g.verified||!Number.isFinite(Date.parse(g.tip))||east(new Date(g.tip))===east(new Date(now))||g.delta>=0&&g.delta<=210).sort((a,b)=>(Date.parse(a.tip)||Infinity)-(Date.parse(b.tip)||Infinity))
+}
+export default function LiveSlate({site,now,onMatchup,matchup}){
+ const [mode,setMode]=useState('all'),rows=useMemo(()=>slateRows(site,now),[site,now]),fresh=liveFresh(site?.halftime,now),visible=rows.filter(g=>mode==='all'||mode==='verified'&&g.verified||mode==='window'&&g.delta>=45&&g.delta<=85)
+ return <section className="live-slate" aria-label="Game schedule and live feed"><header><span className="card-eyebrow">SLATE MONITOR / EASTERN TIME</span><h2>Live game center</h2><p>{fresh?'Fresh live feed captured '+clock(site.halftime.capturedAt):'No fresh verified live feed'} · {rows.filter(g=>g.verified).length} games with live rows. Clock-based estimates are not verified game status.</p></header><div className="live-slate-controls"><label>View<select value={mode} onChange={e=>setMode(e.target.value)}><option value="all">All scheduled games</option><option value="verified">Verified live coverage</option><option value="window">Expected halftime window</option></select></label><button type="button" aria-pressed={!matchup} onClick={()=>onMatchup('')}>All tracked props</button></div><div className="live-slate-grid">{visible.map(g=><button type="button" key={g.id} aria-pressed={matchup===g.id} onClick={()=>onMatchup(matchup===g.id?'':g.id)}><span>{clock(g.tip)}</span><strong>{g.matchup}</strong><span className={g.verified?'verified':''}>{g.status}</span><small>Expected half: {g.window}</small><small>{g.tracked} tracked rows · {g.quotes} fresh quote rows</small></button>)}</div>{!visible.length&&<p className="notice">No games match this view in the exported schedule.</p>}<p>Expected halftime is tip +55–70 min, not a provider confirmation. No fresh quote is inferred from the clock. A game may be delayed or run long.</p></section>
+}
