@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useMemo} from 'react'
 import {ResultCards,v3ResultRow} from './ResultCards.jsx'
 import V3DailyRecap from './V3DailyRecap.jsx'
 import {LossDiagnostics} from './V3Research.jsx'
@@ -80,8 +80,8 @@ function Insights({report}){return <div className="v3-insights"><ChallengerOverv
 export default function V3({site,initialView="board"}){
  const currentReport=v3Report(site)
  const [tab,setTab]=useState('props'),[scope,setScope]=useState('main'),[recordScope,setRecordScope]=useState('all'),[dateChoice,setDate]=useState('LATEST'),[stat,setStat]=useState('all'),[side,setSide]=useState('all'),[query,setQuery]=useState(''),[view,setView]=useState(initialView),[outcome,setOutcome]=useState('all'),[minimumScore,setMinimumScore]=useState(55),[recordRevision,setRecordRevision]=useState('current')
- const revisions=v3Revisions(currentReport)
- const report=view==='record'?(revisions.find(r=>r.id===recordRevision)?.report||currentReport):currentReport,dates=v3Dates(report)
+ const revisions=useMemo(()=>v3Revisions(currentReport),[currentReport])
+ const report=view==='record'?(revisions.find(r=>r.id===recordRevision)?.report||currentReport):currentReport,dates=useMemo(()=>v3Dates(report),[report])
  useEffect(()=>{if(currentReport)setRecordRevision(v3ResultRevision(currentReport))},[currentReport?.revision])
  const [visibleLimit,setVisibleLimit]=useState(6)
  const [compact,setCompact]=useState(false)
@@ -90,9 +90,10 @@ export default function V3({site,initialView="board"}){
  const date=dateChoice==='LATEST'?((view==='record'?(gameTab?(report?.games||[]).filter(r=>r.market===tab&&['WIN','LOSS','PUSH'].includes(r.result)).map(r=>r.date).sort().at(-1):v3CompletedDate(report,tab)):null)||dates[0]||report?.date||'ALL'):dateChoice
  useEffect(()=>setVisibleLimit(6),[tab,scope,dateChoice,stat,side,query,view,outcome,minimumScore,recordRevision,recordScope])
  const getRows=(kind,day)=>view==='record'?v3Rows(report,kind,recordScope,day):view==='research'?v3Rows(report,kind,'all',day):v3BoardRows(report,kind,scope,day)
- const selected=getRows(tab,date),filtered=filterV3Rows(selected,{stat,side,query,outcome:view==='record'?outcome:'all'}).filter(r=>view!=='board'||(wraithModelScore(r)?.value??-1)+1e-9>=(scope==='main'?minimumScore:52)).filter(r=>view!=='board'||passesPriceFilter(r,priceFilter,maxJuice))
+ const selected=useMemo(()=>getRows(tab,date),[report,tab,date,scope,view,recordScope])
+ const filtered=useMemo(()=>filterV3Rows(selected,{stat,side,query,outcome:view==='record'?outcome:'all'}).filter(r=>view!=='board'||(wraithModelScore(r)?.value??-1)+1e-9>=(scope==='main'?minimumScore:52)).filter(r=>view!=='board'||passesPriceFilter(r,priceFilter,maxJuice)),[selected,stat,side,query,outcome,view,scope,minimumScore,priceFilter,maxJuice])
  const summary=v3Summary(v3Rows(report,tab,recordScope,date)),researchCount=v3Rows(report,tab,'all',date).length,mainCount=v3BoardRows(report,tab,'main',date).length,leanCount=v3BoardRows(report,tab,'leans',date).length
- const shown=v3GameGroups(view==='board'?filtered:filtered.slice(0,visibleLimit),report?.gameBoard?.games||[]).map(g=>view==='board'?{...g,rows:orderMatchup(g.rows,order)}:g)
+ const shown=useMemo(()=>v3GameGroups(view==='board'?filtered:filtered.slice(0,visibleLimit),report?.gameBoard?.games||[]).map(g=>view==='board'?{...g,rows:orderMatchup(g.rows,order)}:g),[filtered,visibleLimit,report,view,order])
  const filterKey=[tab,scope,date,stat,side,query,view,minimumScore,order,priceFilter,maxJuice].join('|')
 
  const resetTab=id=>{setTab(id);setStat('all');setSide('all');setQuery('');setOutcome('all')}
