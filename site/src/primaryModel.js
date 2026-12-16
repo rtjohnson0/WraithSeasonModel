@@ -14,5 +14,5 @@ export function resolvePage(hash) {
   const page=hash.replace(/^#\/?/,'')
   if(page==='v2') return 'board'
   if(page==='lab') return 'v3'
-  return ['board','combos','record','games','v3','v3-record','ingame','about'].includes(page)?page:'board'
+  return ['board','combos','record','games','v3','v3-record','players','ingame','about'].includes(page)?page:'board'
 }
