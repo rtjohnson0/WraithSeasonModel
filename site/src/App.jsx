@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import StudioNavigation from './StudioNavigation.jsx'
 import Board from './Board.jsx'
 import Record from './PrimaryRecord.jsx'
 import Combos from './Combos.jsx'
@@ -117,13 +118,7 @@ export default function App() {
           <img src="./brand/logo.jpg" alt="" width="44" height="44" />
           <span>WRAITH<span className="brand-accent">SZN</span><small>THE MODEL DASHBOARD</small></span>
         </a>
-        <nav aria-label="Pages">
-          {PAGES.map(([id, label]) => (
-            <a key={id} href={`#/${id}`} aria-current={page === id ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        <StudioNavigation pages={PAGES} page={page}/>
       </header>
 
       {site?.sample && (
