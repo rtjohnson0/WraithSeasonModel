@@ -32,13 +32,18 @@ assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');a
 assert(document.body.textContent.includes('Finished with 25'));select('Result filter','LOSS');assert.equal(document.querySelectorAll('.result-card').length,1);assert(document.querySelector('.result-card').textContent.includes('Miss'));
 tab('Combos');assert.equal(document.querySelectorAll('.result-card').length,4);for(const stat of ['pr','pa','pra','ra']){select('Market filter',stat);assert.equal(document.querySelectorAll('.result-card').length,1)};
 for(const label of ['Moneyline','Spreads','Totals']){tab(label);assert.equal(document.querySelectorAll('.game-result').length,0);click('Forecasts');assert.equal(document.querySelectorAll('.v3-game-card').length,1);click('Evaluation');assert(document.querySelector('.v3-market-panels').textContent.includes('V3 vs V2'));}
-const shortlist=structuredClone(source);shortlist.v3.props=Array.from({length:400},(_,i)=>({...row(10+i,'LEAN','PENDING'),entry:{...row(10+i,'LEAN','PENDING').entry,player:`Player ${i}`,prob:.62+i*.0001},variants:{minutes:.60+i*.0001,context:.61+i*.0001,opportunity:.62+i*.0001,full:.62+i*.0001}}));
+const shortlist=structuredClone(source);shortlist.v3.props=Array.from({length:400},(_,i)=>({...row(10+i,'LEAN','PENDING'),entry:{...row(10+i,'LEAN','PENDING').entry,player:`Player ${i}`,game_id:i<200?7:8,tip:i<200?'2026-12-14T23:00:00Z':'2026-12-15T02:00:00Z',prob:.62+i*.0001},variants:{minutes:.60+i*.0001,context:.61+i*.0001,opportunity:.62+i*.0001,full:.62+i*.0001}}));
+shortlist.v3.gameBoard.games.push({id:8,away:'LAL',home:'DEN'});
 act(()=>root.render(React.createElement(V3,{site:shortlist,key:'shortlist'})));
-assert.equal(document.querySelectorAll('.v3-pick').length,6);assert(document.querySelector('.v3-featured-note').textContent.includes('6 of 15'));
-assert(document.querySelector('.v3-pick').textContent.includes('Player 399'));click('Show remaining 9 top plays');assert.equal(document.querySelectorAll('.v3-pick').length,15);click('Show fewer');assert.equal(document.querySelectorAll('.v3-pick').length,6);
-select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);select('Minimum Wraith Score','55');assert.equal(document.querySelectorAll('.v3-pick').length,6);
+const groups=()=>[...document.querySelectorAll('.v3-game-group')];
+const counts=()=>groups().map(g=>g.querySelectorAll('.v3-pick').length);
+assert.deepEqual(counts(),[4,4]);assert(document.querySelector('.v3-featured-note').textContent.includes('400 qualifying props across 2 matchups'));
+assert(groups()[0].querySelector('.v3-pick').textContent.includes('Player 199'));assert(groups()[1].querySelector('.v3-pick').textContent.includes('Player 399'));
+click('Show 6 more for NYK @ BOS (196 remaining)');assert.deepEqual(counts(),[10,4]);click('Show 6 more for LAL @ DEN (196 remaining)');assert.deepEqual(counts(),[10,10]);
+const collapse=groups()[0].querySelectorAll('.v3-matchup-actions button')[1];assert.equal(collapse.textContent,'Collapse matchup');act(()=>collapse.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.deepEqual(counts(),[4,10]);
+select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);select('Minimum Wraith Score','55');assert.deepEqual(counts(),[4,4]);
 click('Research pool');assert.equal(document.querySelectorAll('.v3-pick').length,6);assert(document.querySelector('.v3-section-heading h2').textContent.includes('400'));
-click('Show 6 more results (394 remaining)');assert.equal(document.querySelectorAll('.v3-pick').length,12);
+click('Show 6 more forecasts (394 remaining)');assert.equal(document.querySelectorAll('.v3-pick').length,12);
 const archived=structuredClone(source);archived.v3.archive=structuredClone(source.v3);archived.v3.props=shortlist.v3.props.slice(0,20);archived.v3.props[0].entry.date='2026-12-15';archived.v3.archive.props[0].actualMinutes=0;
 act(()=>root.render(React.createElement(V3,{site:archived,initialView:'record',key:'record-route'})));
 assert.equal(document.querySelectorAll('.v3-pick').length,0);assert.equal(document.querySelectorAll('.result-card').length,2);click('Current V3 revision');assert.equal(document.querySelectorAll('.result-card').length,1);click('Earlier V3 record');assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');assert(document.querySelector('.result-card').textContent.includes('Minutes played0'));
@@ -52,4 +57,4 @@ act(()=>root.render(React.createElement(V3,{site:zero,initialView:'record',key:'
 
 act(()=>root.render(React.createElement(V3,{site:{v2:source.v2},key:'empty'})));assert(document.body.textContent.includes('Waiting for its first eligible pregame capture'));assert(!document.body.textContent.includes('999'));
 const three=structuredClone(archived);three.v3.revision='v3-production-repair-v1';three.v3.archive.revision='v3-joint-role-v1';three.v3.archive.archive=structuredClone(source.v3);act(()=>root.render(React.createElement(V3,{site:three,initialView:'record',key:'three-records'})));assert.equal(document.querySelectorAll('.result-card').length,2);click('Initial V3 archive');assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');
-act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI passed: 400 → top 15, six initially, expansion, frozen records, actuals/minutes, latest completed defaults, combos, game markets, filters, Last 10 and direct record mode.');
+act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI passed: 400 qualifying rows, four initially per matchup, independent expansion, frozen records, actuals/minutes, latest completed defaults, combos, game markets, filters, Last 10 and direct record mode.');
