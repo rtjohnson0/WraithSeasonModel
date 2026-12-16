@@ -2,6 +2,7 @@ import {useMemo,useState} from 'react'
 import {v3Rows,v3Summary} from './v3Data.js'
 import {statLabel,prettyDate} from './format.js'
 import './v3-recap.scss'
+import V3Reliability from './V3Reliability.jsx'
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—'
 const num=x=>Number.isFinite(x)?x.toFixed(2):'—'
 const settled=r=>['WIN','LOSS'].includes(r.result)&&Number.isFinite(r.actual)
@@ -26,5 +27,5 @@ export default function V3DailyRecap({report}){
  <div className="recap-kpis"><div><small>Verified hit rate</small><strong>{pct(s.rate)}</strong><span>{s.wins} wins · {s.losses} losses</span></div><div><small>Minutes MAE</small><strong>{num(m.mae)}</strong><span>{m.n} player-games · mean across saved markets per player-game</span></div><div><small>Resolved questions</small><strong>{s.n}</strong><span>{concentration} distinct player-games · correlated markets</span></div><div><small>Pending / review</small><strong>{s.pending}</strong><span>{s.pushes} pushes · excluded</span></div></div>
  {!s.n&&<p className="notice">No verified wins or losses in this exported cohort and period.</p>}
  <div className="recap-columns"><section><h4>Market performance</h4>{groups.map(g=><div key={g.stat} className="recap-line"><span>{statLabel[g.stat]||g.stat}</span><Bar value={g.rate}/><b>{g.wins}–{g.losses}</b><strong>{pct(g.rate)}</strong></div>)}</section><section><h4>Day-by-day results</h4>{daily.map(g=><div key={g.date} className="recap-line"><span>{g.date}</span><Bar value={g.rate}/><b>{g.wins}–{g.losses}</b><strong>{pct(g.rate)}</strong></div>)}</section></div>
- <p className="v3-note">This is limited to individual rows actually exported to the site, not an all-time ledger claim. Zero observations display as unavailable, and repeated markets are not independent bets.</p></section>
+ <V3Reliability rows={rows}/><p className="v3-note">This is limited to individual rows actually exported to the site, not an all-time ledger claim. Zero observations display as unavailable, and repeated markets are not independent bets.</p></section>
 }
