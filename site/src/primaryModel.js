@@ -12,6 +12,7 @@ export function primaryModel(site) {
 }
 export function resolvePage(hash) {
   const page=hash.replace(/^#\/?/,'')
+  if(page==='home'||page==='') return 'home'
   if(page==='v2') return 'board'
   if(page==='lab') return 'v3'
   return ['board','combos','record','games','v3','v3-record','players','ingame','about'].includes(page)?page:'board'
