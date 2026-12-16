@@ -18,3 +18,5 @@ test('legacy links reach primary V2 or V3 without exposing retired V1',()=>{
  assert.equal(resolvePage('#/v2'),'board');assert.equal(resolvePage('#/lab'),'v3');assert.equal(resolvePage('#/games'),'games');assert.equal(resolvePage('#/record'),'record')
 })
 test('V3 results have their own direct route',()=>assert.equal(resolvePage('#/v3-record'),'v3-record'))
+
+test('player research has its own direct route',()=>assert.equal(resolvePage('#/players'),'players'))
