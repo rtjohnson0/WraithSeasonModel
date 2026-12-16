@@ -1,3 +1,4 @@
+import V3ProjectionChart from './V3ProjectionChart.jsx'
 import V3PlayerResearch from './V3PlayerResearch.jsx'
 import {NextEvidence} from './V3Evidence.jsx'
 import {UpgradeDetails} from './V3Research.jsx'
@@ -13,6 +14,7 @@ export function V3ReasonHeadline({row,count}){const e=v3Reasons(row,v3Form(row,c
 export default function V3PropAnalysis({row,count=5}){
  const p=v3Form(row,count),a=row.analysis,e=v3Reasons(row,p),source=a?.source,lineup=source?.lineup
  return <div className="v3-prop-analysis">
+ <V3ProjectionChart row={row}/>
  <section><h4>Why this {p.side==='UNDER'?'Under':'Over'} {p.line}?</h4><div className="v3-reason-grid">{[[e.support,'Supports this side','support'],[e.against,'Works against it','against']].map(([rows,label,tone])=><div key={tone} className={tone}><b>{label}</b>{rows.length?<ul>{rows.map((r,i)=><li key={i}>{r}</li>)}</ul>:<p>No additional {tone==='support'?'supporting':'opposing'} signal is available in these saved inputs.</p>}</div>)}</div></section>
  {p.last5.length>0&&<section className="v3-detail-charts"><figure><figcaption>Last {p.last5.length} · {statLabel[p.stat]} vs {p.line}</figcaption><FormBars games={p.last5} line={p.line} lineLabel={`line ${p.line}`} side={p.side}/></figure><figure><figcaption>Minutes played vs {dec(p.projMin)} projected</figcaption><FormBars games={p.last5.map(g=>({...g,value:g.minutes}))} line={p.projMin} lineLabel={`${dec(p.projMin)} min`} side={p.side} tone="minutes"/></figure><p className="v3-note">{a?.historyFrozen?'This history was saved before tip with the forecast.':'Earlier-game display history is refreshed from complete final box scores. It is not a reconstruction of the model’s knowledge at capture.'} Earlier seasons are marked on the charts. Historical hits do not establish the current probability.</p></section>}
  <details className="v3-stage-details"><summary>Player research workspace · saved history &amp; workload</summary><V3PlayerResearch row={row}/></details>
