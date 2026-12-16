@@ -106,7 +106,7 @@ export default function App() {
       finally { pending = false }
     }
     loadLive()
-    const timer = setInterval(loadLive, 60000)
+    const timer = setInterval(loadLive, 20000)
     return () => { active=false; clearInterval(timer); controller.abort() }
   }, [page])
 

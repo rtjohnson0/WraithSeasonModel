@@ -15,8 +15,11 @@ export function verifiedLiveQuote(q,now=Date.now()){
  const at=Date.parse(q?.updatedAt)
  return Number.isFinite(at)&&at<=now+60000&&now-at<=3*60000&&liveBookConfidence(q)?q:null
 }
+export function isHalftime(status){
+ return /^(halftime|half time|half-time|end of (2nd|second) quarter|end of 2nd|end of q2|end of 2nd qtr)$/i.test(String(status||'').trim())
+}
 export function liveRows(rows,sort='percentage',filter='all',model='all',now=null) {
- const allowed=(rows||[]).filter(p=>p && typeof p.player==='string' && p.gameId>0 && (filter!=='half'||/half/i.test(p.gameStatus||''))&&(model==='all'||p.model===model))
+ const allowed=(rows||[]).filter(p=>p && typeof p.player==='string' && p.gameId>0 && (filter!=='half'||isHalftime(p.gameStatus))&&(model==='all'||p.model===model))
  return [...allowed].sort((a,b)=>{
   if(sort==='remaining')return (a.hasLiveStats?a.remainingToOver:Infinity)-(b.hasLiveStats?b.remainingToOver:Infinity)
   if(sort==='game')return String(a.matchup||'').localeCompare(String(b.matchup||''))

@@ -5,7 +5,9 @@ on:
   # Best-effort five-minute polls, including afternoon/weekend games.
   # Both Eastern UTC offsets are covered, including after midnight.
   schedule:
-    - cron: '*/5 0-6,16-23 * * *'
+    - cron: '*/5 0-7,15-23 * * *'
+  pull_request:
+    paths: ['cmd/halftime/**', 'site/src/inGameData*', 'site/src/InGame.jsx', 'site/src/App.jsx', '.github/workflows/halftime.yml']
 
 permissions:
   contents: write
@@ -16,8 +18,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./cmd/halftime
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test site/src/inGameData.test.js
   refresh:
-    if: github.ref_name == github.event.repository.default_branch && (vars.WRAITH_DELIVERY || 'public') == 'public'
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && (vars.WRAITH_DELIVERY || 'public') == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -29,12 +45,15 @@ jobs:
           go-version-file: go.mod
           cache: false
 
+      - name: Compile lightweight live engine
+        run: go build -o /tmp/wraith-halftime ./cmd/halftime
+
       - name: Fetch current-game stats and verified post-tip offers
         env:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
         run: |
           test -n "$BALLDONTLIE_API_KEY" || { echo "Missing BALLDONTLIE_API_KEY"; exit 1; }
-          timeout 180s go run ./cmd/halftime -data data -out data/halftime.json -research-out run_evidence/halftime-research.json
+          timeout 180s /tmp/wraith-halftime -data data -out data/halftime.json -research-out run_evidence/halftime-research.json
 
       - name: Publish only the public in-game feed
         env:

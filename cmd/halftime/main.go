@@ -164,7 +164,8 @@ func parseLiveOffers(raw []byte,gameID int,now,tip time.Time)map[string]props.Li
   if q.GameID!=gameID||!q.Stat.IsCombo()&&q.Stat!=data.Points&&q.Stat!=data.Rebounds&&q.Stat!=data.Assists&&q.Stat!=data.Threes {continue}
   key:=fmt.Sprintf("%d:%s",q.PlayerID,q.Stat)
   before,exists:=best[key]
-  if !exists || math.Abs(probability(q.OverOdds)-probability(q.UnderOdds))<math.Abs(probability(before.OverOdds)-probability(before.UnderOdds)) {best[key]=q}
+  previousAt,_:=time.Parse(time.RFC3339,before.UpdatedAt)
+  if !exists || updated.After(previousAt) || (updated.Equal(previousAt)&&math.Abs(probability(q.OverOdds)-probability(q.UnderOdds))<math.Abs(probability(before.OverOdds)-probability(before.UnderOdds))) {best[key]=q}
  }
  return best
 }
@@ -187,7 +188,7 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
    progress.AtOrAboveLine=progress.Current>=p.Line
    if halftime(game.Status)&&model=="V3"{progress.Research=halftimeResearch(p,s,at);if progress.Research!=nil{progress.Research.Margin=marginResearch(*progress.Research,game,s.TeamID)}}
   }
-  if q,found:=offers[fmt.Sprintf("%d:%s",p.PlayerID,p.Stat)];found&&exists {
+  if q,found:=offers[fmt.Sprintf("%d:%s",p.PlayerID,p.Stat)];found&&exists&&halftime(game.Status) {
    over,under:=noVig(q.OverOdds,q.UnderOdds)
    progress.Live=&Offer{Book:q.Vendor,Line:q.Line,OverOdds:q.OverOdds,UnderOdds:q.UnderOdds,OverMarketProb:over,UnderMarketProb:under,UpdatedAt:q.UpdatedAt}
   }
@@ -326,6 +327,20 @@ func run(c *bdl.Client,dir,date string,now time.Time)(Report,error){
     if tip.Equal(now) {for _,p:=range append(append([]picklog.Entry(nil),v2.Plays...),v3Entries...){if p.GameID==game.ID{if v,e:=time.Parse(time.RFC3339,p.Tip);e==nil{tip=v;break}}}}
     offers=parseLiveOffers(quotes,game.ID,now,tip)
    }
+  }
+  // Confirm the phase again after fetching odds. If Q3 has started, or
+  // the confirmation fails, discard the quotes and research capture.
+  if halftime(game.Status)&&len(offers)>0 {
+   check,e:=c.Get("/nba/v1/box_scores/live",url.Values{})
+   var fresh struct{Data []json.RawMessage `json:"data"`}
+   confirmed:=false
+   if e==nil&&json.Unmarshal(check,&fresh)==nil {
+    for _,raw:=range fresh.Data {
+     g,s,ok:=parseLiveBox(raw,known)
+     if ok&&g.ID==game.ID&&g.Date==date {game,stats=g,s;confirmed=halftime(g.Status);break}
+    }
+   }
+   if !confirmed {offers=map[string]props.Line{};if halftime(game.Status){game.Status="In Progress (phase unconfirmed)"}}
   }
   report.Plays=append(report.Plays,makeProgress(snapshot.Plays,"Board",game,stats,offers,report.CapturedAt)...)
   if v2.Date==date{report.Plays=append(report.Plays,makeProgress(v2.Plays,"V2",game,stats,offers,report.CapturedAt)...)}

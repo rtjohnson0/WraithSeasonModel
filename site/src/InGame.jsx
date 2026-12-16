@@ -2,7 +2,7 @@ import LiveSlate from './LiveSlate.jsx'
 import LiveReadiness from './LiveReadiness.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { statLabel, oddsText } from './format.js'
-import { liveRows, liveFresh, liveBookConfidence, verifiedLiveQuote } from './inGameData.js'
+import { liveRows, liveFresh, liveBookConfidence, verifiedLiveQuote, isHalftime } from './inGameData.js'
 
 export default function InGame({ site }) {
   const [now, setNow] = useState(Date.now())
@@ -29,7 +29,7 @@ export default function InGame({ site }) {
       <div className="ingame-bar">
         <span><b>{rows.length}</b> original props tracked</span>
         <span>Box score checked {new Date(data.capturedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>
-        <span><b>{rows.filter(p=>verifiedLiveQuote(p.live,now)).length}</b> verified fresh in-play quotes</span>
+        <span><b>{rows.filter(p=>isHalftime(p.gameStatus)&&verifiedLiveQuote(p.live,now)).length}</b> verified fresh in-play quotes</span>
       </div>
       <div className="ingame-controls">
         <label>Model <select value={model} onChange={e=>setModel(e.target.value)}><option value="all">All tracked models</option><option value="V3">V3 frozen top 15</option><option value="V2">V2</option><option value="Board">Earlier board</option></select></label>
@@ -39,9 +39,9 @@ export default function InGame({ site }) {
       <p className="ingame-warning">Percentages below are calculated from the CURRENT BOOK’S PRICE after removing its margin. They are not Wraith's updated in-game win probabilities, betting edges, or recommendations. Live line availability is independently verified and may be missing.</p>
       {rows.length===0 && <p className="notice">No matching in-progress tracked picks in this snapshot. V3 appears only when a frozen first-slate shortlist exists.</p>}
       <div className="ingame-cards">{rows.map((p,i)=>{
-        const live = verifiedLiveQuote(p.live,now)
+        const live = isHalftime(p.gameStatus) ? verifiedLiveQuote(p.live,now) : null
         const market = live ? liveBookConfidence(live) : null
-        const isHalf = /^(halftime|half time|half-time|end of (2nd|second)( quarter| qtr)?|end of q2)$/i.test(String(p.gameStatus||'').trim())
+        const isHalf = isHalftime(p.gameStatus)
         return <article className="ingame-card" key={[p.model,p.gameId,p.player,p.stat,p.originalLine,p.originalSide,i].join('-')}>
           <div className="ingame-card-top"><span className="ingame-phase">{isHalf?'HALFTIME':'IN PROGRESS'} · {p.gameStatus}</span><span className="ingame-model">{p.model} pregame</span></div>
           <h2>{p.player}</h2><p className="ingame-sub">{p.matchup || 'Matchup pending'} · {statLabel[p.stat]||p.stat}</p>
