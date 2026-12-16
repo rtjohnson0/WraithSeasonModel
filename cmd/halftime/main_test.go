@@ -70,3 +70,11 @@ func TestLiveComboAndOptionalMinutes(t *testing.T){
  m:=liveMinutes(json.RawMessage(`"12:30"`))
  if m==nil||*m!=12.5{t.Fatal("incorrect live minutes")}
 }
+
+func TestLiveOfferPreferenceUsesFreshestQuote(t *testing.T){
+ now:=time.Date(2026,12,16,23,0,0,0,time.UTC)
+ tip:=now.Add(-time.Hour)
+ raw:=[]byte(`{"data":[{"game_id":123,"player_id":44,"vendor":"old","prop_type":"assists","line_value":6.5,"updated_at":"2026-12-16T22:58:00Z","market":{"type":"over_under","over_odds":-110,"under_odds":-110}},{"game_id":123,"player_id":44,"vendor":"new","prop_type":"assists","line_value":7.5,"updated_at":"2026-12-16T22:59:00Z","market":{"type":"over_under","over_odds":-125,"under_odds":105}}]}`)
+ got:=parseLiveOffers(raw,123,now,tip)["44:assists"]
+ if got.Line!=7.5{t.Fatalf("expected newest line, got %+v",got)}
+}

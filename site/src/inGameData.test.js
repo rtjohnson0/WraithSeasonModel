@@ -39,3 +39,8 @@ test('individual quotes expire before the scoreboard and model filter is indepen
  const rows=[{model:'V3',gameId:1,player:'A'},{model:'V2',gameId:1,player:'B'}]
  assert.deepEqual(liveRows(rows,'game','all','V3').map(r=>r.player),['A'])
 })
+
+test('halftime filtering excludes first and second half and includes end of Q2',()=>{
+ const rows=['First Half','Second Half','3rd Quarter','End of Q2','Halftime'].map((gameStatus,i)=>({gameId:i+1,player:gameStatus,gameStatus}))
+ assert.deepEqual(liveRows(rows,'percentage','half').map(x=>x.player),['End of Q2','Halftime'])
+})
