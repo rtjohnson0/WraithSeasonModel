@@ -207,6 +207,17 @@ func main() {
 		}
 	}
 	site.ModelHealth = modelHealth(*dir, time.Now(), &site)
+ if research, e := loadPlayerResearch(*dir, *date); e != nil {
+  fmt.Println("Player research cache unavailable:", e)
+ } else {
+  // The same authenticated payload serves private deployments. Keep headroom
+  // under the existing 25 MiB gateway limit; never block a valid forecast export.
+  site.PlayerResearch = research
+  if compact, e := json.MarshalIndent(site, "", "  "); e != nil || len(compact) > 24*1024*1024 {
+   site.PlayerResearch = nil
+   fmt.Println("Player research omitted to preserve board publication size.")
+  }
+ }
 	if err := attachResultMinutes(&site, *dir); err != nil {
 		fmt.Println("Verified result minutes unavailable:", err)
 	}
