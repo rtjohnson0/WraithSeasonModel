@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SubscriberHome from './SubscriberHome.jsx'
 import Board from './Board.jsx'
 import Record from './PrimaryRecord.jsx'
 import Combos from './Combos.jsx'
@@ -15,6 +16,7 @@ const PRIVATE_BOARD = import.meta.env.VITE_PRIVATE_BOARD === 'true'
 const WHOP_URL = 'https://whop.com/wraithsznbets'
 
 const PAGES = [
+  ['home','Dashboard'],
   ['board', 'Board'],
   ['combos', 'Combos'],
   ['record', 'Record'],
@@ -113,7 +115,7 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <a className="brand" href="#/board" aria-label="WraithPicksSZN home">
+        <a className="brand" href="#/home" aria-label="WraithPicksSZN home">
           <img src="./brand/logo.jpg" alt="" width="44" height="44" />
           <span>WRAITH<span className="brand-accent">SZN</span><small>THE MODEL DASHBOARD</small></span>
         </a>
@@ -137,6 +139,7 @@ export default function App() {
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
         {site && !site.sample && ['board','combos','games','v3','v3-record'].includes(page) && <ModelHealth health={site.modelHealth}/>}
         {site && !primary && ['board','combos','record','games'].includes(page) && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
+        {site && page === 'home' && <SubscriberHome site={site}/>}
         {primary && page === 'board' && <Board site={primary} />}
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
