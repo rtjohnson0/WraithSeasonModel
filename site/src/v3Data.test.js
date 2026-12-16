@@ -26,3 +26,15 @@ test('all V3 record revisions remain accessible and latest completed revision op
 })
 
 test('V3 search matches multiple terms across saved player, market and matchup fields',async()=>{const {filterV3Rows}=await import('./v3Data.js');const rows=[{entry:{player:'John Collins',team:'LAC',stat:'rebounds',matchup:'LAC @ BOS'}},{entry:{player:'John Smith',team:'NYK',stat:'points'}}];assert.deepEqual(filterV3Rows(rows,{query:'  collins BOS rebounds '}),[rows[0]]);assert.equal(filterV3Rows(rows,{query:'john missing'}).length,0);assert.equal(filterV3Rows(rows,{query:'   '}).length,2)})
+
+test('matchup board retains every qualifying row across a large slate',async()=>{
+ const {v3BoardRows,v3GameGroups,filterV3Rows}=await import('./v3Data.js')
+ const make=(game,i,prob,tier='PAPER')=>({entry:{date:'2026-12-16',game_id:game,tip:'2026-12-17T0'+game+':00:00Z',player_id:game*100+i,player:'Player '+i,stat:'points',tier,prob},variants:{minutes:prob,context:prob,opportunity:prob,full:prob},result:i%2?'WIN':'LOSS'})
+ const props=[...Array.from({length:30},(_,i)=>make(1,i,.60+i*.001)),...Array.from({length:7},(_,i)=>make(2,i,.56+i*.001)),make(3,0,.54),make(2,99,.9,'CHECK')]
+ const main=v3BoardRows({props},'props','main','2026-12-16'),groups=v3GameGroups(main)
+ assert.deepEqual(groups.map(g=>g.rows.length),[30,7]);assert.equal(groups[0].rows[0].entry.player_id,129);assert.equal(groups[1].rows[0].entry.player_id,206)
+ assert.deepEqual(v3GameGroups(filterV3Rows(main,{query:'Player 6'})).map(g=>g.rows.length),[1,1])
+ const flipped=props.map(r=>({...r,result:r.result==='WIN'?'LOSS':'WIN'}))
+ assert.deepEqual(v3GameGroups(v3BoardRows({props:flipped})).map(g=>g.rows.map(r=>r.entry.player_id)),groups.map(g=>g.rows.map(r=>r.entry.player_id)))
+ assert.equal(v3Rows({props},'props','shortlist').length,0)
+})
