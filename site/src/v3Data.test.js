@@ -33,7 +33,8 @@ test('matchup board retains every qualifying row across a large slate',async()=>
  const props=[...Array.from({length:30},(_,i)=>make(1,i,.60+i*.001)),...Array.from({length:7},(_,i)=>make(2,i,.56+i*.001)),make(3,0,.54),make(2,99,.9,'CHECK')]
  const main=v3BoardRows({props},'props','main','2026-12-16'),groups=v3GameGroups(main)
  assert.deepEqual(groups.map(g=>g.rows.length),[30,7]);assert.equal(groups[0].rows[0].entry.player_id,129);assert.equal(groups[1].rows[0].entry.player_id,206)
- assert.deepEqual(v3GameGroups(filterV3Rows(main,{query:'Player 6'})).map(g=>g.rows.length),[1,1])
+ assert.deepEqual(v3GameGroups(filterV3Rows(main,{query:'Player 6'})).map(g=>g.rows.length),[3,1])
+ assert.deepEqual(v3GameGroups(filterV3Rows(main,{query:'Player 6'})).map(g=>g.rows.map(r=>r.entry.player_id)),[[126,116,106],[206]])
  const flipped=props.map(r=>({...r,result:r.result==='WIN'?'LOSS':'WIN'}))
  assert.deepEqual(v3GameGroups(v3BoardRows({props:flipped})).map(g=>g.rows.map(r=>r.entry.player_id)),groups.map(g=>g.rows.map(r=>r.entry.player_id)))
  assert.equal(v3Rows({props},'props','shortlist').length,0)
