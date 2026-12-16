@@ -1,3 +1,4 @@
+import LiveSlate from './LiveSlate.jsx'
 import LiveReadiness from './LiveReadiness.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { statLabel, oddsText } from './format.js'
@@ -8,10 +9,11 @@ export default function InGame({ site }) {
   const [sort, setSort] = useState('percentage')
   const [filter, setFilter] = useState('all')
   const [model, setModel] = useState('all')
+  const [matchup,setMatchup]=useState('')
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id) }, [])
   const data = site?.halftime
   const valid = liveFresh(data, now)
-  const rows = useMemo(() => liveRows(valid ? data?.plays : [], sort, filter, model, now), [data, valid, sort, filter, model, now])
+  const rows = useMemo(() => liveRows(valid ? data?.plays : [], sort, filter, model, now).filter(p=>!matchup||String(p.gameId)===matchup), [data, valid, sort, filter, model, now,matchup])
   return <section className="day ingame">
     <header className="ingame-hero">
       <p className="card-eyebrow">WRAITH / LIVE GAME TRACKER</p>
@@ -19,6 +21,7 @@ export default function InGame({ site }) {
       <p>Compare saved pregame picks with the player's current box score and any verified in-play full-game sportsbook lines.</p>
       <div className="ingame-hero-notes"><span>Original picks stay frozen</span><span>No unvalidated live-model picks</span><span>Live quote or no live ranking</span></div>
     </header>
+    <LiveSlate site={site} now={now} matchup={matchup} onMatchup={setMatchup}/>
     {!data && <p className="notice">Waiting for the automatic live feed. New verified game snapshots appear here during games.</p>}
     {data && !valid && <p className="notice" role="status">The last halftime snapshot is too old for a live comparison. The dashboard checks automatically for a newer capture. Earlier pregame plays remain available on the Board and V2 pages.</p>}
     {valid && <>
@@ -38,7 +41,7 @@ export default function InGame({ site }) {
       <div className="ingame-cards">{rows.map((p,i)=>{
         const live = verifiedLiveQuote(p.live,now)
         const market = live ? liveBookConfidence(live) : null
-        const isHalf = /half/i.test(p.gameStatus||'')
+        const isHalf = /^(halftime|half time|half-time|end of (2nd|second)( quarter| qtr)?|end of q2)$/i.test(String(p.gameStatus||'').trim())
         return <article className="ingame-card" key={[p.model,p.gameId,p.player,p.stat,p.originalLine,p.originalSide,i].join('-')}>
           <div className="ingame-card-top"><span className="ingame-phase">{isHalf?'HALFTIME':'IN PROGRESS'} · {p.gameStatus}</span><span className="ingame-model">{p.model} pregame</span></div>
           <h2>{p.player}</h2><p className="ingame-sub">{p.matchup || 'Matchup pending'} · {statLabel[p.stat]||p.stat}</p>
