@@ -1,6 +1,6 @@
 {
   "activeStats": [],
-  "at": "2026-12-16T07:20:46Z",
+  "at": "2026-12-16T14:00:40Z",
   "before": "2026-12-16",
   "byStat": {
     "pa": {
@@ -53,10 +53,11 @@
   "excluded": {
     "different model version": 2089,
     "final actuals pending or identity review": 315,
+    "forecast date not completed": 260,
     "quote timing or book checks": 1037
   },
   "gainVsBook": 0.0004481482494202304,
-  "loadedRows": 9730,
+  "loadedRows": 9990,
   "qualifiedStats": [],
   "rawLogLoss": 0.7204876787960838,
   "status": "More forward data needed",
