@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import StudioNavigation from './StudioNavigation.jsx'
 import SubscriberHome from './SubscriberHome.jsx'
 import Board from './Board.jsx'
 import Record from './PrimaryRecord.jsx'
@@ -109,7 +110,6 @@ export default function App() {
     return () => { active=false; clearInterval(timer); controller.abort() }
   }, [page])
 
-  useEffect(()=>{if(window.innerWidth<=800){document.querySelector('.top nav a[aria-current="page"]')?.scrollIntoView?.({block:'nearest',inline:'center'})}},[page])
 
   const primary=primaryModel(site)
   return (
@@ -119,13 +119,7 @@ export default function App() {
           <img src="./brand/logo.jpg" alt="" width="44" height="44" />
           <span>WRAITH<span className="brand-accent">SZN</span><small>THE MODEL DASHBOARD</small></span>
         </a>
-        <nav aria-label="Pages">
-          {PAGES.map(([id, label]) => (
-            <a key={id} href={`#/${id}`} aria-current={page === id ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        <StudioNavigation pages={PAGES} page={page}/>
       </header>
 
       {site?.sample && (
