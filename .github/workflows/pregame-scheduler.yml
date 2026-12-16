@@ -1,0 +1,50 @@
+name: Hands-off pregame scheduler
+
+on:
+  schedule:
+    # Full Daily training remains on its existing Eastern morning schedule.
+    # Fresh cached predictions every two hours, plus frequent per-tip checks.
+    - cron: '7 */2 * * *'
+    - cron: '2,17,32,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: wraith-pregame-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check scheduler regression tests
+        run: python3 -m unittest discover -s scripts -p test_pregame_scheduler.py
+      - name: Decide whether a refresh is due
+        id: due
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: python3 scripts/pregame_scheduler.py
+      - name: Dispatch cached predictions without piling up runs
+        if: steps.due.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # A queued or running Daily already owns the writer/deploy pipeline.
+          # Per-tip checks retry automatically on the next scheduler tick.
+          active=$(gh run list --workflow daily.yml --branch "$RUN_BRANCH" --limit 50 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" -gt 0 ]; then
+            echo "::notice::Daily is already active; no duplicate dispatch."
+            exit 0
+          fi
+          gh workflow run daily.yml --ref "$RUN_BRANCH" -f mode=fast
+          echo "Dispatched fresh cached predictions."

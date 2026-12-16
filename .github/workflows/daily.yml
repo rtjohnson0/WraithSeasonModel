@@ -13,8 +13,7 @@ on:
     # Both UTC offsets are listed; Pick the mode chooses the Eastern DST offset.
     - cron: "17 13 * * *"
     - cron: "17 14 * * *"
-    # Half-hourly pregame checks, 11 AM–11:59 PM Eastern, DST filtered.
-    - cron: "7,37 0-4,15-23 * * *"
+    # Intraday and per-tip refreshes are dispatched by pregame-scheduler.yml.
   workflow_dispatch:
     inputs:
       mode:
