@@ -1,0 +1,16 @@
+import {statLabel,oddsText} from './format.js'
+import {wraithModelScore} from './v3Score.js'
+import {priceContext} from './v3Presentation.js'
+import './slate-overview.scss'
+const pct=v=>Number.isFinite(v)?(v*100).toFixed(1)+'%':'—'
+export function CompactForecast({row}){
+ const p=row.entry,score=wraithModelScore(row),edge=priceContext(row).edge
+ return <article className="compact-forecast"><strong>{p.player} · {p.team}</strong><span>{p.side} {p.line} {statLabel[p.stat]||p.stat} · {oddsText(p.odds)}</span><span>Projection {Number.isFinite(p.proj_mean)?p.proj_mean.toFixed(1):'—'} · Minutes {Number.isFinite(p.proj_min)?p.proj_min.toFixed(1):'—'}</span><span>Probability {pct(p.prob)} · Score {score?.value.toFixed(1)??'—'} · Edge {edge==null?'—':(edge>=0?'+':'')+(edge*100).toFixed(1)+' pp'}</span></article>
+}
+export default function V3SlateOverview({groups,compact,onCompact}){
+ const rows=groups.flatMap(g=>g.rows),initial=groups.flatMap(g=>g.rows.slice(0,4)),markets=new Map(),players=new Map()
+ for(const r of rows){const p=r.entry,market=markets.get(p.stat)||{n:0,first:0};market.n++;markets.set(p.stat,market);const k=[p.date,p.game_id,p.player_id||p.player].join('/'),a=players.get(k)||{name:p.player,n:0};a.n++;players.set(k,a)}
+ for(const r of initial)markets.get(r.entry.stat).first++
+ const shared=[...players.values()].filter(p=>p.n>1).sort((a,b)=>b.n-a.n)
+ return <section className="slate-overview v3-panel"><header><div><span className="v3-eyebrow">FILTERED SLATE / COVERAGE</span><h3>{groups.length} matchups · {rows.length} qualifying forecasts</h3></div><label><input type="checkbox" checked={compact} onChange={e=>onCompact(e.target.checked)}/> Compact cards</label></header><div className="slate-market-grid">{[...markets.entries()].map(([stat,m])=><div key={stat}><span>{statLabel[stat]||stat}</span><b>{m.n}</b><small>{m.first} among initial cards</small><i><em style={{width:(m.n/Math.max(1,rows.length))*100+'%'}}/></i></div>)}</div><p className="v3-note">{shared.length} player-games have multiple qualifying markets. Related props can share outcomes; do not treat them as independent. Initial counts reflect the collapsed layout before per-game expansion.</p>{shared.length>0&&<details><summary>Most repeated players</summary><p className="v3-note">{shared.slice(0,8).map(x=>x.name+' ('+x.n+')').join(' · ')}</p></details>}</section>
+}
