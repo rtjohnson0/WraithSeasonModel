@@ -1,7 +1,1289 @@
 {
  "date": "2026-12-15",
- "at": "2026-12-16T00:13:28.879960362Z",
+ "at": "2026-12-16T03:57:11.883872409Z",
  "plays": [
+  {
+   "availability": {
+    "version": 1,
+    "asOf": "2026-12-16T03:57:11Z",
+    "baselineMinutes": 32.95446536649256,
+    "baselineProbability": 0.5734651343626122,
+    "teammates": [
+     {
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 56677831,
+      "player": "Cam Whitmore",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 0,
+      "withoutN": 0,
+      "withAvg": 0,
+      "withoutAvg": 0,
+      "supported": false
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-22",
+        "gameId": 21717861,
+        "minutes": 35.31666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-24",
+        "gameId": 21717953,
+        "minutes": 43.61666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-26",
+        "gameId": 21717970,
+        "minutes": 35.266666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-28",
+        "gameId": 21717983,
+        "minutes": 34.28333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-30",
+        "gameId": 21718000,
+        "minutes": 37.31666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 35.833333333333336,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-04",
+        "gameId": 21718036,
+        "minutes": 29.883333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-07",
+        "gameId": 21718052,
+        "minutes": 36.3,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-09",
+        "gameId": 21718071,
+        "minutes": 38.63333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718085,
+        "minutes": 36.916666666666664,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-14",
+        "gameId": 21718104,
+        "minutes": 37.13333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718125,
+        "minutes": 38,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-18",
+        "gameId": 21718139,
+        "minutes": 38.65,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-27",
+        "gameId": 21718201,
+        "minutes": 36.35,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 1028026514,
+      "player": "DaRon Holmes II",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 4,
+      "withoutN": 10,
+      "withAvg": 34.775,
+      "withoutAvg": 37.440000000000005,
+      "supported": false
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-22",
+        "gameId": 21717861,
+        "minutes": 35.31666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-24",
+        "gameId": 21717953,
+        "minutes": 43.61666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-26",
+        "gameId": 21717970,
+        "minutes": 35.266666666666666,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-28",
+        "gameId": 21717983,
+        "minutes": 34.28333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-30",
+        "gameId": 21718000,
+        "minutes": 37.31666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 35.833333333333336,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-09",
+        "gameId": 21718071,
+        "minutes": 38.63333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718085,
+        "minutes": 36.916666666666664,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-14",
+        "gameId": 21718104,
+        "minutes": 37.13333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718125,
+        "minutes": 38,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-18",
+        "gameId": 21718139,
+        "minutes": 38.65,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-20",
+        "gameId": 21718154,
+        "minutes": 37.68333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-22",
+        "gameId": 21718166,
+        "minutes": 42.15,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-24",
+        "gameId": 21718183,
+        "minutes": 32.5,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-27",
+        "gameId": 21718201,
+        "minutes": 36.35,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-29",
+        "gameId": 21718215,
+        "minutes": 38.583333333333336,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-30",
+        "gameId": 21718220,
+        "minutes": 36.483333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-02",
+        "gameId": 21718235,
+        "minutes": 38.7,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-06",
+        "gameId": 24975412,
+        "minutes": 35.15,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-10",
+        "gameId": 24975424,
+        "minutes": 31.583333333333332,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-12",
+        "gameId": 21718256,
+        "minutes": 29.783333333333335,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 1028255289,
+      "player": "Spencer Jones",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 10,
+      "withoutN": 11,
+      "withAvg": 37.660000000000004,
+      "withoutAvg": 35.75757575757576,
+      "supported": true,
+      "withMinutes": 37.66,
+      "withoutMinutes": 35.75757575757575,
+      "withProjection": 1.3380035713289014,
+      "withoutProjection": 1.2704132784306985,
+      "withProbability": 0.5510334782416557,
+      "withoutProbability": 0.5598464920905981,
+      "through": "2026-12-12"
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-28",
+        "gameId": 21717983,
+        "minutes": 34.28333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-30",
+        "gameId": 21718000,
+        "minutes": 37.31666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 35.833333333333336,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-04",
+        "gameId": 21718036,
+        "minutes": 29.883333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-07",
+        "gameId": 21718052,
+        "minutes": 36.3,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-09",
+        "gameId": 21718071,
+        "minutes": 38.63333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718085,
+        "minutes": 36.916666666666664,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-14",
+        "gameId": 21718104,
+        "minutes": 37.13333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718125,
+        "minutes": 38,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-18",
+        "gameId": 21718139,
+        "minutes": 38.65,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-20",
+        "gameId": 21718154,
+        "minutes": 37.68333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-22",
+        "gameId": 21718166,
+        "minutes": 42.15,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-24",
+        "gameId": 21718183,
+        "minutes": 32.5,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-27",
+        "gameId": 21718201,
+        "minutes": 36.35,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-29",
+        "gameId": 21718215,
+        "minutes": 38.583333333333336,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 1091464608,
+      "player": "Bryce Hopkins",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 5,
+      "withoutN": 10,
+      "withAvg": 35.42,
+      "withoutAvg": 37.31166666666667,
+      "supported": true,
+      "withMinutes": 35.42,
+      "withoutMinutes": 37.31166666666667,
+      "withProjection": 1.258419715785175,
+      "withoutProjection": 1.3256278080784263,
+      "withProbability": 0.5614450528910044,
+      "withoutProbability": 0.5526230654571751,
+      "through": "2026-12-12"
+     }
+    ]
+   },
+   "market_median": 1.5,
+   "book_count": 8,
+   "book_quotes": [
+    {
+     "book": "betmgm",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -125,
+     "underOdds": -105,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:49:15.327Z"
+    },
+    {
+     "book": "betparx",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -120,
+     "underOdds": -112,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:56:03.380Z"
+    },
+    {
+     "book": "betrivers",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -121,
+     "underOdds": -113,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:49:16.854Z"
+    },
+    {
+     "book": "betway",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -130,
+     "underOdds": -105,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:55:33.284Z"
+    },
+    {
+     "book": "caesars",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -138,
+     "underOdds": 105,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:49:11.441Z"
+    },
+    {
+     "book": "draftkings",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -116,
+     "underOdds": -113,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:55:16.153Z"
+    },
+    {
+     "book": "fanduel",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -132,
+     "underOdds": 104,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:55:25.783Z"
+    },
+    {
+     "book": "rebet",
+     "source": "BALLDONTLIE",
+     "line": 1.5,
+     "overOdds": -111,
+     "underOdds": -111,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:49:18.145Z"
+    }
+   ],
+   "capture_max_age_seconds": 1800,
+   "price_max_age_seconds": 21600,
+   "audit_version": 2,
+   "quote_at": "2026-12-16T03:56:08Z",
+   "source_updated_at": "2026-12-16T03:49:18.145Z",
+   "period": "game",
+   "logged_at": "2026-12-16T03:58:47Z",
+   "date": "2026-12-15",
+   "game_id": 21718276,
+   "player_id": 246,
+   "player": "Nikola Jokic",
+   "team": "DEN",
+   "stat": "threes",
+   "side": "UNDER",
+   "line": 1.5,
+   "odds": -111,
+   "book": "rebet",
+   "prob": 0.5734651343626122,
+   "prob_raw": 0.6743363811362206,
+   "proj_mean": 1.1708229514498578,
+   "proj_min": 32.95446536649256,
+   "units": 0,
+   "tier": "PAPER",
+   "why": "out: Spencer Jones; opponent out: Jrue Holiday (starter); minutes -4 vs his normal; defense vs centers: 1st-most 3-pointers allowed (+48%, of 30 teams); rolling defense inputs: overall allowance -6.0% versus its league baseline, position-specific allowance +27.1% versus its league baseline; overall uses up to 20 games and position-specific up to 30, each shrunk toward league average; displayed current-season ranks are descriptive; injury feature policy: teammate absences and opponent absences are disabled in this fitted model; displayed injury lists are context, not a learned absence adjustment; fitted defense-rate sensitivity -2.7% versus league-neutral opponent inputs, other rate inputs held fixed (not the raw rank percentage); largest fitted minutes terms versus training-average inputs: recent minutes trend +3.9 min, longer-run minutes +2.4 min, last-five minutes +1.6 min (before residual mixing and post-fit adjustments)",
+   "matchup": "DEN @ POR",
+   "tip": "2026-12-16T04:00:00Z",
+   "edge": 0.047398783651711685,
+   "dist": [
+    0.317,
+    0.357,
+    0.208,
+    0.083,
+    0.026,
+    0.007,
+    0.001
+   ]
+  },
+  {
+   "availability": {
+    "version": 1,
+    "asOf": "2026-12-16T03:57:11Z",
+    "baselineMinutes": 29.04958279294152,
+    "baselineProbability": 0.5176425567055776,
+    "teammates": [
+     {
+      "samples": [
+       {
+        "date": "2026-10-21",
+        "gameId": 21717930,
+        "minutes": 20.733333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-23",
+        "gameId": 21717945,
+        "minutes": 20.516666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-27",
+        "gameId": 21717974,
+        "minutes": 26.15,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-29",
+        "gameId": 21717989,
+        "minutes": 29.233333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-31",
+        "gameId": 21718001,
+        "minutes": 14.7,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 32.31666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-04",
+        "gameId": 21718037,
+        "minutes": 28.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-06",
+        "gameId": 21718050,
+        "minutes": 27.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-07",
+        "gameId": 21718058,
+        "minutes": 21.85,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-10",
+        "gameId": 21718080,
+        "minutes": 25.533333333333335,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718090,
+        "minutes": 30.233333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-13",
+        "gameId": 21718102,
+        "minutes": 26.55,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718123,
+        "minutes": 22.45,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-17",
+        "gameId": 21718127,
+        "minutes": 32.43333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-19",
+        "gameId": 21718144,
+        "minutes": 26.366666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-21",
+        "gameId": 21718157,
+        "minutes": 30.866666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-23",
+        "gameId": 21718172,
+        "minutes": 28.766666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-25",
+        "gameId": 21718192,
+        "minutes": 21.083333333333332,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-27",
+        "gameId": 21718203,
+        "minutes": 31.366666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-29",
+        "gameId": 21718216,
+        "minutes": 35.81666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-12-01",
+        "gameId": 21718232,
+        "minutes": 35.21666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-12-03",
+        "gameId": 21718248,
+        "minutes": 30.683333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-12-05",
+        "gameId": 24974482,
+        "minutes": 28.216666666666665,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-10",
+        "gameId": 25175318,
+        "minutes": 27.383333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-12",
+        "gameId": 21718257,
+        "minutes": 30.866666666666667,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 214,
+      "player": "Jrue Holiday",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 22,
+      "withoutN": 3,
+      "withAvg": 27.25,
+      "withoutAvg": 28.822222222222223,
+      "supported": true,
+      "withMinutes": 27.250000000000004,
+      "withoutMinutes": 28.822222222222234,
+      "withProjection": 10.188224623935689,
+      "withoutProjection": 10.776046758201502,
+      "withProbability": 0.5352089904141806,
+      "withoutProbability": 0.5198219113748022,
+      "through": "2026-12-12"
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-29",
+        "gameId": 21717989,
+        "minutes": 29.233333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-31",
+        "gameId": 21718001,
+        "minutes": 14.7,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 32.31666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-04",
+        "gameId": 21718037,
+        "minutes": 28.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-06",
+        "gameId": 21718050,
+        "minutes": 27.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-07",
+        "gameId": 21718058,
+        "minutes": 21.85,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-10",
+        "gameId": 21718080,
+        "minutes": 25.533333333333335,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718090,
+        "minutes": 30.233333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-13",
+        "gameId": 21718102,
+        "minutes": 26.55,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718123,
+        "minutes": 22.45,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-17",
+        "gameId": 21718127,
+        "minutes": 32.43333333333333,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-19",
+        "gameId": 21718144,
+        "minutes": 26.366666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-21",
+        "gameId": 21718157,
+        "minutes": 30.866666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-23",
+        "gameId": 21718172,
+        "minutes": 28.766666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-25",
+        "gameId": 21718192,
+        "minutes": 21.083333333333332,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-27",
+        "gameId": 21718203,
+        "minutes": 31.366666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-29",
+        "gameId": 21718216,
+        "minutes": 35.81666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-01",
+        "gameId": 21718232,
+        "minutes": 35.21666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-03",
+        "gameId": 21718248,
+        "minutes": 30.683333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-05",
+        "gameId": 24974482,
+        "minutes": 28.216666666666665,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-10",
+        "gameId": 25175318,
+        "minutes": 27.383333333333333,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 278,
+      "player": "Damian Lillard",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 15,
+      "withoutN": 6,
+      "withAvg": 26.60111111111111,
+      "withoutAvg": 31.447222222222223,
+      "supported": true,
+      "withMinutes": 26.60111111111112,
+      "withoutMinutes": 31.447222222222226,
+      "withProjection": 9.945618174175102,
+      "withoutProjection": 11.757481240323743,
+      "withProbability": 0.5417378775819109,
+      "withoutProbability": 0.4952481090390971,
+      "reverses": true,
+      "through": "2026-12-12"
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-21",
+        "gameId": 21717930,
+        "minutes": 20.733333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-23",
+        "gameId": 21717945,
+        "minutes": 20.516666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-27",
+        "gameId": 21717974,
+        "minutes": 26.15,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-29",
+        "gameId": 21717989,
+        "minutes": 29.233333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-31",
+        "gameId": 21718001,
+        "minutes": 14.7,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 32.31666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-04",
+        "gameId": 21718037,
+        "minutes": 28.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-06",
+        "gameId": 21718050,
+        "minutes": 27.816666666666666,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-07",
+        "gameId": 21718058,
+        "minutes": 21.85,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-10",
+        "gameId": 21718080,
+        "minutes": 25.533333333333335,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718090,
+        "minutes": 30.233333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-13",
+        "gameId": 21718102,
+        "minutes": 26.55,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718123,
+        "minutes": 22.45,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 4197387,
+      "player": "Vit Krejci",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 7,
+      "withoutN": 6,
+      "withAvg": 24.63809523809524,
+      "withoutAvg": 25.73888888888889,
+      "supported": true,
+      "withMinutes": 24.638095238095243,
+      "withoutMinutes": 25.738888888888898,
+      "withProjection": 9.211686186848974,
+      "withoutProjection": 9.623250699835689,
+      "withProbability": 0.5622351013706981,
+      "withoutProbability": 0.5505950007303082,
+      "through": "2026-12-12"
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-21",
+        "gameId": 21717930,
+        "minutes": 20.733333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-23",
+        "gameId": 21717945,
+        "minutes": 20.516666666666666,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-27",
+        "gameId": 21717974,
+        "minutes": 26.15,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-29",
+        "gameId": 21717989,
+        "minutes": 29.233333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-31",
+        "gameId": 21718001,
+        "minutes": 14.7,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 32.31666666666667,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 38017690,
+      "player": "Shaedon Sharpe",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 0,
+      "withoutN": 6,
+      "withAvg": 0,
+      "withoutAvg": 23.941666666666666,
+      "supported": false
+     },
+     {
+      "samples": [
+       {
+        "date": "2026-10-21",
+        "gameId": 21717930,
+        "minutes": 20.733333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-23",
+        "gameId": 21717945,
+        "minutes": 20.516666666666666,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-27",
+        "gameId": 21717974,
+        "minutes": 26.15,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-10-29",
+        "gameId": 21717989,
+        "minutes": 29.233333333333334,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-10-31",
+        "gameId": 21718001,
+        "minutes": 14.7,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-02",
+        "gameId": 21718023,
+        "minutes": 32.31666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-04",
+        "gameId": 21718037,
+        "minutes": 28.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-06",
+        "gameId": 21718050,
+        "minutes": 27.816666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-07",
+        "gameId": 21718058,
+        "minutes": 21.85,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-10",
+        "gameId": 21718080,
+        "minutes": 25.533333333333335,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-11",
+        "gameId": 21718090,
+        "minutes": 30.233333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-13",
+        "gameId": 21718102,
+        "minutes": 26.55,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-16",
+        "gameId": 21718123,
+        "minutes": 22.45,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-17",
+        "gameId": 21718127,
+        "minutes": 32.43333333333333,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-19",
+        "gameId": 21718144,
+        "minutes": 26.366666666666667,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-21",
+        "gameId": 21718157,
+        "minutes": 30.866666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-23",
+        "gameId": 21718172,
+        "minutes": 28.766666666666666,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-25",
+        "gameId": 21718192,
+        "minutes": 21.083333333333332,
+        "teammatePlayed": true
+       },
+       {
+        "date": "2026-11-27",
+        "gameId": 21718203,
+        "minutes": 31.366666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-11-29",
+        "gameId": 21718216,
+        "minutes": 35.81666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-01",
+        "gameId": 21718232,
+        "minutes": 35.21666666666667,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-03",
+        "gameId": 21718248,
+        "minutes": 30.683333333333334,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-05",
+        "gameId": 24974482,
+        "minutes": 28.216666666666665,
+        "teammatePlayed": false
+       },
+       {
+        "date": "2026-12-10",
+        "gameId": 25175318,
+        "minutes": 27.383333333333333,
+        "teammatePlayed": false
+       }
+      ],
+      "reportedAt": "2026-12-16T03:56:08Z",
+      "playerId": 1057275769,
+      "player": "Hansen Yang",
+      "status": "Out",
+      "confirmedOut": true,
+      "assumedOut": true,
+      "withN": 11,
+      "withoutN": 13,
+      "withAvg": 24.30454545454545,
+      "withoutAvg": 29.826923076923077,
+      "supported": true,
+      "withMinutes": 24.30454545454546,
+      "withoutMinutes": 29.826923076923084,
+      "withProjection": 9.086978659580339,
+      "withoutProjection": 11.151684115542876,
+      "withProbability": 0.5658419652919869,
+      "withoutProbability": 0.5102696466116412,
+      "through": "2026-12-12"
+     }
+    ]
+   },
+   "market_median": 11.5,
+   "book_count": 9,
+   "book_quotes": [
+    {
+     "book": "betmgm",
+     "source": "SportsGameOdds",
+     "line": 12.5,
+     "overOdds": 105,
+     "underOdds": -145,
+     "capturedAt": "2026-12-16T03:57:10Z",
+     "updatedAt": "2026-12-16T03:57:08.564Z"
+    },
+    {
+     "book": "betparx",
+     "source": "BALLDONTLIE",
+     "line": 11.5,
+     "overOdds": -137,
+     "underOdds": 102,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:56:03.380Z"
+    },
+    {
+     "book": "betrivers",
+     "source": "BALLDONTLIE",
+     "line": 11.5,
+     "overOdds": -136,
+     "underOdds": 100,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:49:16.854Z"
+    },
+    {
+     "book": "betway",
+     "source": "BALLDONTLIE",
+     "line": 11.5,
+     "overOdds": -140,
+     "underOdds": 100,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:55:33.284Z"
+    },
+    {
+     "book": "bovada",
+     "source": "SportsGameOdds",
+     "line": 11.5,
+     "overOdds": -125,
+     "underOdds": -105,
+     "capturedAt": "2026-12-16T03:57:10Z",
+     "updatedAt": "2026-12-16T03:55:07.000Z"
+    },
+    {
+     "book": "caesars",
+     "source": "SportsGameOdds",
+     "line": 11.5,
+     "overOdds": -139,
+     "underOdds": 105,
+     "capturedAt": "2026-12-16T03:57:10Z",
+     "updatedAt": "2026-12-16T03:54:32.000Z"
+    },
+    {
+     "book": "draftkings",
+     "source": "SportsGameOdds",
+     "line": 11.5,
+     "overOdds": -126,
+     "underOdds": -105,
+     "capturedAt": "2026-12-16T03:57:10Z",
+     "updatedAt": "2026-12-16T03:56:59.789Z"
+    },
+    {
+     "book": "fanduel",
+     "source": "SportsGameOdds",
+     "line": 12.5,
+     "overOdds": 106,
+     "underOdds": -136,
+     "capturedAt": "2026-12-16T03:57:10Z",
+     "updatedAt": "2026-12-16T03:57:05.702Z"
+    },
+    {
+     "book": "rebet",
+     "source": "BALLDONTLIE",
+     "line": 11.5,
+     "overOdds": -125,
+     "underOdds": 102,
+     "capturedAt": "2026-12-16T03:56:08Z",
+     "updatedAt": "2026-12-16T03:49:18.145Z"
+    }
+   ],
+   "capture_max_age_seconds": 1800,
+   "price_max_age_seconds": 21600,
+   "audit_version": 2,
+   "quote_at": "2026-12-16T03:57:10Z",
+   "source_updated_at": "2026-12-16T03:55:07.000Z",
+   "period": "game",
+   "logged_at": "2026-12-16T03:58:47Z",
+   "date": "2026-12-15",
+   "game_id": 21718276,
+   "player_id": 1028025344,
+   "player": "Donovan Clingan",
+   "team": "POR",
+   "stat": "rebounds",
+   "side": "UNDER",
+   "line": 11.5,
+   "odds": -105,
+   "book": "sgo/bovada",
+   "prob": 0.5176425567055776,
+   "prob_raw": 0.5905282363179929,
+   "proj_mean": 10.861052283526798,
+   "proj_min": 29.04958279294152,
+   "units": 0,
+   "tier": "LEAN",
+   "why": "out: Jrue Holiday; opponent out: Spencer Jones; defense vs centers: 13th-most rebounds allowed (+4%, of 30 teams); rolling defense inputs: overall allowance -0.3% versus its league baseline, position-specific allowance +9.3% versus its league baseline; overall uses up to 20 games and position-specific up to 30, each shrunk toward league average; displayed current-season ranks are descriptive; injury feature policy: teammate absences and opponent absences are disabled in this fitted model; displayed injury lists are context, not a learned absence adjustment; fitted defense-rate sensitivity -0.1% versus league-neutral opponent inputs, other rate inputs held fixed (not the raw rank percentage); largest fitted minutes terms versus training-average inputs: recent minutes trend +1.5 min, last-game minutes +0.9 min, last-five minutes +0.7 min (before residual mixing and post-fit adjustments)",
+   "matchup": "DEN @ POR",
+   "tip": "2026-12-16T04:00:00Z",
+   "edge": 0.005447434754358049,
+   "dist": [
+    0,
+    0.001,
+    0.003,
+    0.009,
+    0.02,
+    0.035,
+    0.053,
+    0.073,
+    0.089,
+    0.1,
+    0.105,
+    0.102,
+    0.094,
+    0.081,
+    0.066,
+    0.052,
+    0.039,
+    0.028,
+    0.019,
+    0.012,
+    0.008,
+    0.005,
+    0.003,
+    0.002,
+    0.001,
+    0.001
+   ]
+  },
   {
    "availability": {
     "version": 1,
@@ -1463,2865 +2745,6 @@
     0.001,
     0.001
    ]
-  },
-  {
-   "availability": {
-    "version": 1,
-    "asOf": "2026-12-16T00:13:28Z",
-    "baselineMinutes": 26.622964131081133,
-    "baselineProbability": 0.6396174187209016,
-    "teammates": [
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 19.3,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 20.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 16.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 18.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 30.983333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 25.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 22.366666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.916666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 23.9,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 22.683333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 19.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 23,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 22.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 21.45,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 35.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 22.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 26.1,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 23.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 31.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 33.55,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 28.183333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 32.916666666666664,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 34.2,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 21.1,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-12",
-        "gameId": 21718257,
-        "minutes": 25.35,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 214,
-      "player": "Jrue Holiday",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 22,
-      "withoutN": 3,
-      "withAvg": 24.650757575757577,
-      "withoutAvg": 26.883333333333336,
-      "supported": true,
-      "withMinutes": 24.650757575757577,
-      "withoutMinutes": 26.88333333333334,
-      "withProjection": 1.7978461139375204,
-      "withoutProjection": 1.9606738744026202,
-      "withProbability": 0.65399072875443,
-      "withoutProbability": 0.637766087818193,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 18.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 30.983333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 25.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 22.366666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.916666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 23.9,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 22.683333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 19.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 23,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 22.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 21.45,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 35.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 22.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 26.1,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 23.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 31.016666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 33.55,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 28.183333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 32.916666666666664,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 34.2,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 21.1,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 278,
-      "player": "Damian Lillard",
-      "status": "Doubtful",
-      "confirmedOut": false,
-      "assumedOut": true,
-      "withN": 15,
-      "withoutN": 6,
-      "withAvg": 24.01,
-      "withoutAvg": 30.16111111111111,
-      "supported": true,
-      "withMinutes": 24.009999999999998,
-      "withoutMinutes": 30.16111111111111,
-      "withProjection": 1.751113938911602,
-      "withoutProjection": 2.1997310320586534,
-      "withProbability": 0.6588010510666304,
-      "withoutProbability": 0.6152910039513093,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 19.3,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 20.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 16.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 18.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 30.983333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 25.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 22.366666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.916666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 23.9,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 22.683333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 19.016666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 23,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 22.666666666666668,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 4197387,
-      "player": "Vit Krejci",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 7,
-      "withoutN": 6,
-      "withAvg": 21.98809523809524,
-      "withoutAvg": 22.36388888888889,
-      "supported": true,
-      "withMinutes": 21.98809523809524,
-      "withoutMinutes": 22.36388888888889,
-      "withProjection": 1.6036509813221322,
-      "withoutProjection": 1.6310586239734959,
-      "withProbability": 0.6744722089928852,
-      "withoutProbability": 0.671500611888084,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 19.3,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 20.533333333333335,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 16.666666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 18.533333333333335,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 30.983333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 25.533333333333335,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 38017690,
-      "player": "Shaedon Sharpe",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 0,
-      "withoutN": 6,
-      "withAvg": 0,
-      "withoutAvg": 21.925,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 19.3,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 20.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 16.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 18.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 30.983333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 25.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 22.366666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.916666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 23.9,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 22.683333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 19.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 23,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 22.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 21.45,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 35.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 22.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 26.1,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 23.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 31.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 33.55,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 28.183333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 32.916666666666664,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 34.2,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 21.1,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-12",
-        "gameId": 21718257,
-        "minutes": 25.35,
-        "teammatePlayed": true
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 56677850,
-      "player": "Toumani Camara",
-      "status": "Questionable",
-      "confirmedOut": false,
-      "withN": 25,
-      "withoutN": 0,
-      "withAvg": 24.918666666666674,
-      "withoutAvg": 0,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 19.3,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 20.533333333333335,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 16.666666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 18.533333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 30.983333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 25.533333333333335,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 22.366666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.916666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 23.9,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 22.683333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 19.016666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 23,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 22.666666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 21.45,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 35.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 22.533333333333335,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 26.1,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 23.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 31.016666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 33.55,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 28.183333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 32.916666666666664,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 34.2,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 21.1,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1057275769,
-      "player": "Hansen Yang",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 11,
-      "withoutN": 13,
-      "withAvg": 24.356060606060602,
-      "withoutAvg": 25.361538461538466,
-      "supported": true,
-      "withMinutes": 24.356060606060602,
-      "withoutMinutes": 25.361538461538466,
-      "withProjection": 1.776353070564285,
-      "withoutProjection": 1.8496852774778307,
-      "withProbability": 0.6561941653212588,
-      "withoutProbability": 0.6487372471790822,
-      "through": "2026-12-12"
-     }
-    ]
-   },
-   "market_median": 2.5,
-   "book_count": 10,
-   "book_quotes": [
-    {
-     "book": "betmgm",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 115,
-     "underOdds": -155,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:13:13.206Z"
-    },
-    {
-     "book": "betparx",
-     "source": "BALLDONTLIE",
-     "line": 2.5,
-     "overOdds": 130,
-     "underOdds": -177,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:53.368Z"
-    },
-    {
-     "book": "betrivers",
-     "source": "BALLDONTLIE",
-     "line": 2.5,
-     "overOdds": 130,
-     "underOdds": -180,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:18.500Z"
-    },
-    {
-     "book": "betway",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -200,
-     "underOdds": 145,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:27.197Z"
-    },
-    {
-     "book": "bovada",
-     "source": "SportsGameOdds",
-     "line": 1.5,
-     "overOdds": -190,
-     "underOdds": 145,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:11:18.000Z"
-    },
-    {
-     "book": "caesars",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 129,
-     "underOdds": -173,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:12:24.000Z"
-    },
-    {
-     "book": "draftkings",
-     "source": "SportsGameOdds",
-     "line": 1.5,
-     "overOdds": -193,
-     "underOdds": 145,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:13:26.447Z"
-    },
-    {
-     "book": "espnbet",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 140,
-     "underOdds": -190,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:12:05.000Z"
-    },
-    {
-     "book": "fanduel",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 142,
-     "underOdds": -184,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:13:07.594Z"
-    },
-    {
-     "book": "rebet",
-     "source": "BALLDONTLIE",
-     "line": 2.5,
-     "overOdds": 136,
-     "underOdds": -168,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:19.961Z"
-    }
-   ],
-   "capture_max_age_seconds": 1800,
-   "price_max_age_seconds": 21600,
-   "audit_version": 2,
-   "quote_at": "2026-12-16T00:12:25Z",
-   "source_updated_at": "2026-12-16T00:06:19.961Z",
-   "period": "game",
-   "logged_at": "2026-12-16T00:15:02Z",
-   "date": "2026-12-15",
-   "game_id": 21718276,
-   "player_id": 56677747,
-   "player": "Scoot Henderson",
-   "team": "POR",
-   "stat": "threes",
-   "side": "UNDER",
-   "line": 2.5,
-   "odds": -168,
-   "book": "rebet",
-   "prob": 0.6396174187209016,
-   "prob_raw": 0.6914761965499515,
-   "proj_mean": 1.9416844475251887,
-   "proj_min": 26.622964131081133,
-   "units": 0,
-   "tier": "PAPER",
-   "why": "out: Jrue Holiday; opponent out: Spencer Jones; defense vs guards: 9th-fewest 3-pointers allowed (-5%, of 30 teams); rolling defense inputs: overall allowance +5.3% versus its league baseline, position-specific allowance -4.1% versus its league baseline; overall uses up to 20 games and position-specific up to 30, each shrunk toward league average; displayed current-season ranks are descriptive; injury feature policy: teammate absences and opponent absences are disabled in this fitted model; displayed injury lists are context, not a learned absence adjustment; fitted defense-rate sensitivity +2.7% versus league-neutral opponent inputs, other rate inputs held fixed (not the raw rank percentage); largest fitted minutes terms versus training-average inputs: recent minutes trend +0.9 min, last-five minutes +0.5 min, starter and blowout interaction +0.4 min (before residual mixing and post-fit adjustments); market line moved against the pick 1.5 to 2.5 since 6:45 am (4 of 9 books changed, 3 up 1 down; up); teammates uncertain: Toumani Camara (questionable)",
-   "matchup": "DEN @ POR",
-   "tip": "2026-12-16T04:00:00Z",
-   "edge": 0.012751747079110531,
-   "dist": [
-    0.16,
-    0.277,
-    0.254,
-    0.166,
-    0.085,
-    0.037,
-    0.014,
-    0.005,
-    0.001
-   ]
-  },
-  {
-   "availability": {
-    "version": 1,
-    "asOf": "2026-12-16T00:13:28Z",
-    "baselineMinutes": 32.8495709291563,
-    "baselineProbability": 0.5762040168218183,
-    "teammates": [
-     {
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 56677831,
-      "player": "Cam Whitmore",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 0,
-      "withoutN": 0,
-      "withAvg": 0,
-      "withoutAvg": 0,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-22",
-        "gameId": 21717861,
-        "minutes": 35.31666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-24",
-        "gameId": 21717953,
-        "minutes": 43.61666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-26",
-        "gameId": 21717970,
-        "minutes": 35.266666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-28",
-        "gameId": 21717983,
-        "minutes": 34.28333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-30",
-        "gameId": 21718000,
-        "minutes": 37.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 35.833333333333336,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718036,
-        "minutes": 29.883333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718052,
-        "minutes": 36.3,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-09",
-        "gameId": 21718071,
-        "minutes": 38.63333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718085,
-        "minutes": 36.916666666666664,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-14",
-        "gameId": 21718104,
-        "minutes": 37.13333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718125,
-        "minutes": 38,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-18",
-        "gameId": 21718139,
-        "minutes": 38.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718201,
-        "minutes": 36.35,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1028026514,
-      "player": "DaRon Holmes II",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 4,
-      "withoutN": 10,
-      "withAvg": 34.775,
-      "withoutAvg": 37.440000000000005,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-22",
-        "gameId": 21717861,
-        "minutes": 35.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-24",
-        "gameId": 21717953,
-        "minutes": 43.61666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-26",
-        "gameId": 21717970,
-        "minutes": 35.266666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-28",
-        "gameId": 21717983,
-        "minutes": 34.28333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-30",
-        "gameId": 21718000,
-        "minutes": 37.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 35.833333333333336,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-09",
-        "gameId": 21718071,
-        "minutes": 38.63333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718085,
-        "minutes": 36.916666666666664,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-14",
-        "gameId": 21718104,
-        "minutes": 37.13333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718125,
-        "minutes": 38,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-18",
-        "gameId": 21718139,
-        "minutes": 38.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-20",
-        "gameId": 21718154,
-        "minutes": 37.68333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-22",
-        "gameId": 21718166,
-        "minutes": 42.15,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-24",
-        "gameId": 21718183,
-        "minutes": 32.5,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718201,
-        "minutes": 36.35,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718215,
-        "minutes": 38.583333333333336,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-30",
-        "gameId": 21718220,
-        "minutes": 36.483333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-02",
-        "gameId": 21718235,
-        "minutes": 38.7,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-06",
-        "gameId": 24975412,
-        "minutes": 35.15,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 24975424,
-        "minutes": 31.583333333333332,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-12",
-        "gameId": 21718256,
-        "minutes": 29.783333333333335,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1028255289,
-      "player": "Spencer Jones",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 10,
-      "withoutN": 11,
-      "withAvg": 37.660000000000004,
-      "withoutAvg": 35.75757575757576,
-      "supported": true,
-      "withMinutes": 37.660000000000004,
-      "withoutMinutes": 35.75757575757577,
-      "withProjection": 1.344813232957597,
-      "withoutProjection": 1.2768789446965392,
-      "withProbability": 0.5532518430091737,
-      "withoutProbability": 0.5620647657418799,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-28",
-        "gameId": 21717983,
-        "minutes": 34.28333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-30",
-        "gameId": 21718000,
-        "minutes": 37.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 35.833333333333336,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718036,
-        "minutes": 29.883333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718052,
-        "minutes": 36.3,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-09",
-        "gameId": 21718071,
-        "minutes": 38.63333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718085,
-        "minutes": 36.916666666666664,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-14",
-        "gameId": 21718104,
-        "minutes": 37.13333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718125,
-        "minutes": 38,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-18",
-        "gameId": 21718139,
-        "minutes": 38.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-20",
-        "gameId": 21718154,
-        "minutes": 37.68333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-22",
-        "gameId": 21718166,
-        "minutes": 42.15,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-24",
-        "gameId": 21718183,
-        "minutes": 32.5,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718201,
-        "minutes": 36.35,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718215,
-        "minutes": 38.583333333333336,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1091464608,
-      "player": "Bryce Hopkins",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 5,
-      "withoutN": 10,
-      "withAvg": 35.42,
-      "withoutAvg": 37.31166666666667,
-      "supported": true,
-      "withMinutes": 35.42,
-      "withoutMinutes": 37.311666666666675,
-      "withProjection": 1.264824341777963,
-      "withoutProjection": 1.3323744842548118,
-      "withProbability": 0.5636630622561398,
-      "withoutProbability": 0.5548415855478068,
-      "through": "2026-12-12"
-     }
-    ]
-   },
-   "market_median": 1.5,
-   "book_count": 8,
-   "book_quotes": [
-    {
-     "book": "betmgm",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -125,
-     "underOdds": -105,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:16.374Z"
-    },
-    {
-     "book": "betparx",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -124,
-     "underOdds": -109,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:53.368Z"
-    },
-    {
-     "book": "betrivers",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -124,
-     "underOdds": -109,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:18.500Z"
-    },
-    {
-     "book": "betway",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -115,
-     "underOdds": -120,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:27.197Z"
-    },
-    {
-     "book": "caesars",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -130,
-     "underOdds": 100,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:13.387Z"
-    },
-    {
-     "book": "draftkings",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -121,
-     "underOdds": -109,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:12:16.588Z"
-    },
-    {
-     "book": "fanduel",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -118,
-     "underOdds": -108,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:25.753Z"
-    },
-    {
-     "book": "rebet",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -111,
-     "underOdds": -111,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:19.961Z"
-    }
-   ],
-   "capture_max_age_seconds": 1800,
-   "price_max_age_seconds": 21600,
-   "audit_version": 2,
-   "quote_at": "2026-12-16T00:12:25Z",
-   "source_updated_at": "2026-12-16T00:11:27.197Z",
-   "period": "game",
-   "logged_at": "2026-12-16T00:15:02Z",
-   "date": "2026-12-15",
-   "game_id": 21718276,
-   "player_id": 246,
-   "player": "Nikola Jokic",
-   "team": "DEN",
-   "stat": "threes",
-   "side": "UNDER",
-   "line": 1.5,
-   "odds": -120,
-   "book": "betway",
-   "prob": 0.5762040168218183,
-   "prob_raw": 0.673553933244226,
-   "proj_mean": 1.1730360510490858,
-   "proj_min": 32.8495709291563,
-   "units": 0,
-   "tier": "PAPER",
-   "why": "out: Spencer Jones; opponent out: Jrue Holiday (starter); minutes -4 vs his normal; defense vs centers: 1st-most 3-pointers allowed (+48%, of 30 teams); rolling defense inputs: overall allowance -6.0% versus its league baseline, position-specific allowance +27.1% versus its league baseline; overall uses up to 20 games and position-specific up to 30, each shrunk toward league average; displayed current-season ranks are descriptive; injury feature policy: teammate absences and opponent absences are disabled in this fitted model; displayed injury lists are context, not a learned absence adjustment; fitted defense-rate sensitivity -2.7% versus league-neutral opponent inputs, other rate inputs held fixed (not the raw rank percentage); largest fitted minutes terms versus training-average inputs: recent minutes trend +3.9 min, longer-run minutes +2.4 min, last-five minutes +1.6 min (before residual mixing and post-fit adjustments)",
-   "matchup": "DEN @ POR",
-   "tip": "2026-12-16T04:00:00Z",
-   "edge": 0.030749471367272907,
-   "dist": [
-    0.317,
-    0.357,
-    0.208,
-    0.084,
-    0.026,
-    0.007,
-    0.001
-   ]
-  },
-  {
-   "availability": {
-    "version": 1,
-    "asOf": "2026-12-16T00:13:28Z",
-    "baselineMinutes": 26.387329185875586,
-    "baselineProbability": 0.6673161840104972,
-    "teammates": [
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 25.066666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 26.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 20.183333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 22.316666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 21.383333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 16.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 33.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 28.633333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 25.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 27.583333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 32.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 31.283333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 23.15,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 24.333333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 29.766666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 30.116666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 35.88333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 24.916666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 27.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 20.616666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 26.9,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-12",
-        "gameId": 21718257,
-        "minutes": 29.383333333333333,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 214,
-      "player": "Jrue Holiday",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 22,
-      "withoutN": 3,
-      "withAvg": 25.746969696969696,
-      "withoutAvg": 25.633333333333336,
-      "supported": true,
-      "withMinutes": 25.7469696969697,
-      "withoutMinutes": 25.63333333333334,
-      "withProjection": 1.3854773565162162,
-      "withoutProjection": 1.379362438506523,
-      "withProbability": 0.669441248351623,
-      "withoutProbability": 0.6698224169071644,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 22.316666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 21.383333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 16.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 33.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 28.633333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 25.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 27.583333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 32.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 31.283333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 23.15,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 24.333333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 29.766666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 30.116666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 35.88333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 24.916666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 27.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 20.616666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 26.9,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 278,
-      "player": "Damian Lillard",
-      "status": "Doubtful",
-      "confirmedOut": false,
-      "assumedOut": true,
-      "withN": 15,
-      "withoutN": 6,
-      "withAvg": 25.08,
-      "withoutAvg": 27.680555555555557,
-      "supported": true,
-      "withMinutes": 25.08,
-      "withoutMinutes": 27.680555555555554,
-      "withProjection": 1.3495868644113234,
-      "withoutProjection": 1.4895260836278172,
-      "withProbability": 0.6716963990553129,
-      "withoutProbability": 0.6631384217868336,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 25.066666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 26.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 20.183333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 22.316666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 21.383333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.016666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 16.05,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 33.46666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 28.633333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 25.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 27.583333333333332,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 4197387,
-      "player": "Vit Krejci",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 7,
-      "withoutN": 6,
-      "withAvg": 21.923809523809524,
-      "withoutAvg": 25.566666666666666,
-      "supported": true,
-      "withMinutes": 21.92380952380952,
-      "withoutMinutes": 25.566666666666663,
-      "withProjection": 1.179748219744386,
-      "withoutProjection": 1.3757750199408358,
-      "withProbability": 0.6829999071530457,
-      "withoutProbability": 0.6700466146956313,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 25.066666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 26.416666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 20.183333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 19.05,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 19.05,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 22.316666666666666,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 38017690,
-      "player": "Shaedon Sharpe",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 0,
-      "withoutN": 6,
-      "withAvg": 0,
-      "withoutAvg": 22.01388888888889,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 25.066666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 26.416666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 20.183333333333334,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 22.316666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 21.383333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 16.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 33.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 28.633333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 25.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 27.583333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 32.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 31.283333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 23.15,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 24.333333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 29.766666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 30.116666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 35.88333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 24.916666666666668,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 27.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 20.616666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 26.9,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-12-12",
-        "gameId": 21718257,
-        "minutes": 29.383333333333333,
-        "teammatePlayed": true
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 56677850,
-      "player": "Toumani Camara",
-      "status": "Questionable",
-      "confirmedOut": false,
-      "withN": 25,
-      "withoutN": 0,
-      "withAvg": 25.73333333333333,
-      "withoutAvg": 0,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-21",
-        "gameId": 21717930,
-        "minutes": 25.066666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-23",
-        "gameId": 21717945,
-        "minutes": 26.416666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-27",
-        "gameId": 21717974,
-        "minutes": 20.183333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-29",
-        "gameId": 21717989,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-31",
-        "gameId": 21718001,
-        "minutes": 19.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 22.316666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718037,
-        "minutes": 21.383333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-06",
-        "gameId": 21718050,
-        "minutes": 22.016666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718058,
-        "minutes": 16.05,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-10",
-        "gameId": 21718080,
-        "minutes": 33.46666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718090,
-        "minutes": 28.633333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-13",
-        "gameId": 21718102,
-        "minutes": 25.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718123,
-        "minutes": 27.583333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-17",
-        "gameId": 21718127,
-        "minutes": 32.46666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-19",
-        "gameId": 21718144,
-        "minutes": 31.283333333333335,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-21",
-        "gameId": 21718157,
-        "minutes": 23.15,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-23",
-        "gameId": 21718172,
-        "minutes": 24.333333333333332,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-25",
-        "gameId": 21718192,
-        "minutes": 29.766666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718203,
-        "minutes": 30.116666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718216,
-        "minutes": 35.88333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-01",
-        "gameId": 21718232,
-        "minutes": 24.916666666666668,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-03",
-        "gameId": 21718248,
-        "minutes": 27.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-05",
-        "gameId": 24974482,
-        "minutes": 20.616666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 25175318,
-        "minutes": 26.9,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1057275769,
-      "player": "Hansen Yang",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 11,
-      "withoutN": 13,
-      "withAvg": 24.45909090909091,
-      "withoutAvg": 26.53076923076923,
-      "supported": true,
-      "withMinutes": 24.459090909090904,
-      "withoutMinutes": 26.53076923076923,
-      "withProjection": 1.3161749524063595,
-      "withoutProjection": 1.427654611506151,
-      "withProbability": 0.6738356041917984,
-      "withoutProbability": 0.6668454065289462,
-      "through": "2026-12-12"
-     }
-    ]
-   },
-   "market_median": 2.5,
-   "book_count": 6,
-   "book_quotes": [
-    {
-     "book": "betparx",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -186,
-     "underOdds": 135,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:53.368Z"
-    },
-    {
-     "book": "betrivers",
-     "source": "BALLDONTLIE",
-     "line": 1.5,
-     "overOdds": -186,
-     "underOdds": 135,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:18.500Z"
-    },
-    {
-     "book": "bovada",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 135,
-     "underOdds": -180,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:11:18.000Z"
-    },
-    {
-     "book": "draftkings",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 134,
-     "underOdds": -178,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:13:26.447Z"
-    },
-    {
-     "book": "espnbet",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 140,
-     "underOdds": -190,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:12:05.000Z"
-    },
-    {
-     "book": "fanduel",
-     "source": "SportsGameOdds",
-     "line": 2.5,
-     "overOdds": 154,
-     "underOdds": -200,
-     "capturedAt": "2026-12-16T00:13:27Z",
-     "updatedAt": "2026-12-16T00:13:07.594Z"
-    }
-   ],
-   "capture_max_age_seconds": 1800,
-   "price_max_age_seconds": 21600,
-   "audit_version": 2,
-   "quote_at": "2026-12-16T00:13:27Z",
-   "source_updated_at": "2026-12-16T00:13:07.594Z",
-   "period": "game",
-   "logged_at": "2026-12-16T00:15:02Z",
-   "date": "2026-12-15",
-   "game_id": 21718276,
-   "player_id": 56677817,
-   "player": "Sidy Cissoko",
-   "team": "POR",
-   "stat": "assists",
-   "side": "UNDER",
-   "line": 2.5,
-   "odds": -200,
-   "book": "sgo/fanduel",
-   "prob": 0.6673161840104972,
-   "prob_raw": 0.8191766851466868,
-   "proj_mean": 1.4199359193044352,
-   "proj_min": 26.387329185875586,
-   "units": 0,
-   "tier": "LEAN",
-   "why": "out: Jrue Holiday; opponent out: Spencer Jones; defense vs guards: 10th-most assists allowed (+4%, of 30 teams); rolling defense inputs: overall allowance +9.4% versus its league baseline, position-specific allowance +2.7% versus its league baseline; overall uses up to 20 games and position-specific up to 30, each shrunk toward league average; displayed current-season ranks are descriptive; injury feature policy: teammate absences and opponent absences are disabled in this fitted model; displayed injury lists are context, not a learned absence adjustment; fitted defense-rate sensitivity +8.0% versus league-neutral opponent inputs, other rate inputs held fixed (not the raw rank percentage); largest fitted minutes terms versus training-average inputs: past blowout cuts +0.7 min, last-game minutes +0.6 min, starter and blowout interaction +0.4 min (before residual mixing and post-fit adjustments); teammates uncertain: Toumani Camara (questionable)",
-   "matchup": "DEN @ POR",
-   "tip": "2026-12-16T04:00:00Z",
-   "edge": 0.0006495173438305635,
-   "dist": [
-    0.267,
-    0.328,
-    0.224,
-    0.112,
-    0.046,
-    0.016,
-    0.005,
-    0.001
-   ]
-  },
-  {
-   "availability": {
-    "version": 1,
-    "asOf": "2026-12-16T00:13:28Z",
-    "baselineMinutes": 32.8495709291563,
-    "baselineProbability": 0.5247193118563099,
-    "teammates": [
-     {
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 56677831,
-      "player": "Cam Whitmore",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 0,
-      "withoutN": 0,
-      "withAvg": 0,
-      "withoutAvg": 0,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-22",
-        "gameId": 21717861,
-        "minutes": 35.31666666666667,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-24",
-        "gameId": 21717953,
-        "minutes": 43.61666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-26",
-        "gameId": 21717970,
-        "minutes": 35.266666666666666,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-28",
-        "gameId": 21717983,
-        "minutes": 34.28333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-30",
-        "gameId": 21718000,
-        "minutes": 37.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 35.833333333333336,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718036,
-        "minutes": 29.883333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718052,
-        "minutes": 36.3,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-09",
-        "gameId": 21718071,
-        "minutes": 38.63333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718085,
-        "minutes": 36.916666666666664,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-14",
-        "gameId": 21718104,
-        "minutes": 37.13333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718125,
-        "minutes": 38,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-18",
-        "gameId": 21718139,
-        "minutes": 38.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718201,
-        "minutes": 36.35,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1028026514,
-      "player": "DaRon Holmes II",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 4,
-      "withoutN": 10,
-      "withAvg": 34.775,
-      "withoutAvg": 37.440000000000005,
-      "supported": false
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-22",
-        "gameId": 21717861,
-        "minutes": 35.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-24",
-        "gameId": 21717953,
-        "minutes": 43.61666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-26",
-        "gameId": 21717970,
-        "minutes": 35.266666666666666,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-28",
-        "gameId": 21717983,
-        "minutes": 34.28333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-10-30",
-        "gameId": 21718000,
-        "minutes": 37.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 35.833333333333336,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-09",
-        "gameId": 21718071,
-        "minutes": 38.63333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718085,
-        "minutes": 36.916666666666664,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-14",
-        "gameId": 21718104,
-        "minutes": 37.13333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718125,
-        "minutes": 38,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-18",
-        "gameId": 21718139,
-        "minutes": 38.65,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-20",
-        "gameId": 21718154,
-        "minutes": 37.68333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-22",
-        "gameId": 21718166,
-        "minutes": 42.15,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-24",
-        "gameId": 21718183,
-        "minutes": 32.5,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718201,
-        "minutes": 36.35,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718215,
-        "minutes": 38.583333333333336,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-30",
-        "gameId": 21718220,
-        "minutes": 36.483333333333334,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-02",
-        "gameId": 21718235,
-        "minutes": 38.7,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-06",
-        "gameId": 24975412,
-        "minutes": 35.15,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-10",
-        "gameId": 24975424,
-        "minutes": 31.583333333333332,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-12-12",
-        "gameId": 21718256,
-        "minutes": 29.783333333333335,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1028255289,
-      "player": "Spencer Jones",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 10,
-      "withoutN": 11,
-      "withAvg": 37.660000000000004,
-      "withoutAvg": 35.75757575757576,
-      "supported": true,
-      "withMinutes": 37.660000000000004,
-      "withoutMinutes": 35.75757575757577,
-      "withProjection": 8.44313156541865,
-      "withoutProjection": 8.016620196007347,
-      "withProbability": 0.5001148183078051,
-      "withoutProbability": 0.5095411027826322,
-      "through": "2026-12-12"
-     },
-     {
-      "samples": [
-       {
-        "date": "2026-10-28",
-        "gameId": 21717983,
-        "minutes": 34.28333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-10-30",
-        "gameId": 21718000,
-        "minutes": 37.31666666666667,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-02",
-        "gameId": 21718023,
-        "minutes": 35.833333333333336,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-04",
-        "gameId": 21718036,
-        "minutes": 29.883333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-07",
-        "gameId": 21718052,
-        "minutes": 36.3,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-09",
-        "gameId": 21718071,
-        "minutes": 38.63333333333333,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-11",
-        "gameId": 21718085,
-        "minutes": 36.916666666666664,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-14",
-        "gameId": 21718104,
-        "minutes": 37.13333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-16",
-        "gameId": 21718125,
-        "minutes": 38,
-        "teammatePlayed": true
-       },
-       {
-        "date": "2026-11-18",
-        "gameId": 21718139,
-        "minutes": 38.65,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-20",
-        "gameId": 21718154,
-        "minutes": 37.68333333333333,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-22",
-        "gameId": 21718166,
-        "minutes": 42.15,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-24",
-        "gameId": 21718183,
-        "minutes": 32.5,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-27",
-        "gameId": 21718201,
-        "minutes": 36.35,
-        "teammatePlayed": false
-       },
-       {
-        "date": "2026-11-29",
-        "gameId": 21718215,
-        "minutes": 38.583333333333336,
-        "teammatePlayed": false
-       }
-      ],
-      "reportedAt": "2026-12-16T00:12:25Z",
-      "playerId": 1091464608,
-      "player": "Bryce Hopkins",
-      "status": "Out",
-      "confirmedOut": true,
-      "assumedOut": true,
-      "withN": 5,
-      "withoutN": 10,
-      "withAvg": 35.42,
-      "withoutAvg": 37.31166666666667,
-      "supported": true,
-      "withMinutes": 35.42,
-      "withoutMinutes": 37.311666666666675,
-      "withProjection": 7.940937866360291,
-      "withoutProjection": 8.365037455966867,
-      "withProbability": 0.5112520597644067,
-      "withoutProbability": 0.5018149195997039,
-      "through": "2026-12-12"
-     }
-    ]
-   },
-   "market_median": 8.5,
-   "book_count": 9,
-   "book_quotes": [
-    {
-     "book": "betmgm",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -135,
-     "underOdds": 100,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:16.374Z"
-    },
-    {
-     "book": "betparx",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -143,
-     "underOdds": 106,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:53.368Z"
-    },
-    {
-     "book": "betrivers",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -143,
-     "underOdds": 106,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:18.500Z"
-    },
-    {
-     "book": "betway",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -125,
-     "underOdds": -110,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:27.197Z"
-    },
-    {
-     "book": "caesars",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -132,
-     "underOdds": -102,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:13.387Z"
-    },
-    {
-     "book": "draftkings",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -127,
-     "underOdds": -104,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:12:16.588Z"
-    },
-    {
-     "book": "fanatics",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -135,
-     "underOdds": 100,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:15.062Z"
-    },
-    {
-     "book": "fanduel",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -130,
-     "underOdds": 102,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:11:25.753Z"
-    },
-    {
-     "book": "rebet",
-     "source": "BALLDONTLIE",
-     "line": 8.5,
-     "overOdds": -125,
-     "underOdds": 102,
-     "capturedAt": "2026-12-16T00:12:25Z",
-     "updatedAt": "2026-12-16T00:06:19.961Z"
-    }
-   ],
-   "capture_max_age_seconds": 1800,
-   "price_max_age_seconds": 21600,
-   "audit_version": 2,
-   "quote_at": "2026-12-16T00:12:25Z",
-   "source_updated_at": "2026-12-16T00:11:27.197Z",
-   "period": "game",
-   "logged_at": "2026-12-16T00:15:02Z",
-   "date": "2026-12-15",
-   "game_id": 21718276,
-   "player_id": 246,
-   "player": "Nikola Jokic",
-   "team": "DEN",
-   "stat": "assists",
-   "side": "UNDER",
-   "line": 8.5,
-   "odds": -110,
-   "book": "betway",
-   "prob": 0.5247193118563099,
-   "prob_raw": 0.6694567617798426,
-   "proj_mean": 7.364664079193266,
-   "proj_min": 32.8495709291563,
-   "units": 0,
-   "tier": "LEAN",
-   "why": "out: Spencer Jones; opponent out: Jrue Holiday (starter); minutes -4 vs his normal; defense vs centers: 14th-fewest assists allowed (-4%, of 30 teams); rolling defense inputs: overall allowance -9.4% versus its league baseline, position-specific allowance -17.0% versus its league baseline; overall uses up to 20 games and position-specific up to 30, each shrunk toward league average; displayed current-season ranks are descriptive; injury feature policy: teammate absences and opponent absences are disabled in this fitted model; displayed injury lists are context, not a learned absence adjustment; fitted defense-rate sensitivity -8.5% versus league-neutral opponent inputs, other rate inputs held fixed (not the raw rank percentage); largest fitted minutes terms versus training-average inputs: recent minutes trend +3.9 min, longer-run minutes +2.4 min, last-five minutes +1.6 min (before residual mixing and post-fit adjustments)",
-   "matchup": "DEN @ POR",
-   "tip": "2026-12-16T04:00:00Z",
-   "edge": 0.0009097880467860975,
-   "dist": [
-    0.002,
-    0.009,
-    0.027,
-    0.054,
-    0.086,
-    0.113,
-    0.129,
-    0.131,
-    0.119,
-    0.1,
-    0.078,
-    0.056,
-    0.038,
-    0.025,
-    0.015,
-    0.009,
-    0.005,
-    0.003,
-    0.001,
-    0.001
-   ]
   }
  ],
  "games": [
@@ -4338,14 +2761,14 @@
  ],
  "status": {
   "scheduleComplete": true,
-  "scheduleCapturedAt": "2026-12-16T00:12:25Z",
+  "scheduleCapturedAt": "2026-12-16T03:56:08Z",
   "scheduleGames": 2,
-  "scoredAt": "2026-12-16T00:13:28Z",
-  "quotesRead": 1383,
-  "usableQuotes": 880,
-  "unsafeOrDuplicate": 71,
-  "conflictingBooks": 1,
-  "offConsensus": 79,
+  "scoredAt": "2026-12-16T03:57:11Z",
+  "quotesRead": 1415,
+  "usableQuotes": 442,
+  "unsafeOrDuplicate": 763,
+  "conflictingBooks": 2,
+  "offConsensus": 38,
   "captureMaxAgeSeconds": 1800,
   "priceMaxAgeSeconds": 21600,
   "minBooks": 3,
@@ -4353,11 +2776,11 @@
   "feeds": [
    {
     "name": "BALLDONTLIE",
-    "quotes": 363
+    "quotes": 181
    },
    {
     "name": "SportsGameOdds",
-    "quotes": 517
+    "quotes": 261
    }
   ]
  }
