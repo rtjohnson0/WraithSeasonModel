@@ -3,6 +3,7 @@ import Board from './Board.jsx'
 import Record from './PrimaryRecord.jsx'
 import Combos from './Combos.jsx'
 import V3 from './V3.jsx'
+import V3PlayerDirectory from './V3PlayerDirectory.jsx'
 import PrimaryGames from './PrimaryGames.jsx'
 import {primaryModel,resolvePage} from './primaryModel.js'
 import InGame from './InGame.jsx'
@@ -21,6 +22,7 @@ const PAGES = [
   ['ingame', 'In-Game'], 
   ['v3', 'V3 testing'],
   ['v3-record','V3 record'],
+  ['players','Players'],
   ['about', 'How it works'],
 ]
 
@@ -140,6 +142,7 @@ export default function App() {
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
         {site && ['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} />}
+        {site && page === 'players' && <V3PlayerDirectory site={site}/>}
         {site && page === 'ingame' && <InGame site={PRIVATE_BOARD ? site : {...site, halftime:newestLiveReport(site.halftime, liveFeed)}} />}
         {site && page === 'about' && <About site={primary || site} />}
       </main>
