@@ -1,0 +1,16 @@
+import {useMemo,useState} from 'react'
+import {statLabel} from './format.js'
+import './player-research.scss'
+const f=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):'—'
+const avg=arr=>arr.length?arr.reduce((s,x)=>s+x,0)/arr.length:null
+export default function V3PlayerResearch({row}){
+ const p=row.entry
+ const [window,setWindow]=useState(10),[venue,setVenue]=useState('all')
+ const history=useMemo(()=>{const map=new Map();for(const g of row.analysis?.recent||[]){if(!g.date||g.date>=p.date||!Number.isFinite(g.value))continue;map.set(g.gameId??[g.date,g.opp,g.home].join('/'),g)}return [...map.values()].sort((a,b)=>a.date.localeCompare(b.date))},[row,p.date])
+ const selected=history.filter(g=>venue==='all'||g.home===(venue==='home')).slice(-window)
+ const minutes=selected.filter(g=>Number.isFinite(g.minutes)&&g.minutes>0)
+ const hits=selected.filter(g=>p.side==='UNDER'?g.value<p.line:g.value>p.line).length,pushes=selected.filter(g=>g.value===p.line).length
+ const maximum=Math.max(1,p.line,...selected.map(g=>g.value))
+ const lineup=row.analysis?.source?.lineup
+ return <section className="player-research" aria-label="Player research workspace"><header><span className="v3-eyebrow">PLAYER RESEARCH / SAVED HISTORY</span><h4>{p.player} · {statLabel[p.stat]||p.stat}</h4><p className="v3-note">Earlier games only. {row.analysis?.historyFrozen?'History captured before tip.':'Earlier-game history may be refreshed; not a reconstruction of original model inputs.'} This export contains {history.length} usable games, not a complete career history.</p></header><div className="research-controls"><label>History<select value={window} onChange={e=>setWindow(Number(e.target.value))}>{[5,10,15,20].map(n=><option key={n} value={n}>Last {n} (up to {history.length})</option>)}</select></label><label>Venue<select value={venue} onChange={e=>setVenue(e.target.value)}><option value="all">All</option><option value="home">Home</option><option value="away">Away</option></select></label></div><div className="research-kpis"><div>Historical mean<b>{f(avg(selected.map(g=>g.value)))}</b></div><div>Mean minutes<b>{f(avg(minutes.map(g=>g.minutes)))}</b></div><div>Stat / min<b>{f(minutes.length?minutes.reduce((s,g)=>s+g.value,0)/minutes.reduce((s,g)=>s+g.minutes,0):null,3)}</b></div><div>Hits at saved line<b>{hits}/{selected.length-pushes}</b><small>{pushes} pushes excluded</small></div></div><div className="research-history"><table><thead><tr><th>Date / matchup</th><th>Production vs line</th><th>Min</th><th>Stat/min</th></tr></thead><tbody>{[...selected].reverse().map((g,i)=><tr key={g.gameId??i}><td>{g.date}<small>{g.home?'vs':'@'} {g.opp||'—'}</small></td><td><b>{f(g.value)}</b><span className="research-bar"><i style={{width:g.value/maximum*100+'%'}}/><em style={{left:p.line/maximum*100+'%'}}/></span></td><td>{f(g.minutes)}</td><td>{f(Number.isFinite(g.minutes)&&g.minutes>0?g.value/g.minutes:null,3)}</td></tr>)}</tbody></table></div>{!selected.length&&<p className="v3-note">No earlier games match this view.</p>}<p className="v3-note">Saved teammate absences: {lineup?.confirmedOut?.map(x=>x.player).filter(Boolean).join(', ')||'Not recorded in this export'}. The history above does not identify who was absent in each game, so no with/without-teammate split is invented.</p></section>
+}
