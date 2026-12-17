@@ -55,16 +55,22 @@ def select(rows,diverse):
 def analyze(rows):
     groups=defaultdict(list)
     for x in rows:
-        if x.get("tier")=="PAPER":groups[x["date"],x["game_id"]].append(x)
+        if x.get("tier")=="PAPER":
+            rev=((x.get("next") or {}).get("production") or {}).get("revision")
+            if rev:groups[x["date"],x["game_id"],rev].append(x)
     # Settled-only comparison is descriptive: cannot claim a prospective replay
     # until unresolved and excluded candidate receipts are included.
     a=[];b=[];matched=0
     for g in groups.values():
         p=select(g,False);q=select(g,True)
         if len(p)==len(q)==2:a+=p;b+=q;matched+=1
-    return {"policy":"settled-only diagnostic, not selection promotion","matchedGames":matched,"uncapped":summary(a),"onePerPlayer":summary(b)}
+    return {"policy":"settled-only diagnostic, not selection promotion","matchedGameRevisions":matched,"matchedGames":len({(x["date"],x["game_id"]) for x in a}),"uncapped":summary(a),"onePerPlayer":summary(b)}
 
 class Tests(unittest.TestCase):
+    def test_revisions_not_mixed(self):
+        a=[dict(date="2026-12-16",game_id=1,player_id=i,stat="points",prob=.7,tier="PAPER",next={"production":{"revision":str(i)}}) for i in (1,2)]
+        self.assertEqual(analyze(a)["matchedGameRevisions"],0)
+
     def test_cap(self):
         a=[{"player_id":1,"stat":"points","prob":.7},{"player_id":1,"stat":"pra","prob":.69},{"player_id":2,"stat":"points","prob":.65}]
         self.assertEqual([x["player_id"] for x in select(a,True)],[1,2])
