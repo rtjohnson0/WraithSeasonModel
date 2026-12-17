@@ -38,6 +38,7 @@ func MinutesFeatures(f Forecast,rev string)(minutesfit.Sample,bool){
  starter:=0.
  if f.Next!=nil&&f.Next.StarterWorkload!=nil{starter=1}
  x=append(x,gap,short,has,knownLineup,float64(len(s.Out))/5,starter)
+ for _,v:=range x{if !finite(v){return minutesfit.Sample{},false}}
  s.X=x
  if starter==1{s.Group="starter-absence"}else if len(s.Out)>0{s.Group="teammate-out"}
  return s,true
@@ -67,7 +68,7 @@ type LearnedMinutesEvidence struct{
 func learnedMinutesShadow(f Forecast,m minutesfit.Model)*LearnedMinutesEvidence{
  s,ok:=MinutesFeatures(f,minutesRevision(f));if !ok{return nil}
  receipt,ok:=m.Receipt(s);if !ok{return nil}
- target,ok:=receipt.Predict(s);if !ok{return nil}
+ target,ok:=receipt.Predict(s);if !ok||!finite(target)||target<=0||target>48{return nil}
  p:=f.Distributions["full"].WithTargetMinutes(target);q,e:=forecastPrice(f,p)
  if e!=nil||!finite(q)||math.Abs(p.Minutes-target)>1e-8{return nil}
  return &LearnedMinutesEvidence{receipt,target,q}
