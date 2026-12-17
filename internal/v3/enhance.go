@@ -140,7 +140,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			n.Rates = append(n.Rates, RateEvidence{string(s), old, p.Rate[k], rf, bf, applied, reason})
 		}
 
-		if validCorrelation(e.Correlation, f.Date) {
+		p,n.HeadToHead=applyHeadToHead(p,e.Earlier[f.PlayerID],f.PlayerID,r.Row.G.TeamID,opponent,f.Date,at,e.HeadToHead)
+        if validCorrelation(e.Correlation, f.Date) {
 			c := e.Correlation
 			n.Correlation = &c
 		}
