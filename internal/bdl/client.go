@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+ "sync"
 	"time"
 )
 
@@ -17,7 +18,9 @@ const DefaultBaseURL = "https://api.balldontlie.io"
 // Client talks to BALLDONTLIE with retry on rate limits and a small delay between calls
 // (the GOAT tier allows 600 requests/minute).
 type Client struct {
-	BaseURL string
+	mu sync.Mutex
+ nextRequest time.Time
+ BaseURL string
 	Key     string
 	HTTP    *http.Client
 	Sleep   time.Duration
@@ -40,11 +43,24 @@ func (c *Client) progress(format string, args ...any) {
 	}
 }
 
+// Reserve request starts globally per client, including retries.
+func (c *Client) pace() {
+ c.mu.Lock()
+ defer c.mu.Unlock()
+ if wait:=time.Until(c.nextRequest);wait>0{time.Sleep(wait)}
+ c.nextRequest=time.Now().Add(c.Sleep)
+}
+func (c *Client) cooldown(wait time.Duration){
+ c.mu.Lock();defer c.mu.Unlock()
+ if until:=time.Now().Add(wait);until.After(c.nextRequest){c.nextRequest=until}
+}
+
 // Get performs one GET and returns the raw response body.
 func (c *Client) Get(path string, q url.Values) ([]byte, error) {
 	var last string // what went wrong on the most recent attempt, shown if we give up
 	for attempt := 0; attempt < 6; attempt++ {
-		c.progress("Requesting %s (attempt %d/6)...", path, attempt+1)
+		c.pace()
+        c.progress("Requesting %s (attempt %d/6)...", path, attempt+1)
 		backoff := time.Duration(1<<attempt) * time.Second
 
 		req, err := http.NewRequest(http.MethodGet, c.BaseURL+path+"?"+q.Encode(), nil)
@@ -77,13 +93,13 @@ func (c *Client) Get(path string, q url.Values) ([]byte, error) {
 				wait = time.Duration(ra) * time.Second
 			}
 			c.progress("%s: HTTP %d; retrying in %s", path, resp.StatusCode, wait)
-			time.Sleep(wait)
+			if resp.StatusCode==http.StatusTooManyRequests{c.cooldown(wait)}
+            time.Sleep(wait)
 			continue
 		case resp.StatusCode >= 400:
 			return nil, fmt.Errorf("%d from %s?%s: %s", resp.StatusCode, path, q.Encode(), truncate(string(body), 300))
 		}
 
-		time.Sleep(c.Sleep)
 		return body, nil
 	}
 	return nil, fmt.Errorf("giving up on %s after repeated errors; last problem: %s", path, last)
