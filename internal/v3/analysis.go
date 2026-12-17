@@ -31,6 +31,7 @@ type LineupDetails struct {
 	AllocationApplied    bool                   `json:"allocationApplied"`
 }
 type SourceDetails struct {
+ Strength *TeamStrengthContext `json:"strength,omitempty"`
 	CapturedAt string            `json:"capturedAt"`
 	Recent     []RecentGame      `json:"recent,omitempty"`
 	Matchup    *matchupctx.Prop  `json:"matchup,omitempty"`
@@ -76,7 +77,8 @@ func statMean(p predictor.Pred, s data.Stat) float64 {
 }
 func (e *Engine) sourceDetails(r replay.Record, at time.Time) *SourceDetails {
 	out := detailsFromRecord(r, e.m, at.UTC().Format(time.RFC3339Nano))
-	rows := e.Earlier[r.Row.G.PlayerID]
+	if v,ok:=teamStrengthContext(e.StrengthGames,r.Row.G.HomeTeamID,r.Row.G.VisitorTeamID,r.Date,at);ok{out.Strength=&v}
+ rows := e.Earlier[r.Row.G.PlayerID]
 	var hist []data.PlayerGame
 	seen := map[int]bool{}
 	for i := len(rows) - 1; i >= 0; i-- {
