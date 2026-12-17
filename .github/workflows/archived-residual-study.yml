@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
       - run: python3 -m unittest discover -s scripts -p test_archived_residual_study.py
       - uses: actions/download-artifact@v4
         with:
