@@ -48,14 +48,24 @@ def analyze(rows):
     groups=defaultdict(list)
     for x in rows:
         for k in ("all",x["stat"]+"/"+x["side"],x.get("tier","unknown")):groups[x["date"]+"/"+k].append(x)
+        band=int(x["prob"]*10)/10
+        groups[x["date"]+"/confidence/"+format(band,".1f")].append(x)
+        rev=((x.get("next") or {}).get("production") or {}).get("revision") or "unknown"
+        groups[x["date"]+"/revision/"+str(rev)].append(x)
         m=x.get("actualMinutes");p=x.get("proj_min")
-        if isinstance(m,(int,float)) and isinstance(p,(int,float)):
+        if type(m) in (int,float) and type(p) in (int,float) and 0<m<=70 and 0<p<=48:
             e=m-p
             adverse=e<=-5 if x["side"]=="OVER" else e>=5
             groups[x["date"]+"/"+("adverse-minutes" if adverse else "other-minutes")].append(x)
     return {"policy":"daily descriptive evidence; correlated observations","groups":{k:summary(v) for k,v in sorted(groups.items())}}
 
 class Tests(unittest.TestCase):
+    def test_confidence_and_revision(self):
+        x=dict(date="2026-12-16",stat="points",side="OVER",prob=.72,grade={"result":"WIN","flat":.9},next={"production":{"revision":"r1"}})
+        g=analyze([x])["groups"]
+        self.assertEqual(g["2026-12-16/confidence/0.7"]["n"],1)
+        self.assertEqual(g["2026-12-16/revision/r1"]["n"],1)
+
     def test_empty(self):
         self.assertEqual(analyze([])["groups"],{})
 
