@@ -1,6 +1,8 @@
 import json
 import tempfile
 import unittest
+from datetime import datetime, timezone
+from unittest.mock import patch
 from pathlib import Path
 from publish_v5_lab import sanitize, publish
 
@@ -34,8 +36,15 @@ class V5PublicEvidenceTests(unittest.TestCase):
         self.assertEqual(data['audit']['missingFinals'],19)
         self.assertNotIn('private-player',json.dumps(data))
     def test_allows_only_aggregates_and_separate_cohort(self):
-        raw=sanitize(report())
-        payload=json.dumps(raw)
+        with patch("publish_v5_lab.datetime") as clock:
+            clock.now.return_value=datetime(2026,12,17,21,47,22,517541,tzinfo=timezone.utc)
+            raw=sanitize(report())
+        self.assertEqual(raw["generatedAt"],"2026-12-17T21:47:22.517541+00:00")
+        payload=json.dumps({k:v for k,v in raw.items() if k != "generatedAt"})
+        self.assertEqual(set(raw), {"schema","policy","researchOnly","generatedAt","through","playerGames","questions","days","minutesMAE","minutesBias","stats","selection","audit"})
+        for stat in raw["stats"]:
+            self.assertEqual(set(stat), {"stat","n","days","brier","statMAE"})
+        self.assertEqual(set(raw["audit"]), {"pending","rejectedProduction","missingFinals"})
         self.assertEqual(raw["policy"],"rotation-v5")
         self.assertEqual(raw["stats"][1]["stat"],"threes")
         for sensitive in ("PRIVATE",'"playerId"','"player_id"',"privateLine","private-player","22.5",'"line"'):
