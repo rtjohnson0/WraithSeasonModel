@@ -226,6 +226,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
  n.GameScript = e.GameScripts.Forecast(f)
  n.Ensemble = e.Ensemble[f.Stat].Forecast(f)
  n.LearnedMinutes = learnedMinutesShadow(f,e.LearnedMinutes)
+ n.SelectionEvidence=selectionEvidence(f,e.SelectionResults,at)
 		if !Valid(f) {
 			continue
 		}
