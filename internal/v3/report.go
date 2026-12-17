@@ -45,6 +45,9 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+ LiveProps *[]PublicPick `json:"liveProps,omitempty"`
+ LiveCombos *[]PublicPick `json:"liveCombos,omitempty"`
+ LiveAt string `json:"liveAt,omitempty"`
  EnsembleScores []EnsembleScore `json:"ensembleScores,omitempty"`
  GameScriptComparison *WorkloadComparison `json:"gameScriptComparison,omitempty"`
  GameScriptControl *WorkloadComparison `json:"gameScriptControl,omitempty"`
@@ -125,7 +128,8 @@ func ReportFor(dir, date string) (Report, error) {
 		next.Archive = &archive
 		old = next
 	}
-	return old, nil
+	if p,c,at,ok:=livePublicRows(dir,date,time.Now().UTC());ok{old.LiveProps=&p;old.LiveCombos=&c;old.LiveAt=at}
+ return old, nil
 }
 func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out := Report{Policy: Policy, Date: date, GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano), Props: []PublicPick{}, Combos: []PublicPick{}, Losses: map[string]int{}}

@@ -13,7 +13,9 @@ export function groupV3Rows(rows,games=[]){const indexed=new Map(games.map(g=>[S
 // Score eligibility is independent of results and legacy captured tier limits.
 // Frozen record scopes keep their original classifications, never backfilled.
 export function v3BoardRows(report,kind='props',scope='main',date='ALL'){
- return v3Rows(report,kind,'all',date).filter(r=>{
+ const live=kind==='combos'?report?.liveCombos:report?.liveProps
+ const rows=Array.isArray(live)&&date===report?.date?live:v3Rows(report,kind,'all',date)
+ return rows.filter(r=>{
   const s=wraithModelScore(r)?.value
   if(s==null)return false
   const main=r.entry.tier!=='CHECK'&&s+1e-9>=MAIN_SCORE_FLOOR
