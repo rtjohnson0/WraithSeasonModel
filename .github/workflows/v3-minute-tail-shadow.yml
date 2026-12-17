@@ -1,0 +1,22 @@
+name: V3 minute-tail research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 16 * * *'
+  pull_request:
+    paths: ['scripts/v3_minute_tail_shadow.py', '.github/workflows/v3-minute-tail-shadow.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/v3_minute_tail_shadow.py --test
+      - run: python3 scripts/v3_minute_tail_shadow.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-minute-tail-shadow
+          path: run_evidence/minute-tail/report.json
+          if-no-files-found: error
+          retention-days: 30
