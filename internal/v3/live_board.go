@@ -28,7 +28,7 @@ func livePublicRows(dir,date string,now time.Time)([]PublicPick,[]PublicPick,str
   tip,et:=time.Parse(time.RFC3339Nano,f.Tip);logged,el:=time.Parse(time.RFC3339Nano,f.LoggedAt)
   if f.Date!=date||!Valid(f)||et!=nil||el!=nil||logged.After(at)||!at.Before(tip)||seen[key(f)]{return nil,nil,"",false}
   seen[key(f)]=true
-  if !now.Before(tip){continue}
+  if !liveQuoteFresh(f,now){continue}
   p:=PublicPick{MarketOver:f.MarketOver,Blend:f.Blend,Next:f.Next,Selection:f.Selection,Upgrade:f.Upgrade,Analysis:AnalysisFor(f),Entry:f.Entry,Result:"PENDING",Reason:"Latest pregame refresh; not the frozen record",Variants:f.Variants,MatchupGames:f.Context.MatchupGames,TrainingN:f.TrainingN}
   if f.Next!=nil{p.Revision=f.Next.Policy;if f.Next.Production!=nil{p.Revision=f.Next.Production.Revision}}
   for k,c:=range f.Context.Counts{p.OpportunityGames[k]=c.Games}
