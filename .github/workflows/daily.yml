@@ -78,7 +78,16 @@ jobs:
         if: steps.mode.outputs.active == 'true'
         with:
           go-version-file: go.mod
-          cache: false # Standard-library-only module: no go.sum to hash.
+          cache: false # Explicit cache below supports standard-library-only module.
+
+      - name: Restore Go compilation cache
+        if: steps.mode.outputs.active == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/go-build
+          key: go-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('go.mod', '**/*.go') }}
+          restore-keys: |
+            go-build-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Check source and merge regression tests
         # Fast mode uses already-reviewed main and runs only the live data path.
