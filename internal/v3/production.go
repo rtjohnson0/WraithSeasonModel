@@ -307,7 +307,7 @@ func (e *Engine) productionRepair(f Forecast, p predictor.Pred, rBase, freshBase
 		before := p
 		switch choice.Method {
 		case "refit", "combined":
-			if rBase.Rate[k] <= 0 {
+			if !finite(rBase.Rate[k]) || rBase.Rate[k] <= 0 || !finite(freshBase.Rate[k]) || freshBase.Rate[k] <= 0 || !finite(freshBase.Alpha[k]) || freshBase.Alpha[k] < 0 {
 				continue
 			}
 			p.Rate[k] *= clamp(freshBase.Rate[k]/rBase.Rate[k], .8, 1.2)
@@ -337,7 +337,7 @@ func (e *Engine) productionRepair(f Forecast, p predictor.Pred, rBase, freshBase
 		default:
 			continue
 		}
-		if !finite(p.Rate[k]) || !finite(p.Alpha[k]) {
+		if !finite(p.Rate[k]) || p.Rate[k] < 0 || !finite(p.Alpha[k]) || p.Alpha[k] < 0 {
 			p = before
 			continue
 		}
