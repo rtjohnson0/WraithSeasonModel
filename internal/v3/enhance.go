@@ -91,6 +91,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			missCache[missKey] = misses
 		}
 		n.ReboundEnvironment = misses
+ n.ShotProfile=shotOpportunityProfile(e.Earlier[f.PlayerID],f.PlayerID,r.Row.G.TeamID,f.Date,at,p.Minutes)
 		baseM, baseFga, base3, baseN := earlierProfile(e.Earlier[f.PlayerID], f.Date)
 		matchedM, matchedFga, matched3, matchedN := earlierProfile(matching, f.Date)
 		for k, s := range data.Stats {
