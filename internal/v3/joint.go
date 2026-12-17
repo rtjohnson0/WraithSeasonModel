@@ -355,7 +355,15 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 			out[k] = TeamBudget{Team: k[1], Reason: "Conflicting pregame roster or workload snapshots; no joint adjustment applied"}
 			continue
 		}
-		out[k] = makeBudget(k[1], e.Learned.Before, rs, e.Earlier, wants[k])
+		b:=makeBudget(k[1], e.Learned.Before, rs, e.Earlier, wants[k])
+        if e.Competitive.Active && e.Competitive.Through<e.Learned.Before {
+            eligible,found:=true,false
+            for _,f:=range rows{
+                if f.GameID==k[0]&&teams[[2]int{f.GameID,f.PlayerID}]==k[1]{found=true;if !competitiveClose(f){eligible=false;break}}
+            }
+            if found&&eligible {if adjusted,ok:=competitiveBudget(b);ok{b=adjusted}}
+        }
+        out[k]=b
 	}
 	return out
 }
