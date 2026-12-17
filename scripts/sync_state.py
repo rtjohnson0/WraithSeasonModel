@@ -12,6 +12,7 @@ from datetime import datetime
 import subprocess
 import time
 from pathlib import Path
+from ledger_storage import pack as pack_ledgers, hydrate as hydrate_ledgers, shard_paths, is_shard
 
 STATE_FILES = [
  "v3_production.json", "v3_production_model.json", "v3_production_forecasts.jsonl", "v3_production_settled.jsonl",
@@ -205,11 +206,12 @@ def state_paths():
     names.update(str(p).replace(os.sep, '/') for p in Path('data/lines').glob('*.jsonl'))
     names.update(str(p).replace(os.sep, '/') for p in Path('data/quarter_games').glob('*.json'))
     names.update(p for p in git('ls-files', '-z', '--', 'data').stdout.split('\0') if is_input(p))
+    names.update(str(p).replace(os.sep, '/') for p in shard_paths())
     return sorted(names)
 
 
 def is_state(name):
-    return is_input(name) or name in {'data/' + x for x in STATE_FILES} or (
+    return is_shard(name) or is_input(name) or name in {'data/' + x for x in STATE_FILES} or (
         name.startswith('data/lines/') and name.endswith('.jsonl')) or (
         name.startswith('data/quarter_games/') and name.endswith('.json'))
 
@@ -263,7 +265,7 @@ def safe_push_error(stderr):
 
 
 def save_initial(message):
-    compact_guarded_ledgers()
+    pack_ledgers()
     check_blob_sizes(state_paths())
     paths = [p for p in state_paths() if Path(p).is_file()]
     for p in paths:
@@ -304,6 +306,8 @@ def sync(branch, message, attempts=5, delay=2):
         merge_head = Path(git('rev-parse', '--git-path', 'MERGE_HEAD').stdout.strip())
         try:
             conflicted = git('diff', '--name-only', '--diff-filter=U').stdout.splitlines()
+            if any(name in GUARDED_LEDGERS for name in conflicted):
+                raise RuntimeError('Concurrent legacy ledger migration; retry from latest main. Generated state remains in artifacts.')
             if any(not is_state(p) for p in conflicted):
                 raise RuntimeError('Source conflict needs review: ' + ', '.join(p for p in conflicted if not is_state(p)))
             if merged.returncode and not conflicted:
@@ -354,6 +358,7 @@ def sync(branch, message, attempts=5, delay=2):
                             git('add', '-f', '--', name)
                         elif blob(base, name) is not None:
                             git('rm', '-f', '--ignore-unmatch', '--', name)
+            check_blob_sizes(state_paths())
             if merge_head.exists():
                 git('commit', '-m', 'Merge upstream state and source updates' + (' [skip ci]' if '[skip ci]' in message else ''))
         except Exception:
@@ -363,6 +368,7 @@ def sync(branch, message, attempts=5, delay=2):
         # A normal push protects concurrent work. A rejection triggers a fresh merge next time.
         pushed = git('push', 'origin', f'HEAD:refs/heads/{branch}', check=False)
         if pushed.returncode == 0:
+            hydrate_ledgers()
             print('State synchronized with the remote branch.')
             return
         reason = safe_push_error(pushed.stderr)

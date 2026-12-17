@@ -1,0 +1,3 @@
+# Guarded ledger storage
+
+The guarded pick and settlement ledgers are partitioned by date under `data/ledger_shards/`. Run `python3 scripts/ledger_storage.py hydrate` after checkout before executing local model or research commands. The Daily state synchronization packs the working files back into shards before committing and hydrates after successful synchronization for export. Original rows and fields are retained. No history is discarded. Never commit reconstructed full-size ledgers. A conflicting concurrent legacy migration fails closed and retains the generated workflow artifact. A single daily shard is limited to 90 MiB; if that boundary is ever reached a finer partition will be required.
