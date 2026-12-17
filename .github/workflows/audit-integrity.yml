@@ -63,6 +63,9 @@ on:
       - 'site/src/v21-games.scss'
       - 'scripts/test_publish_v21_lab.py'
       - 'scripts/sync_state.py'
+      - 'scripts/test_sync_state.py'
+      - 'scripts/ledger_storage.py'
+      - 'scripts/test_ledger_storage.py'
       - 'site/src/V21Lab.jsx'
       - 'site/src/v21LabData.js'
       - 'site/src/v21LabData.test.js'
@@ -126,6 +129,8 @@ jobs:
       - name: Run synthetic audit tests (no customer data)
         run: |
           python3 -m unittest discover -s scripts -p 'test_*audit*.py' -v
+          python3 -m unittest discover -s scripts -p test_sync_state.py -v
+          python3 -m unittest discover -s scripts -p test_ledger_storage.py -v
           python3 -m unittest discover -s scripts -p test_auto_train_v3.py -v
           python3 -m unittest discover -s scripts -p test_v22_minutes_points.py -v
           python3 -m unittest discover -s scripts -p test_near_tip_minutes_context.py -v
