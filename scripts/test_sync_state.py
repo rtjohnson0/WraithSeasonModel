@@ -233,3 +233,37 @@ class PushDiagnosticsTests(unittest.TestCase):
             with patch("sync_state.MAX_GIT_BLOB", 5):
                 with self.assertRaisesRegex(RuntimeError, "blob limit"):
                     check_blob_sizes([p])
+
+class ShardedLedgerSyncTests(unittest.TestCase):
+    def test_migrate_and_sync_again_without_oversized_legacy_file(self):
+        from ledger_storage import hydrate
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            remote, bot = root/"remote.git", root/"bot"
+            run(root, "init", "--bare", str(remote))
+            run(root, "clone", str(remote), str(bot))
+            run(bot, "checkout", "-b", "main")
+            run(bot, "config", "user.email", "test@example.invalid")
+            run(bot, "config", "user.name", "Test")
+            (bot/"data").mkdir()
+            ledger = bot/"data/v2_guardedlog.jsonl"
+            ledger.write_text(line(1))
+            run(bot, "add", ".")
+            run(bot, "commit", "-m", "legacy history")
+            run(bot, "push", "-u", "origin", "main")
+            previous = Path.cwd()
+            try:
+                os.chdir(bot)
+                with ledger.open("a") as out:
+                    out.write(line(2))
+                sync("main", "partition", delay=0)
+                self.assertEqual(len(ledger.read_text().splitlines()), 2)
+                self.assertEqual(run(bot,"ls-files","--","data/v2_guardedlog.jsonl"), "")
+                self.assertIn("2026-11-10.jsonl", run(bot,"ls-files","--","data/ledger_shards"))
+                with ledger.open("a") as out:
+                    out.write(line(3))
+                sync("main", "append", delay=0)
+                self.assertEqual({json.loads(x)["player_id"] for x in ledger.read_text().splitlines()}, {1,2,3})
+                self.assertEqual(run(bot,"rev-parse","HEAD"),run(bot,"rev-parse","origin/main"))
+            finally:
+                os.chdir(previous)

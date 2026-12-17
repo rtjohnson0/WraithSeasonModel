@@ -9,4 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
       - run: python3 -m unittest discover -s scripts -p test_download_halftime_research.py

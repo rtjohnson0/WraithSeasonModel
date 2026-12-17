@@ -20,6 +20,8 @@ jobs:
       digest: ${{ steps.freeze.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -72,6 +74,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

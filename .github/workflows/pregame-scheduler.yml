@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
       - name: Check scheduler regression tests
         run: python3 -m unittest discover -s scripts -p test_pregame_scheduler.py
       - name: Decide whether a refresh is due

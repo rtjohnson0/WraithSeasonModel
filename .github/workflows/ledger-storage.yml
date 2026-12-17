@@ -1,0 +1,19 @@
+name: Ledger storage regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/ledger_storage.py'
+      - 'scripts/sync_state.py'
+      - 'scripts/test_ledger_storage.py'
+      - 'scripts/test_sync_state.py'
+      - '.github/workflows/ledger-storage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_ledger_storage.py
+      - run: python3 -m unittest discover -s scripts -p test_sync_state.py

@@ -50,6 +50,8 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
 
       # GitHub Pages remains the default for this public repository.
       # Protected delivery is available only when explicitly configured as whop.
