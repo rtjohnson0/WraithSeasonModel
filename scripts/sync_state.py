@@ -214,7 +214,57 @@ def is_state(name):
         name.startswith('data/quarter_games/') and name.endswith('.json'))
 
 
+MAX_GIT_BLOB = 100 * 1024 * 1024
+GUARDED_LEDGERS = ("data/v2_guardedlog.jsonl", "data/v2_guardedsettled.jsonl")
+
+
+def compact_guarded_ledgers():
+    """Lossless JSON whitespace compaction; preserve every row and field."""
+    for name in GUARDED_LEDGERS:
+        path = Path(name)
+        if not path.is_file() or path.stat().st_size < 85 * 1024 * 1024:
+            continue
+        tmp = path.with_suffix(".compact.tmp")
+        try:
+            with path.open(encoding="utf-8") as src, tmp.open("w", encoding="utf-8") as dst:
+                for line in src:
+                    if line.strip():
+                        dst.write(json.dumps(json.loads(line), ensure_ascii=False, separators=(",", ":")) + "\n")
+            if tmp.stat().st_size < path.stat().st_size:
+                tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+def check_blob_sizes(paths):
+    oversized = [(str(p), Path(p).stat().st_size) for p in paths
+                 if Path(p).is_file() and Path(p).stat().st_size >= MAX_GIT_BLOB]
+    if oversized:
+        raise RuntimeError("GitHub blob limit reached; generated state retained in artifacts: "
+                           + ", ".join(f"{p} ({n} bytes)" for p, n in oversized))
+
+
+def safe_push_error(stderr):
+    # Never echo credentials or remote URLs. Keep only known diagnostic categories.
+    lower = stderr.lower()
+    for needle, label in (("gh001", "GitHub GH001 large file rejection"),
+                          ("gh013", "GitHub GH013 repository rules rejection"),
+                          ("gh006", "GitHub GH006 protected branch rejection"),
+                          ("non-fast-forward", "non-fast-forward"),
+                          ("fetch first", "remote advanced"),
+                          ("permission", "permission denied"),
+                          ("403", "HTTP 403"),
+                          ("502", "HTTP 502"),
+                          ("503", "HTTP 503"),
+                          ("large files", "large file rejection")):
+        if needle in lower:
+            return label
+    return "unclassified remote rejection"
+
+
 def save_initial(message):
+    compact_guarded_ledgers()
+    check_blob_sizes(state_paths())
     paths = [p for p in state_paths() if Path(p).is_file()]
     for p in paths:
         # Stage existing paths one at a time; one absent optional file cannot skip the whole batch.
@@ -315,7 +365,12 @@ def sync(branch, message, attempts=5, delay=2):
         if pushed.returncode == 0:
             print('State synchronized with the remote branch.')
             return
-        print(f'Push attempt {attempt + 1} rejected; fetching the latest branch before retrying.')
+        reason = safe_push_error(pushed.stderr)
+        print(f'Push attempt {attempt + 1} rejected: {reason}', flush=True)
+        if reason in {"GitHub GH001 large file rejection", "large file rejection",
+                      "GitHub GH013 repository rules rejection", "GitHub GH006 protected branch rejection",
+                      "permission denied", "HTTP 403"}:
+            raise RuntimeError("Permanent push rejection: " + reason + "; generated artifacts retained.")
         if attempt + 1 < attempts:
             time.sleep(delay)
     raise RuntimeError('Could not push after retries; local commits and workflow artifacts retain the generated state.')
