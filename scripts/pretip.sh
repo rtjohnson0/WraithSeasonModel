@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Quick refresh close to tip-off (no retrain): newest lines and injuries, then picks.
+# Quick refresh close to tip-off: settle verified finals, refresh gated V3 recipe, then newest lines and injuries.
 set -euo pipefail
 python3 scripts/calibrate_games.py
 YEAR=$(date +%Y); MONTH=$(date +%m)
 if [ "$((10#$MONTH))" -ge 8 ]; then SEASON=$YEAR; else SEASON=$((YEAR-1)); fi
 go run ./cmd/pull context -seasons "$SEASON" -feeds passing,rebounding -recentonly -maxminutes 1 || echo "Tracking refresh incomplete"
+echo "== settle verified earlier finals before fitting V3 =="
+go run ./cmd/v3 -settle || echo "V3 settlement unavailable; previous evidence retained"
 echo "== refresh validated V3 production recipe =="
 python3 scripts/auto_train_v3.py --timeout 90
 go run ./cmd/pull snapshot
