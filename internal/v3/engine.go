@@ -28,6 +28,7 @@ type Engine struct {
  GameScripts ScriptFit
  Competitive CompetitiveMinutes
  HeadToHead map[string]HeadToHeadGate
+ StrengthGames []StrengthGame
  LearnedMinutes minutesfit.Model
 	MinuteRisk MinuteRiskModel
 	Correlation combo.Corr
@@ -180,7 +181,7 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
  fmt.Printf("Learned minutes shadow: %s / %d player-games / %d dates / active=%t\n",minutesRev,minutesModel.N,minutesModel.Days,len(minutesModel.Coef)>0)
  scripts:=fitGameScripts(graded,available,date,at,minutesRev)
  fmt.Printf("Game scripts: %d verified games in %s history\n",scripts.Games,minutesRev)
- return &Engine{Ensemble:fitEnsembles(graded,date,at,minutesRev),GameScripts:scripts,Competitive:fitCompetitiveMinutes(graded,date,at,minutesRev),HeadToHead:fitHeadToHead(graded,earlier,date,at,minutesRev),LearnedMinutes:minutesModel,MinuteRisk:fitMinuteRisk(graded,date,at),Correlation: combo.Load(filepath.Join(dir, "combocorr.json")), Production: plan, Fresh: fresh, PropCal: ownCal, Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
+ return &Engine{Ensemble:fitEnsembles(graded,date,at,minutesRev),GameScripts:scripts,StrengthGames:strengthGames(available),Competitive:fitCompetitiveMinutes(graded,date,at,minutesRev),HeadToHead:fitHeadToHead(graded,earlier,date,at,minutesRev),LearnedMinutes:minutesModel,MinuteRisk:fitMinuteRisk(graded,date,at),Correlation: combo.Load(filepath.Join(dir, "combocorr.json")), Production: plan, Fresh: fresh, PropCal: ownCal, Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
 func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
 	var q model.Probs
