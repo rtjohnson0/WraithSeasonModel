@@ -168,7 +168,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			}
 		}
 		f.Next = n
-		f.Distributions = copyPredictions(original.Distributions)
+		p=applyContext(f,p,e.ContextGates)
+        f.Distributions = copyPredictions(original.Distributions)
 		f.Distributions["full"] = p
 		f.Variants = map[string]float64{}
 		n.RawOver, _ = forecastRaw(f, p)
