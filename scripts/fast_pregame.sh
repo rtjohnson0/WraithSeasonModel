@@ -6,6 +6,9 @@
 # Fresh injuries, prices and lines remain mandatory for a valid pick update.
 set -euo pipefail
 export PYTHONUTF8=1
+source "$(dirname "${BASH_SOURCE[0]}")/stage_timing.sh"
+export STAGE_TIMING_FILE=run_evidence/runtime/fast.tsv
+stage_timing_init
 
 year=$(date +%Y)
 month=$((10#$(date +%m)))
@@ -24,15 +27,15 @@ test -s data/calibration.json || { echo "Missing calibration; run the full Daily
 echo "== FAST: grade V2 singles and combos from cached final box scores =="
 # No download/backfill: reconcile only complete, identity-checked full-game finals.
 # Run before the empty-slate exit so yesterday's combos still get graded off-night.
-go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retained"
-go run ./cmd/v3 -settle || echo "V3 settlement unavailable; record remains pending"
-go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
+timed_stage go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retained"
+timed_stage go run ./cmd/v3 -settle || echo "V3 settlement unavailable; record remains pending"
+timed_stage go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
 
 echo "== FAST: refresh independent V3 recipe (cached when inputs match) =="
-python3 scripts/auto_train_v3.py --timeout 90
+timed_stage python3 scripts/auto_train_v3.py --timeout 90
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
-timeout 360s go run ./cmd/pull snapshot
+timed_stage timeout 360s go run ./cmd/pull snapshot
 
 # Off-night: a legitimately empty game slate does not require a fake injury
 # receipt. Do not generate/overwrite a new predictions board in that case.
@@ -45,27 +48,27 @@ fi
 # Complete current BDL injuries for ALL scheduled teams are mandatory.
 # This check fails closed if the API was throttled, the report is older than
 # 30 minutes, or the schedule lacks a home/away team. Never reuse yesterday's.
-python3 scripts/verify_pregame_injuries.py
+timed_stage python3 scripts/verify_pregame_injuries.py
 
 echo "== FAST: latest projected lineups (bounded; missing context remains unknown) =="
-timeout 90s go run ./cmd/pull context -live || echo "Projected lineups unavailable; only verified earlier context is usable"
+timed_stage timeout 90s go run ./cmd/pull context -live || echo "Projected lineups unavailable; only verified earlier context is usable"
 
 echo "== FAST: extra sportsbook quotes (bounded, optional) =="
-timeout 90s go run ./cmd/sgo snapshot || echo "Supplemental quotes unavailable; primary freshly collected odds remain"
+timed_stage timeout 90s go run ./cmd/sgo snapshot || echo "Supplemental quotes unavailable; primary freshly collected odds remain"
 
 echo "== FAST: generate current player props, combos and V2 =="
 # The predictor validates quote capture freshness; missing/stale quotes fail closed.
 # Skip only research-only alternative scenario simulations. Same quotes, rotations, primary and V5 probabilities.
-python3 scripts/verify_pregame_injuries.py
-timeout 540s go run ./cmd/predict -rotationpolicy "$policy" -fastdetails
+timed_stage python3 scripts/verify_pregame_injuries.py
+timed_stage timeout 540s go run ./cmd/predict -rotationpolicy "$policy" -fastdetails
 
 echo "== FAST: refresh live moneyline, spread and totals =="
 # Player projections can take longer than the 30-minute quote window.
 # Refresh ONLY whole-game odds immediately before game model evaluation.
-timeout 120s go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; game markets stay empty rather than using stale prices"
-go run ./cmd/games
-timeout 120s go run ./cmd/gamepace -fast || echo "V2 game model unavailable; no retired forecast substituted"
+timed_stage timeout 120s go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; game markets stay empty rather than using stale prices"
+timed_stage go run ./cmd/games
+timed_stage timeout 120s go run ./cmd/gamepace -fast || echo "V2 game model unavailable; no retired forecast substituted"
 
-go run ./cmd/v3 || echo "V3 game capture unavailable; V2 remains active"
+timed_stage go run ./cmd/v3 || echo "V3 game capture unavailable; V2 remains active"
 
 echo "== FAST: current boards generated; V2 weights and historical quotes preserved =="
