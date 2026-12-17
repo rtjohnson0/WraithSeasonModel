@@ -48,6 +48,9 @@ def bucket(x):
     e=(x.get("next") or {}).get("reboundEnvironment") or {}
     return "environment-covered" if e.get("available") else "environment-missing"
 
+def finite(x):
+    return type(x) in (int,float) and math.isfinite(x)
+
 def analyze(rows):
     groups=defaultdict(list)
     for x in rows:
@@ -56,14 +59,22 @@ def analyze(rows):
     out={}
     for k,g in groups.items():
         d=summary(g)
-        errors=[x["grade"]["actual"]-x["proj_mean"] for x in g if isinstance(x.get("proj_mean"),(int,float))]
+        errors=[x["grade"]["actual"]-x["proj_mean"] for x in g if finite(x.get("proj_mean")) and finite(x["grade"].get("actual"))]
         d["meanResidual"]=sum(errors)/len(errors) if errors else None
-        rates=[x["grade"]["actual"]/x["actualMinutes"]-x["proj_mean"]/x["proj_min"] for x in g if x.get("actualMinutes",0) and x.get("proj_min",0)]
+        rates=[x["grade"]["actual"]/x["actualMinutes"]-x["proj_mean"]/x["proj_min"] for x in g if finite(x.get("actualMinutes")) and 0<x["actualMinutes"]<=70 and finite(x.get("proj_min")) and 0<x["proj_min"]<=48 and finite(x.get("proj_mean")) and finite(x["grade"].get("actual"))]
+        d["meanResidualN"]=len(errors)
+        d["perMinuteResidualN"]=len(rates)
         d["perMinuteResidual"]=sum(rates)/len(rates) if rates else None
         out[k]=d
     return {"policy":"diagnostic only","groups":out}
 
 class Tests(unittest.TestCase):
+    def test_missing_projection_not_counted(self):
+        x=dict(stat="rebounds",side="OVER",prob=.7,date="2026-12-16",actualMinutes=30,proj_min=32,grade={"actual":5,"result":"LOSS"})
+        g=analyze([x])["groups"]["all"]
+        self.assertEqual(g["perMinuteResidualN"],0)
+        self.assertIsNone(g["meanResidual"])
+
     def test_missing_not_covered(self):
         self.assertEqual(bucket({"next":{}}),"environment-missing")
 
