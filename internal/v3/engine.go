@@ -344,6 +344,7 @@ func Rank(rows []Forecast) {
 			continue
 		}
 		r.Tier = "LEAN"
+        if r.Next!=nil && r.Next.SelectionEvidence!=nil {e:=r.Next.SelectionEvidence;if e.Support>=100&&e.Dates>=7&&!e.Eligible{continue}}
 		if score := ModelScore(*r); finite(score) && score+1e-9 >= MainScoreFloor {
 			r.Tier = "PAPER"
 		}

@@ -18,7 +18,9 @@ export function v3BoardRows(report,kind='props',scope='main',date='ALL'){
  return rows.filter(r=>{
   const s=wraithModelScore(r)?.value
   if(s==null)return false
-  const main=r.entry.tier!=='CHECK'&&s+1e-9>=MAIN_SCORE_FLOOR
+  const evidence=r.next?.selectionEvidence
+  const rejected=evidence?.support>=100&&evidence?.dates>=7&&evidence?.eligible===false
+  const main=r.entry.tier!=='CHECK'&&!rejected&&s+1e-9>=MAIN_SCORE_FLOOR
   return scope==='main'?main:!main&&s+1e-9>=LEAN_SCORE_FLOOR
  }).sort(compareV3Strength)
 }
