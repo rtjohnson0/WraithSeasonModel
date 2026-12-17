@@ -9,6 +9,7 @@ import (
 	"propsmodel/internal/replay"
 	"propsmodel/internal/rotation"
 	"sort"
+ "strings"
 	"time"
 )
 
@@ -320,6 +321,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 	rosters := map[[2]int][]rotation.Replacement{}
 	teams := map[[2]int]int{}
 	bad := map[[2]int]bool{}
+ opponents:=map[[2]int]int{}
 	for _, r := range records {
 		at, er := time.Parse(time.RFC3339Nano, r.At)
 		if er != nil || at.After(e.at) || r.Rotation == nil || r.Rotation.Policy != rotation.GuardedPolicy {
@@ -327,6 +329,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 		}
 		k := [2]int{r.Row.G.GameID, r.Row.G.TeamID}
 		teams[[2]int{r.Row.G.GameID, r.Row.G.PlayerID}] = r.Row.G.TeamID
+        opp:=opponentID(r.Row.G);if old:=opponents[k];old!=0&&old!=opp{bad[k]=true};opponents[k]=opp
 		roster := r.Rotation.TeamRotation
 		if len(roster) == 0 {
 			roster = r.Rotation.OwnReplacements
@@ -363,6 +366,9 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
                 if f.GameID==k[0]&&teams[[2]int{f.GameID,f.PlayerID}]==k[1]{found=true;if !competitiveClose(f){eligible=false;break}}
             }
             if found&&eligible {if adjusted,ok:=competitiveBudget(b);ok{b=adjusted}}
+        }
+        if e.MatchupMinutes.Active && opponents[k]>0 && !strings.Contains(b.Reason,"competitive workload transfer") {
+            if adjusted,ok:=matchupMinutesBudget(b,matchupDeltas(b,e.Earlier,opponents[k],e.Learned.Before,e.at));ok{b=adjusted}
         }
         out[k]=b
 	}

@@ -47,6 +47,10 @@ func competitiveBudget(b TeamBudget) (TeamBudget,bool) {
  return out,true
 }
 
+// Team history can identify a rotation that does not shorten in close games.
+// Used as a conservative eligibility check, never to boost the existing cap.
+func competitiveTeamSupported(p RotationProfile,ok bool)bool{return !ok||p.CloseCoreMinutes>=p.WideCoreMinutes}
+
 func competitiveClose(f Forecast) bool {
  b,ok:=scriptSpread(f)
  return ok&&b==0&&len(f.Context.Features)==len(FeatureNames)&&f.Context.Features[7]==0&&f.Context.Features[8]==0&&f.Context.Features[9]==0
