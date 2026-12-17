@@ -11,3 +11,10 @@ class DigestTest(unittest.TestCase):
         with zipfile.ZipFile(b,"w") as z:z.writestr("report.json",'{"scores":[]}')
         self.assertEqual(artifact_bytes(b.getvalue(),"report.json")[1],{"scores":[]})
         with self.assertRaises(ValueError):artifact_bytes(b.getvalue(),"wrong.json")
+
+    def test_new_shadow_sources(self):
+        from research_digest import SOURCES
+        for key in ('minuteTail','correlationSelection','reboundOpportunity','threeZero','dailyLoss'):
+            workflow, artifact, basename = SOURCES[key]
+            self.assertEqual(workflow, artifact + '.yml')
+            self.assertEqual(basename, 'report.json')
