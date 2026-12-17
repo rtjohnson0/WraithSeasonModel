@@ -7,6 +7,11 @@ import hashlib,io,json,os,subprocess,zipfile
 from pathlib import Path
 
 SOURCES={
+ "minuteTail":("v3-minute-tail-shadow.yml","v3-minute-tail-shadow","report.json"),
+ "correlationSelection":("v3-correlation-selection-shadow.yml","v3-correlation-selection-shadow","report.json"),
+ "reboundOpportunity":("v3-rebound-opportunity-shadow.yml","v3-rebound-opportunity-shadow","report.json"),
+ "threeZero":("v3-three-zero-shadow.yml","v3-three-zero-shadow","report.json"),
+ "dailyLoss":("v3-daily-loss-shadow.yml","v3-daily-loss-shadow","report.json"),
  "pregameProbability":("v3-challenger-gate.yml","v3-probability-readiness","report.json"),
  "coverage":("v3-research-coverage.yml","v3-research-coverage","report.json"),
  "freshness":("v3-model-freshness.yml","v3-model-freshness","report.json"),
