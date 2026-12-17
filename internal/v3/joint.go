@@ -369,12 +369,16 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 			continue
 		}
 		b:=makeBudget(k[1], e.Learned.Before, rs, e.Earlier, wants[k])
-        if e.Competitive.Active && e.Competitive.Through<e.Learned.Before {
+        if e.RotationGate.Active || (e.Competitive.Active && e.Competitive.Through<e.Learned.Before) {
             eligible,found:=true,false
             for _,f:=range rows{
                 if f.GameID==k[0]&&teams[[2]int{f.GameID,f.PlayerID}]==k[1]{found=true;if !competitiveClose(f){eligible=false;break}}
             }
-            if found&&eligible {if adjusted,ok:=competitiveBudget(b);ok{b=adjusted}}
+            if found&&eligible {
+                applied:=false
+                if e.RotationGate.Active {if profile,ok:=rotationProfile(e.RotationSamples,k[1],e.Learned.Before,e.at);ok{if adjusted,ok:=teamRotationBudget(b,profile,true);ok{b=adjusted;applied=true}}}
+                if !applied&&e.Competitive.Active&&e.Competitive.Through<e.Learned.Before {if adjusted,ok:=competitiveBudget(b);ok{b=adjusted}}
+            }
         }
         if e.MatchupMinutes.Active && opponents[k]>0 && !strings.Contains(b.Reason,"competitive workload transfer") {
             if adjusted,ok:=matchupMinutesBudget(b,matchupDeltas(b,e.Earlier,opponents[k],e.Learned.Before,e.at));ok{b=adjusted}
