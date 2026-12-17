@@ -29,3 +29,14 @@ test('curation ignores results and preserves independent record totals',()=>{
 })
 
 test('frozen main-paper records do not expand when a legacy lean qualifies by current score',()=>{const r={props:[row(1,.65,'PAPER'),row(2,.64,'LEAN'),row(3,.63,'LEAN')]};assert.equal(v3BoardRows(r).length,3);assert.equal(v3Rows(r,'props','main').length,1)})
+
+test('supported negative selection evidence demotes without changing frozen records',()=>{
+ const blocked=row(1,.70,'LEAN'),sparse=row(2,.68,'LEAN'),supported=row(3,.65,'PAPER')
+ blocked.next={selectionEvidence:{support:150,dates:8,eligible:false}}
+ sparse.next={selectionEvidence:{support:12,dates:3,eligible:false}}
+ supported.next={selectionEvidence:{support:150,dates:8,eligible:true}}
+ const report={props:[blocked,sparse,supported]}
+ assert.deepEqual(v3BoardRows(report,'props','main').map(r=>r.entry.player_id),[2,3])
+ assert.deepEqual(v3BoardRows(report,'props','leans').map(r=>r.entry.player_id),[1])
+ assert.equal(v3Rows(report,'props','main').length,1)
+})
