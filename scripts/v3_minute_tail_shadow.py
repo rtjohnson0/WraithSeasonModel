@@ -49,7 +49,7 @@ def risk(x,history):
     seen={}
     for r in history:
         m=r.get("actualMinutes"); p=r.get("proj_min")
-        if not isinstance(m,(int,float)) or not isinstance(p,(int,float)) or not 0<m<=70 or not 0<p<=48:continue
+        if type(m) not in (int,float) or type(p) not in (int,float) or not 0<m<=70 or not 0<p<=48:continue
         if abs(p-x["proj_min"])>6:continue
         seen.setdefault((r["date"],r["game_id"],r["player_id"]),m-p)
     if len(seen)<80 or len({k[0] for k in seen})<7:return None
@@ -58,13 +58,18 @@ def risk(x,history):
 def analyze(rows):
     groups=defaultdict(list)
     for x in rows:
-        if not isinstance(x.get("proj_min"),(int,float)) or x["proj_min"]<=0:continue
+        if type(x.get("proj_min")) not in (int,float) or not 0<x["proj_min"]<=48:continue
+        if x.get("side") not in ("OVER","UNDER"):continue
         q=risk(x,prior(rows,x))
         groups["all"].append(x)
         groups["insufficient" if q is None else "risk>=30%" if q>=.3 else "risk<30%"].append(x)
     return {"policy":"shadow only; no promotion","groups":{k:summary(v) for k,v in groups.items()}}
 
 class Tests(unittest.TestCase):
+    def test_invalid_projection(self):
+        for p in (True,float("nan"),49,-1,None):
+            self.assertEqual(analyze([{"proj_min":p,"side":"OVER"}])["groups"],{})
+
     def test_no_early_support(self):
         self.assertIsNone(risk({"proj_min":30,"side":"OVER"},[]))
 
