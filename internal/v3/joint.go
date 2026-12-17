@@ -60,6 +60,7 @@ type NextEvidence struct {
  OpportunityDistribution *OpportunityDistribution `json:"opportunityDistribution,omitempty"`
  ShotProfile *ShotOpportunityProfile `json:"shotProfile,omitempty"`
  SimilarOpponents *SimilarOpponentHistory `json:"similarOpponents,omitempty"`
+ PlayerVolatility *PlayerVolatility `json:"playerVolatility,omitempty"`
  SimilarLineup *LineupSimilarity `json:"similarLineup,omitempty"`
  HeadToHead *HeadToHeadEvidence `json:"headToHead,omitempty"`
  Ensemble *EnsembleEvidence `json:"ensemble,omitempty"`
