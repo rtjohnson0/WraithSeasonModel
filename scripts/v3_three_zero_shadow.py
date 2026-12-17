@@ -54,11 +54,20 @@ def analyze(rows):
     for x in rows:
         if x["stat"]=="threes" and x["line"]==.5:
             p=x["prob"] if x["side"]=="UNDER" else 1-x["prob"]
-            y=int(x["grade"]["actual"]==0)
+            actual=x["grade"].get("actual")
+            if type(actual) not in (int,float) or not math.isfinite(actual) or actual<0 or actual%1:continue
+            if x["side"] not in ("UNDER","OVER"):continue
+            y=int(actual==0)
             zero.append((p,y))
     return {"policy":"exact half-point zero-event calibration audit","groups":out,"zeroEvent":{"n":len(zero),"forecast":sum(p for p,y in zero)/len(zero) if zero else None,"actual":sum(y for p,y in zero)/len(zero) if zero else None,"brier":sum((p-y)**2 for p,y in zero)/len(zero) if zero else None}}
 
 class Tests(unittest.TestCase):
+    def test_zero_requires_valid_actual(self):
+        x=dict(stat="threes",side="UNDER",line=.5,prob=.7,date="2026-12-16",grade={"result":"WIN","actual":None})
+        self.assertEqual(analyze([x])["zeroEvent"]["n"],0)
+        x["grade"]["actual"]=0
+        self.assertEqual(analyze([x])["zeroEvent"]["actual"],1)
+
     def test_empty(self):
         self.assertEqual(analyze([])["zeroEvent"]["n"],0)
 
