@@ -4,10 +4,15 @@ def gate(doc):
     rows=[]
     for s in doc.get("probabilityScores",[]):
         reasons=[]
-        if s.get("Resolved",0)<300 or s.get("Dates",0)<14:reasons.append("insufficient forward sample")
-        if any(not isinstance(s.get(k),(int,float)) or not math.isfinite(s[k]) for k in ("MarketLoss","ModelLoss","ModelBrier","MarketBrier")):reasons.append("missing or invalid scores")
+        counts=[s.get(k) for k in ("Resolved","Dates","Captured")]
+        valid_counts=all(type(n) is int and n>=0 for n in counts)
+        if not valid_counts or (valid_counts and (counts[0]>counts[2] or counts[1]>counts[0])):
+            reasons.append("invalid sample counts")
+            valid_counts=False
+        if not valid_counts or counts[0]<300 or counts[1]<14:reasons.append("insufficient forward sample")
+        if any(type(s.get(k)) not in (int,float) or not math.isfinite(s[k]) or s[k]<0 for k in ("MarketLoss","ModelLoss","ModelBrier","MarketBrier")):reasons.append("missing or invalid scores")
         elif s["MarketLoss"]-s["ModelLoss"]<.001 or s["ModelBrier"]>s["MarketBrier"]:reasons.append("market comparison failed")
-        if s.get("Captured",0)<=0 or s.get("Resolved",0)/s["Captured"]<.7:reasons.append("insufficient resolved coverage")
+        if not valid_counts or counts[2]<=0 or counts[0]/counts[2]<.7:reasons.append("insufficient resolved coverage")
         rows.append(dict(scope=s.get("Scope"),readyForReview=not reasons,reasons=reasons))
     return dict(policy="live-readiness-v1",scores=rows,publicEnabled=False,note="Review only; requires prospective receipts, independent selection testing and provider verification.")
 def main():
