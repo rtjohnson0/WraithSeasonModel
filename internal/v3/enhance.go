@@ -169,6 +169,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		}
 		f.Next = n
 		prepareVolatility(f,p,e.Earlier[f.PlayerID],r.Row.G.TeamID,at)
+        prepareContextScript(f,p,e.GameScripts,at)
         p=applyContext(f,p,e.ContextGates)
         f.Distributions = copyPredictions(original.Distributions)
 		f.Distributions["full"] = p

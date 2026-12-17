@@ -68,6 +68,7 @@ func contextMethod(name string,f Forecast,p predictor.Pred)(ContextTrial,bool){
  case "shots":return shotContextTrial(f,p)
  case "rebound-assist":return countContextTrial(f,p)
  case "volatility":return volatilityContextTrial(f,p)
+ case "script":return scriptContextTrial(f,p)
  }
  return ContextTrial{},false
 }
