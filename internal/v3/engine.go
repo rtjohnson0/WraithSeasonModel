@@ -7,6 +7,7 @@ import (
 	"propsmodel/internal/bets"
 	"propsmodel/internal/combo"
 	"propsmodel/internal/data"
+ "propsmodel/internal/gamepace"
 	"propsmodel/internal/feat"
 	matchupctx "propsmodel/internal/matchup"
 	"propsmodel/internal/model"
@@ -29,6 +30,7 @@ type Engine struct {
  Competitive CompetitiveMinutes
  HeadToHead map[string]HeadToHeadGate
  StrengthGames []StrengthGame
+ OpponentProfiles map[int]opponentProfile
  LineupHistory map[lineupKey]lineupGame
  MatchupMinutes MatchupMinutesGate
  LearnedMinutes minutesfit.Model
@@ -186,7 +188,8 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
  competitive:=fitCompetitiveMinutes(graded,date,at,minutesRev)
  headToHead:=fitHeadToHead(graded,earlier,date,at,minutesRev)
  if err:=writeContextGateReceipt(dir,date,at,minutesRev,competitive,headToHead);err!=nil{fmt.Printf("Context receipt unavailable: %v\n",err)}
- return &Engine{Ensemble:fitEnsembles(graded,date,at,minutesRev),GameScripts:scripts,StrengthGames:strengthGames(available),LineupHistory:lineupHistory(available),Competitive:competitive,HeadToHead:headToHead,MatchupMinutes:fitMatchupMinutes(graded,earlier,date,at,minutesRev),LearnedMinutes:minutesModel,MinuteRisk:fitMinuteRisk(graded,date,at),Correlation: combo.Load(filepath.Join(dir, "combocorr.json")), Production: plan, Fresh: fresh, PropCal: ownCal, Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
+ profileGames,_:=gamepace.Build(available)
+ return &Engine{Ensemble:fitEnsembles(graded,date,at,minutesRev),GameScripts:scripts,StrengthGames:strengthGames(available),OpponentProfiles:opponentProfiles(profileGames,date,at),LineupHistory:lineupHistory(available),Competitive:competitive,HeadToHead:headToHead,MatchupMinutes:fitMatchupMinutes(graded,earlier,date,at,minutesRev),LearnedMinutes:minutesModel,MinuteRisk:fitMinuteRisk(graded,date,at),Correlation: combo.Load(filepath.Join(dir, "combocorr.json")), Production: plan, Fresh: fresh, PropCal: ownCal, Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
 func price(p predictor.Pred, s data.Stat, line, market, blend float64, game, player int) (float64, error) {
 	var q model.Probs
