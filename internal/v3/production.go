@@ -386,6 +386,7 @@ func validProduction(f Forecast) bool {
 		}
 	}
 	full := f.Distributions["full"]
+ if n.ContextActivation!=nil{full=n.ContextActivation.Before}
 	if c := p.BeforeRepair; c != nil {
 		if !finite(c.Over) || c.Over <= 0 || c.Over >= 1 || c.Calibration.Stat != f.Stat ||
 			c.Calibration.Through >= f.Date || c.Calibration.Source == HistoricalSource {

@@ -57,6 +57,8 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+ ContextTrials map[string]ContextTrial `json:"contextTrials,omitempty"`
+ ContextActivation *ContextActivation `json:"contextActivation,omitempty"`
  SelectionEvidence *SelectionEvidence `json:"selectionEvidence,omitempty"`
  OpportunityDistribution *OpportunityDistribution `json:"opportunityDistribution,omitempty"`
  ShotProfile *ShotOpportunityProfile `json:"shotProfile,omitempty"`
