@@ -62,6 +62,7 @@ type NextEvidence struct {
  SimilarLineup *LineupSimilarity `json:"similarLineup,omitempty"`
  HeadToHead *HeadToHeadEvidence `json:"headToHead,omitempty"`
  Ensemble *EnsembleEvidence `json:"ensemble,omitempty"`
+ UnifiedScript *UnifiedScript `json:"unifiedScript,omitempty"`
  GameScript *ScriptEvidence `json:"gameScript,omitempty"`
  LearnedTeam *LearnedTeamShadow `json:"learnedTeam,omitempty"`
  LearnedMinutes *LearnedMinutesEvidence `json:"learnedMinutes,omitempty"`

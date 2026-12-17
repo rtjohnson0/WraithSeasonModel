@@ -28,6 +28,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 	}
 	out := []Forecast{}
 	missCache := map[[2]int]MissEnvironment{}
+ scriptProfiles:=map[int]RotationProfile{}
+ scriptProfileKnown:=map[int]bool{}
 	for _, original := range rows {
 		f := original
 		r, ok := source[f.SourceID]
@@ -223,6 +225,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		n.StarterWorkload = buildStarterWorkload(f, e.Earlier[f.PlayerID], r.Row.G.TeamID, r.Rotation, at)
 		n.MinuteRisk = e.MinuteRisk.Forecast(f)
  n.GameScript = e.GameScripts.Forecast(f)
+ if n.GameScript!=nil {team:=r.Row.G.TeamID;if !scriptProfileKnown[team]{profile,_:=teamScriptProfile(e.Earlier,team,f.Date,at);scriptProfiles[team]=profile;scriptProfileKnown[team]=true};n.UnifiedScript=unifiedScript(f,scriptProfiles[team])}
  n.Ensemble = e.Ensemble[f.Stat].Forecast(f)
  n.LearnedMinutes = learnedMinutesShadow(f,e.LearnedMinutes)
 		if !Valid(f) {
