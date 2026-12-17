@@ -15,6 +15,7 @@ from pathlib import Path
 from ledger_storage import pack as pack_ledgers, hydrate as hydrate_ledgers, shard_paths, is_shard
 
 STATE_FILES = [
+ "v3_live_board.json",
  "v3_production.json", "v3_production_model.json", "v3_production_forecasts.jsonl", "v3_production_settled.jsonl",
  "v3_forecasts.jsonl", "v3_settled.jsonl", "v3_joint_forecasts.jsonl", "v3_joint_settled.jsonl", "v3_gamepicklog.jsonl", "v3_gamesettled.jsonl", "v3_gameboard.json",
  "gamechallenger.json", "gamepace_picklog.jsonl", "gamepace_settled.jsonl",
