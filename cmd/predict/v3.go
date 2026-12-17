@@ -110,5 +110,6 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 	if e != nil {
 		return n, skipped, fmt.Errorf("V3 capture: %w", e)
 	}
-	return n, skipped, nil
+	if len(ready)>0 {if e:=v3.SaveLiveBoard(dir,records[0].Date,ready,time.Now().UTC());e!=nil{return n,skipped,e}}
+ return n, skipped, nil
 }
