@@ -68,7 +68,7 @@ def restore_bytes(path, content):
 
 
 def train(data=Path("data"), evidence=Path("run_evidence/v3-training"),
-          timeout=300, runner=invoke, now=None):
+          timeout=300, runner=invoke, now=None, reuse_verified=False):
     data, evidence = Path(data), Path(evidence)
     evidence.mkdir(parents=True, exist_ok=True)
     now = now or datetime.now(timezone.utc)
@@ -90,8 +90,12 @@ def train(data=Path("data"), evidence=Path("run_evidence/v3-training"),
         prior_ok, _ = runner([*args, "-status"], min(timeout, 60))
         if prior_ok and all(p.read_bytes() == b for p,b in zip(pair,snapshot)):
             saved = snapshot
-    success, reason = runner([*args, "-refresh", "-candidate-out", str(candidate)], timeout)
-    verified, verify_reason = runner([*args, "-status"], min(timeout, 60))
+    if reuse_verified and saved is not None:
+        success, reason = True, "verified_same_day_reuse"
+        verified, verify_reason = True, "ok"
+    else:
+        success, reason = runner([*args, "-refresh", "-candidate-out", str(candidate)], timeout)
+        verified, verify_reason = runner([*args, "-status"], min(timeout, 60))
     rollback = "not_needed" if verified else "no_verified_same_day_pair"
     if not verified and saved is not None:
         try:
@@ -146,7 +150,8 @@ def train(data=Path("data"), evidence=Path("run_evidence/v3-training"),
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--reuse-verified", action="store_true", help="Reuse a verified same-day pair instead of refitting on quote-only refreshes")
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("timeout must be positive")
-    train(timeout=args.timeout)
+    train(timeout=args.timeout, reuse_verified=args.reuse_verified)
