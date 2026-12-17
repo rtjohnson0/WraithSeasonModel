@@ -217,3 +217,19 @@ class ProductionRevisionMergeTests(unittest.TestCase):
         self.assertEqual(json.loads(merge_jsonl('data/v3_production_settled.jsonl','',text(old),text(corrected))),corrected)
         for name in ('v3_production.json','v3_production_model.json'):
             self.assertTrue(is_state('data/'+name))
+
+class PushDiagnosticsTests(unittest.TestCase):
+    def test_safe_diagnostics(self):
+        from sync_state import safe_push_error
+        self.assertEqual(safe_push_error("remote: GH001: Large files detected"), "GitHub GH001 large file rejection")
+        self.assertEqual(safe_push_error("remote: GH013: rules"), "GitHub GH013 repository rules rejection")
+        self.assertEqual(safe_push_error("https://token@example.invalid"), "unclassified remote rejection")
+
+    def test_blob_limit(self):
+        from sync_state import check_blob_sizes
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/"ledger.jsonl"
+            p.write_text("123456")
+            with patch("sync_state.MAX_GIT_BLOB", 5):
+                with self.assertRaisesRegex(RuntimeError, "blob limit"):
+                    check_blob_sizes([p])
