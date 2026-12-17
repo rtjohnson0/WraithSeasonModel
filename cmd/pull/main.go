@@ -31,6 +31,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+ "sync"
 	"time"
 	_ "time/tzdata" // embed timezone data so America/New_York works on any machine
 
@@ -54,8 +55,10 @@ func main() {
 	}
 	c := bdl.New(key)
 	started := time.Now()
+ var logMu sync.Mutex
 	c.Logf = func(format string, args ...any) {
-		fmt.Printf("[%s elapsed] ", time.Since(started).Round(time.Second))
+		logMu.Lock();defer logMu.Unlock()
+        fmt.Printf("[%s elapsed] ", time.Since(started).Round(time.Second))
 		fmt.Printf(format+"\n", args...)
 	}
 	c.Logf("Starting %s download; API host: %s", os.Args[1], c.BaseURL)
@@ -766,21 +769,15 @@ func snapshotOnce(c *bdl.Client, date string) error {
 	if err != nil {
 		return err
 	}
-	saved := 0
-	for i, id := range ids {
-		body, err := c.Get("/nba/v2/odds/player_props", url.Values{"game_id": {strconv.Itoa(id)}})
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "game %d props: %v\n", id, err)
-			continue
-		}
-		line := fmt.Sprintf(`{"captured_at":%q,"game_id":%d,"game":%s,"response":%s}`,
-			captured, id, compactJSON(games[i]), compactJSON(body))
-		if err := props.writeRow([]byte(line)); err != nil {
-			props.Close()
-			return err
-		}
-		saved++
-	}
+    results:=fetchSlateProps(c,ids)
+    saved:=0
+    for i,result:=range results{
+        id:=ids[i]
+        if result.err!=nil{fmt.Fprintf(os.Stderr,"game %d props: %v\n",id,result.err);continue}
+        line:=fmt.Sprintf(`{"captured_at":%q,"game_id":%d,"game":%s,"response":%s}`,result.captured,id,compactJSON(games[i]),compactJSON(result.body))
+        if err:=props.writeRow([]byte(line));err!=nil{props.Close();return err}
+        saved++
+    }
 	if err := props.Close(); err != nil {
 		return err
 	}
