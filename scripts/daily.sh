@@ -62,23 +62,10 @@ timed_stage go run ./cmd/combos calibrate || echo "combo calibration unavailable
 # V2.2 rotation-v5 actually changes V2 projections; revert with WRAITH_V2_ROTATION_POLICY=rotation-v4.
 timed_stage python3 scripts/verify_pregame_injuries.py
 timed_stage go run ./cmd/predict -rotationpolicy "${WRAITH_V2_ROTATION_POLICY:-rotation-v5}"
-timed_stage go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live V2 retained"
 # Read-only evidence: neither command changes picks, prices, or public site data.
-timed_stage python3 scripts/archive_forward_evidence.py || echo "Versioned evidence archive unavailable"
-timed_stage python3 scripts/closing_line_audit.py || echo "Closing-line coverage audit unavailable"
-timed_stage go run ./cmd/v3clv || echo "V3 exact-price closing audit unavailable"
-timed_stage go run ./cmd/minutesaudit -legacy || echo "Minutes audit unavailable; live model unchanged"
-timed_stage python3 scripts/minutes_context_diagnostic.py || echo "Minutes context diagnostic unavailable; live model unchanged"
 # Fixed, zero-stake V2 research challenger; never publishes per-pick predictions.
-timed_stage go run ./cmd/priceaudit || echo "Price audit unavailable; live model unchanged"
-timed_stage go run ./cmd/rotationaudit -policy rotation-v2 -out run_evidence/rotation-v2 || echo "Prior V2 evaluation unavailable"
-timed_stage go run ./cmd/rotationaudit -policy rotation-v3 -out run_evidence/absence-fallback || echo "Absence fallback evaluation unavailable"
 echo "== game lines =="
-timed_stage go run ./cmd/rotationaudit -policy rotation-v4 -phase3 -v21lab -out run_evidence/context-audit || echo "Context evaluation unavailable"
 # Independent v5 cohort: don't mix it with the three-date v4 evaluation.
-timed_stage go run ./cmd/rotationaudit -policy rotation-v5 -v22study -out run_evidence/guarded-v5 || echo "Guarded V5 evaluation unavailable"
-timed_stage python3 scripts/v22_minutes_points.py || echo "V2.2 minutes diagnostic unavailable; live forecasts unchanged"
-timed_stage go run ./cmd/rateupgrade || echo "Rate/minutes comparison unavailable; production unchanged"
 # The private question file is consumed and deleted by the following aggregate-only shadow report.
 timed_stage python3 scripts/phase3_v2_shadow.py || echo "Phase 3 shadow unavailable; production board unchanged"
 timed_stage go run ./cmd/pull oddsrefresh || echo "Fresh game odds unavailable; stale prices remain ineligible"
@@ -87,5 +74,21 @@ timed_stage go run ./cmd/gamepace || echo "Game challenger unavailable; original
 timed_stage go run ./cmd/v3 || echo "V3 game capture/settlement unavailable; no historical forecasts invented"
 
 timed_stage go run ./cmd/quarter || echo "quarter comparisons unavailable; full-game data was not substituted"
+
+# Noncritical research follows fresh predictions; preserve every audit.
+echo "== post-prediction research =="
+timed_stage go run ./cmd/opportunitystudy || echo "Opportunity challenger unavailable; live V2 retained"
+timed_stage python3 scripts/archive_forward_evidence.py || echo "Versioned evidence archive unavailable"
+timed_stage python3 scripts/closing_line_audit.py || echo "Closing-line coverage audit unavailable"
+timed_stage go run ./cmd/v3clv || echo "V3 exact-price closing audit unavailable"
+timed_stage go run ./cmd/minutesaudit -legacy || echo "Minutes audit unavailable; live model unchanged"
+timed_stage python3 scripts/minutes_context_diagnostic.py || echo "Minutes context diagnostic unavailable; live model unchanged"
+timed_stage go run ./cmd/priceaudit || echo "Price audit unavailable; live model unchanged"
+timed_stage go run ./cmd/rotationaudit -policy rotation-v2 -out run_evidence/rotation-v2 || echo "Prior V2 evaluation unavailable"
+timed_stage go run ./cmd/rotationaudit -policy rotation-v3 -out run_evidence/absence-fallback || echo "Absence fallback evaluation unavailable"
+timed_stage go run ./cmd/rotationaudit -policy rotation-v4 -phase3 -v21lab -out run_evidence/context-audit || echo "Context evaluation unavailable"
+timed_stage go run ./cmd/rotationaudit -policy rotation-v5 -v22study -out run_evidence/guarded-v5 || echo "Guarded V5 evaluation unavailable"
+timed_stage python3 scripts/v22_minutes_points.py || echo "V2.2 minutes diagnostic unavailable; live forecasts unchanged"
+timed_stage go run ./cmd/rateupgrade || echo "Rate/minutes comparison unavailable; production unchanged"
 
 timed_stage python3 scripts/run_tail_shadow.py || echo "Experimental shadow unavailable; primary board retained"
