@@ -147,7 +147,7 @@ func features(r replay.Record, p predictor.Pred, c Context) []float64 {
 			}
 		}
 	}
-	if r.Rotation != nil && r.Rotation.GameContext != nil {
+	if r.Rotation != nil && r.Rotation.GameContext != nil && finite(r.Rotation.GameContext.Spread) {
 		x[5] = clamp(math.Abs(r.Rotation.GameContext.Spread), 0, 25) / 15
 		x[6] = 1
 	}
