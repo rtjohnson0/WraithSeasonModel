@@ -62,6 +62,10 @@ func contextTrials(f Forecast,p predictor.Pred)map[string]ContextTrial{
  return out
 }
 func contextMethod(name string,f Forecast,p predictor.Pred)(ContextTrial,bool){
+ switch name {
+ case "lineup":return lineupContextTrial(f,p)
+ case "opponent":return opponentContextTrial(f,p)
+ }
  return ContextTrial{},false
 }
 func applyContext(f Forecast,p predictor.Pred,gates map[string]ContextGate)predictor.Pred{
