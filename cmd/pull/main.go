@@ -894,8 +894,12 @@ func advancedSince(c *bdl.Client, season int, dataPath string) error {
 	if last == "" {
 		return fmt.Errorf("no stats file for season %d; pull stats first", season)
 	}
-	start := backDays(last, 7)
-	out, err := create(filepath.Base(dataPath), true)
+	// Refresh recent finals with a short overlap rather than re-fetching
+    // a full week on every Daily. If advanced coverage lags, start from
+    // its own watermark; missing caches retain the original seven-day seed.
+    start := advancedRefreshStart(last, maxGameDate(dataPath))
+    _, statErr:=os.Stat(dataPath)
+    out, err := beginStatsDownload(filepath.Dir(dataPath), filepath.Base(dataPath), statErr==nil)
 	if err != nil {
 		return err
 	}
@@ -907,12 +911,9 @@ func advancedSince(c *bdl.Client, season int, dataPath string) error {
 		n++
 		return out.writeRow(raw)
 	})
-	if cerr := out.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return err
-	}
-	fmt.Printf("added %d advanced rows since %s to %s\n", n, start, dataPath)
+	if err != nil {out.Abort();return err}
+    if err:=out.Commit();err!=nil{return err}
+    if b,a,err:=data.CompactAdvanced(dataPath);err==nil&&b!=a{fmt.Printf("compacted advanced: %d to %d rows\n",b,a)}
+    fmt.Printf("added %d advanced rows since %s to %s\n", n, start, dataPath)
 	return nil
 }
