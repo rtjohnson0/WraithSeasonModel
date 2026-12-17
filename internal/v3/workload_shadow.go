@@ -148,8 +148,8 @@ func scoreSelectedWorkload(rows []Forecast, grades map[string]picklog.Settled, m
 		// first valid captured forecast deterministically, never best error.
 		k:=fmt.Sprintf("%s/%d/%d",f.Date,f.GameID,f.PlayerID)
 		if players[k]{continue}
-		players[k]=true
 		if m:=minutes[key(f)];verified&&m!=nil&&finite(*m)&&*m>0&&*m<=70{
+            players[k]=true
 			a,b:=f.ProjMin-*m,s.TargetMinutes-*m
 			out.Players++
 			days[f.Date]=true
