@@ -61,7 +61,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		}
 		n := &NextEvidence{Policy: NextPolicy, AsOf: at.UTC().Format(time.RFC3339Nano), Team: b, Role: role, Calibration: cal, Before: before, PreviousOver: f.Variants["full"], Rates: []RateEvidence{}, Styles: []opportunity.Metric{}, OpponentStyles: []opportunity.Metric{}, StyleNote: "Shot-style and defender tracking are descriptive context. They are not converted to an unfitted defense multiplier."}
 
-		if r.Rotation != nil {
+		n.SimilarLineup=similarLineup(b,f.PlayerID,e.Earlier[f.PlayerID],e.LineupHistory,f.Date,at)
+        if r.Rotation != nil {
 			for _, signal := range r.Rotation.Opportunities {
 				if signal.Stat == data.Points && signal.Available && signal.Games >= 5 && signal.Minutes > 0 && signal.Through < f.Date && finite(signal.Conversion) && signal.Conversion >= 0 {
 					n.PointsOpportunity = &OpportunityEvidence{Stat: "points", Games: signal.Games, Available: true, ChanceRate: signal.Chances / signal.Minutes, Conversion: signal.Conversion, ExpectedChances: p.Minutes * signal.Chances / signal.Minutes, RateFactor: 1, Through: signal.Through, Reason: "Inherited V2 FGA + 0.44 FTA exposure; saved for production diagnostics without another rate adjustment"}
