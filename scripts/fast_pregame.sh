@@ -32,7 +32,7 @@ timed_stage go run ./cmd/v3 -settle || echo "V3 settlement unavailable; record r
 timed_stage go run ./cmd/games -settle || echo "Game-market settlement unavailable; previous record retained"
 
 echo "== FAST: refresh independent V3 recipe (cached when inputs match) =="
-timed_stage python3 scripts/auto_train_v3.py --timeout 90
+timed_stage python3 scripts/auto_train_v3.py --timeout 90 --reuse-verified
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
 timed_stage timeout 360s go run ./cmd/pull snapshot
