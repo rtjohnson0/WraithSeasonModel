@@ -57,6 +57,7 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+ SelectionEvidence *SelectionEvidence `json:"selectionEvidence,omitempty"`
  OpportunityDistribution *OpportunityDistribution `json:"opportunityDistribution,omitempty"`
  ShotProfile *ShotOpportunityProfile `json:"shotProfile,omitempty"`
  SimilarOpponents *SimilarOpponentHistory `json:"similarOpponents,omitempty"`

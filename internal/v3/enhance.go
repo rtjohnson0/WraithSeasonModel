@@ -230,6 +230,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
  if n.GameScript!=nil {team:=r.Row.G.TeamID;if !scriptProfileKnown[team]{profile,_:=teamScriptProfile(e.Earlier,team,f.Date,at);scriptProfiles[team]=profile;scriptProfileKnown[team]=true};n.UnifiedScript=unifiedScript(f,scriptProfiles[team])}
  n.Ensemble = e.Ensemble[f.Stat].Forecast(f)
  n.LearnedMinutes = learnedMinutesShadow(f,e.LearnedMinutes)
+ n.SelectionEvidence=selectionEvidence(f,e.SelectionResults,at)
 		if !Valid(f) {
 			continue
 		}
