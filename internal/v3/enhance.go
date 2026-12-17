@@ -83,7 +83,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		if opponent == r.Row.G.TeamID {
 			opponent = r.Row.G.VisitorTeamID
 		}
-		missKey := [2]int{f.GameID, r.Row.G.TeamID}
+		n.SimilarOpponents=similarOpponentHistory(e.Earlier[f.PlayerID],f.PlayerID,r.Row.G.TeamID,f.Date,at,p.Minutes,similarOpponents(e.OpponentProfiles,opponent,r.Row.G.TeamID))
+ missKey := [2]int{f.GameID, r.Row.G.TeamID}
 		misses, covered := missCache[missKey]
 		if !covered {
 			misses = reboundEnvironment(e.Earlier, r.Row.G.TeamID, opponent, f.Date, budgets[[2]int{f.GameID, opponent}])

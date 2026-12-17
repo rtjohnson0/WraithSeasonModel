@@ -58,6 +58,7 @@ type RateEvidence struct {
 }
 type NextEvidence struct {
  ShotProfile *ShotOpportunityProfile `json:"shotProfile,omitempty"`
+ SimilarOpponents *SimilarOpponentHistory `json:"similarOpponents,omitempty"`
  SimilarLineup *LineupSimilarity `json:"similarLineup,omitempty"`
  HeadToHead *HeadToHeadEvidence `json:"headToHead,omitempty"`
  Ensemble *EnsembleEvidence `json:"ensemble,omitempty"`
