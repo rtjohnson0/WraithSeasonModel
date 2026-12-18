@@ -30,6 +30,15 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 	missCache := map[[2]int]MissEnvironment{}
  scriptProfiles:=map[int]RotationProfile{}
  scriptProfileKnown:=map[int]bool{}
+	probabilityRejected := 0
+	var firstProbabilityError error
+	rejectProbability := func(f Forecast, stage string, err error) {
+		probabilityRejected++
+		if firstProbabilityError == nil {
+			firstProbabilityError = fmt.Errorf("%s: player=%d game=%d stat=%s line=%g: %v", stage, f.PlayerID, f.GameID, f.Stat, f.Line, err)
+		}
+	}
+rowLoop:
 	for _, original := range rows {
 		f := original
 		r, ok := source[f.SourceID]
@@ -123,11 +132,11 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 				reason = "Comparable-workload opportunity rate, shrunk 75% toward the inherited rate"
 			}
 			if b.Available && player != nil && baseN >= 5 && baseM > 0 {
-				if s == data.Points && b.FGACoverage >= .95 && baseFga > 0 {
+				if s == data.Points && b.FGACoverage >= .95 && baseFga > 0 && player.FgaKnown && finite(player.RoleFGA) && player.RoleFGA > 0 {
 					rf = player.RoleFGA
 					bf = clamp(player.FGA/(player.Minutes*baseFga/baseM*rf), .92, 1.08)
 				}
-				if s == data.Threes && b.ThreeCoverage >= .95 && base3 > 0 {
+				if s == data.Threes && b.ThreeCoverage >= .95 && base3 > 0 && player.ThreesKnown && finite(player.RoleThree) && player.RoleThree > 0 {
 					rf = player.RoleThree
 					bf = clamp(player.ThreeAttempts/(player.Minutes*base3/baseM*rf), .92, 1.08)
 				}
@@ -157,7 +166,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			f.Next = n
 			prior, err := forecastPrice(f, p)
 			if err != nil || !finite(prior) {
-				return nil, fmt.Errorf("pre-repair probability invalid")
+				rejectProbability(f, "pre-repair probability invalid", err)
+				continue rowLoop
 			}
 			p, n.Production = e.productionRepair(f, p, e.m.Predict(r.Row.Features()), e.Fresh.Predict(r.Row.Features()))
 			if n.Production != nil {
@@ -178,7 +188,8 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 		for name, pred := range f.Distributions {
 			v, err := forecastPrice(f, pred)
 			if err != nil || !finite(v) {
-				return nil, fmt.Errorf("joint-stage probability invalid")
+				rejectProbability(f, "joint-stage probability invalid ("+name+")", err)
+				continue rowLoop
 			}
 			f.Variants[name] = v
 		}
@@ -238,6 +249,12 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 			continue
 		}
 		out = append(out, f)
+	}
+	if probabilityRejected > 0 {
+		fmt.Printf("V3 joint probability exclusions: %d; first: %v\n", probabilityRejected, firstProbabilityError)
+		if len(out) == 0 {
+			return nil, fmt.Errorf("V3 joint stage produced no valid rows after %d probability exclusions: %w", probabilityRejected, firstProbabilityError)
+		}
 	}
 	attachTeamWorkload(out)
  attachLearnedTeam(out)
