@@ -1,11 +1,12 @@
 import {statLabel,oddsText} from './format.js'
 import {wraithModelScore} from './v3Score.js'
 import {priceContext} from './v3Presentation.js'
+import PlayerPortrait from './PlayerPortrait.jsx'
 import './slate-overview.scss'
 const pct=v=>Number.isFinite(v)?(v*100).toFixed(1)+'%':'—'
 export function CompactForecast({row}){
  const p=row.entry,score=wraithModelScore(row),edge=priceContext(row).edge
- return <article className="compact-forecast"><strong>{p.player} · {p.team}</strong><span>{p.side} {p.line} {statLabel[p.stat]||p.stat} · {oddsText(p.odds)}</span><span>Projection {Number.isFinite(p.proj_mean)?p.proj_mean.toFixed(1):'—'} · Minutes {Number.isFinite(p.proj_min)?p.proj_min.toFixed(1):'—'}</span><span>Probability {pct(p.prob)} · Score {score?.value.toFixed(1)??'—'} · Edge {edge==null?'—':(edge>=0?'+':'')+(edge*100).toFixed(1)+' pp'}</span></article>
+ return <article className="compact-forecast"><div className="compact-forecast-head"><PlayerPortrait name={p.player} team={p.team}/><div><strong>{p.player}</strong><small>{p.team} · Full game</small></div><div className="compact-forecast-prob"><b>{pct(p.prob)}</b><small>V3 estimate</small></div></div><div className="compact-forecast-ticket"><strong className={p.side==='UNDER'?'is-under':'is-over'}>{p.side} {p.line} {statLabel[p.stat]||p.stat}</strong><b>{oddsText(p.odds)}</b></div><div className="compact-forecast-metrics"><span>Projection<b>{Number.isFinite(p.proj_mean)?p.proj_mean.toFixed(1):'—'}</b></span><span>Minutes<b>{Number.isFinite(p.proj_min)?p.proj_min.toFixed(1):'—'}</b></span><span>Wraith Score<b>{score?.value.toFixed(1)??'—'}</b></span></div><small>Estimated edge {edge==null?'—':(edge>=0?'+':'')+(edge*100).toFixed(1)+' pp'} · saved pregame price</small></article>
 }
 export default function V3SlateOverview({groups,compact,onCompact}){
  const rows=groups.flatMap(g=>g.rows),initial=groups.flatMap(g=>g.rows.slice(0,4)),markets=new Map(),players=new Map()
