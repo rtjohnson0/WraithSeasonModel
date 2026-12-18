@@ -593,23 +593,9 @@ func runGameOdds(c *bdl.Client, args []string) error {
 // runPlayers saves each active player with his CURRENT team. Box scores only know the team a
 // player last played for, which is wrong for anyone traded or signed since.
 func runPlayers(c *bdl.Client) error {
-	out, err := create("players_active.jsonl", false)
-	if err != nil {
-		return err
-	}
-	n := 0
-	err = c.Paginate("/nba/v1/players/active", url.Values{}, func(raw json.RawMessage) error {
-		n++
-		return out.writeRow(raw)
-	})
-	if cerr := out.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return err
-	}
-	fmt.Printf("wrote %d active players to %s\n", n, filepath.Join(dataDir, "players_active.jsonl"))
-	return nil
+ return refreshActiveRoster(dataDir, func(visit func(json.RawMessage) error) error {
+  return c.Paginate("/nba/v1/players/active", url.Values{}, visit)
+ })
 }
 
 func runInjuries(c *bdl.Client) error {

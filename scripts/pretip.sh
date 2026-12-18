@@ -9,6 +9,8 @@ echo "== settle verified earlier finals before fitting V3 =="
 go run ./cmd/v3 -settle || echo "V3 settlement unavailable; previous evidence retained"
 echo "== refresh validated V3 production recipe =="
 python3 scripts/auto_train_v3.py --timeout 90
+# Required current roster: never generate fresh picks from cached trade membership.
+go run ./cmd/pull players
 go run ./cmd/pull snapshot
 if python3 scripts/verify_pregame_injuries.py --empty-slate; then
   echo "No scheduled NBA games; original board preserved."

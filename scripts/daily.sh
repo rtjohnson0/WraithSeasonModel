@@ -22,8 +22,6 @@ timed_stage go run ./cmd/pull advanced -seasons "$SEASON" $NEW || echo "advanced
 echo "== tracking opportunities (bounded, resumable) =="
 timed_stage go run ./cmd/pull context -seasons "$SEASON,$((SEASON-1))" -feeds passing,rebounding -recentonly -maxminutes 2 || echo "Tracking refresh incomplete; cached data retained"
 timed_stage go run ./cmd/pull context -seasons "$SEASON,$((SEASON-1))" -feeds possessions,drives,catchshoot,pullupshot,defense_rim,defense_threes,shooting_distance,lineup_stats,matchups -maxminutes 1 || echo "Additional context refresh incomplete"
-echo "== current rosters =="
-timed_stage go run ./cmd/pull players
 echo "== audit quote provenance =="
 timed_stage python3 scripts/audit_quotes.py --data data --apply
 echo "== grade past picks =="
@@ -47,6 +45,8 @@ fi
 echo "== calibrate game-v2 =="
 timed_stage python3 scripts/calibrate_games.py --force --season "$((SEASON-1))"
 echo "== snapshot lines and injuries =="
+# Required current roster: never generate fresh picks from cached trade membership.
+timed_stage go run ./cmd/pull players
 timed_stage go run ./cmd/pull snapshot
 if python3 scripts/verify_pregame_injuries.py --empty-slate; then
   echo "No scheduled NBA games; original board preserved."
