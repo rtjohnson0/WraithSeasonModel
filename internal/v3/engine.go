@@ -291,6 +291,7 @@ func (e *Engine) Build(r replay.Record, completed time.Time) (Forecast, error) {
 		tier = "CHECK"
 	}
 	f := Forecast{Entry: picklog.Entry{LoggedAt: completed.UTC().Format(time.RFC3339Nano), Date: r.Date, GameID: r.Row.G.GameID, PlayerID: r.Row.G.PlayerID, Player: r.Row.G.Name, Team: r.Row.G.TeamAbbr, Stat: string(r.Stat), Side: side, Line: r.Line, Odds: odds, Book: r.Book, Prob: prob, ProbRaw: prob, ProjMean: mean, ProjMin: preds["full"].Minutes, Tier: tier, Tip: r.Tip, QuoteAt: r.QuoteAt, SourceUpdatedAt: r.UpdatedAt, Period: "game", AuditVersion: 2, BookCount: r.BookCount, Edge: prob - bets.Implied(odds), Why: "V3 test: minutes, learned context and opportunity mix; 0 units"}, Policy: Policy, SourceID: v22shadow.SourceID(r), ModelID: r.ModelID, FitBefore: e.Learned.Before, BaselineOver: baseline, MarketOver: r.Market, Blend: r.BlendWeight, LiveRate: live.Rate, LocationMinutes: location.Minutes, Context: c, Variants: variants, Distributions: preds, TrainingN: e.Learned.N}
+	f.Rotation = forecastRotationEvidence(r.Rotation)
 	f.Upgrade = upgrade
 	f.Source = e.sourceDetails(r, completed)
 	if !Valid(f) {
@@ -349,4 +350,13 @@ func Rank(rows []Forecast) {
 			r.Tier = "PAPER"
 		}
 	}
+}
+
+func forecastRotationEvidence(r *rotation.Context) *rotation.Context {
+ if r == nil { return nil }
+ return &rotation.Context{Policy:r.Policy,Reason:r.Reason,OwnStatus:r.OwnStatus,
+  TeamRotation:r.TeamRotation,PregameLineups:r.PregameLineups,ConfirmedOut:r.ConfirmedOut,
+  RelevantOut:r.RelevantOut,BaselineMinutes:r.BaselineMinutes,AllocationMinutes:r.AllocationMinutes,
+  UsedMinutes:r.UsedMinutes,TeamMinutes:r.TeamMinutes,TeamGames:r.TeamGames,MatchedGames:r.MatchedGames,
+  Supported:r.Supported,AllocationApplied:r.AllocationApplied,RateScale:r.RateScale}
 }

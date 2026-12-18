@@ -669,18 +669,6 @@ func (f *rotationForecast) configureRoles(rows []data.PlayerGame) {
 	}
 	for team, a := range f.teams {
 		projected := rotation.ProjectRoles(a, f.positions)
-        if f.guarded {
-            if report, ok := f.pregame[team]; ok && report.Status == "confirmed" {
-                starters := []int{}
-                resolved := true
-                for _, slot := range report.Lineup {
-                    id := slot.Player.ID
-                    if st, ok := f.statuses[id]; ok && (props.IsUncertain(st.Status) || strings.Contains(strings.ToLower(st.Status),"out")) { resolved=false }
-                    starters=append(starters,id)
-                }
-                if resolved { projected=rotation.RestoreConfirmedStarters(projected, starters, rows, f.roster, f.positions) }
-            }
-        }
         f.teams[team] = projected
 	}
 	for team, ss := range f.scenarios {
@@ -784,6 +772,8 @@ func (f *rotationForecast) configureContext(dir string, rows []data.PlayerGame, 
 			f.scenarios[team][pid] = rotation.ProjectRoles(a, f.positions)
 		}
 	}
+	f.applyConfirmedStarterReturns(rows, asof)
+	f.fullRotationCache = nil
 	f.impactCache = map[int][]lineup.Impact{}
 	f.impacts.SetProjectedRoles(f.positions)
 	f.adjustmentCache = map[*feat.Row]predictor.Adjustments{}
@@ -933,4 +923,23 @@ func (f *rotationForecast) fullRotation(team int) []rotation.Replacement {
 	sort.Slice(rows, func(i, j int) bool { return rows[i].PlayerID < rows[j].PlayerID })
 	f.fullRotationCache[team] = rows
 	return append([]rotation.Replacement(nil), rows...)
+}
+
+func (f *rotationForecast) applyConfirmedStarterReturns(rows []data.PlayerGame, asof time.Time) {
+ if !f.guarded { return }
+ for team, a := range f.teams {
+  report, ok := f.pregame[team]
+  if !ok || report.Status != "confirmed" { continue }
+  captured, ce := time.Parse(time.RFC3339Nano, report.Captured)
+  updated, ue := time.Parse(time.RFC3339Nano, report.Updated)
+  if ce != nil || ue != nil || captured.After(asof) || updated.After(captured) || asof.Sub(captured)>30*time.Minute || asof.Sub(updated)>30*time.Minute { continue }
+  starters := []int{}
+  resolved := true
+  for _, slot := range report.Lineup {
+   id := slot.Player.ID
+   if st, ok := f.statuses[id]; ok && (props.IsUncertain(st.Status) || strings.Contains(strings.ToLower(st.Status),"out")) { resolved=false }
+   starters=append(starters,id)
+  }
+  if resolved { f.teams[team]=rotation.RestoreConfirmedStarters(a,starters,rows,f.roster,f.positions) }
+ }
 }

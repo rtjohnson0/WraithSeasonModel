@@ -387,6 +387,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
         if e.MatchupMinutes.Active && opponents[k]>0 && !strings.Contains(b.Reason,"competitive workload transfer") {
             if adjusted,ok:=matchupMinutesBudget(b,matchupDeltas(b,e.Earlier,opponents[k],e.Learned.Before,e.at));ok{b=adjusted}
         }
+        if structural[k] && b.Available { b.Reason += "; structural roster rotation preserved" }
         out[k]=b
 	}
 	return out
