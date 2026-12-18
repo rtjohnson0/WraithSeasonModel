@@ -77,6 +77,8 @@ type WorkloadReview struct {
 	DirectionChanges    bool    `json:"directionChanges"`
 }
 type Allocation struct {
+ RosterChange bool `json:"rosterChange,omitempty"`
+ DepartedMinutes float64 `json:"departedMinutes,omitempty"`
 	RoleProjected bool            `json:"roleProjected"`
 	Team          int             `json:"team"`
 	Date          string          `json:"date"`
@@ -91,6 +93,7 @@ type Allocation struct {
 	RelevantOut   []int           `json:"relevantOut"`
 }
 type game struct {
+ positions map[int]string
 	id      int
 	date    string
 	minutes map[int]float64
@@ -109,7 +112,7 @@ func New(rows []data.PlayerGame) *Index {
 		}
 		g := byTeam[r.TeamID][r.GameID]
 		if g == nil {
-			g = &game{id: r.GameID, date: r.Date, minutes: map[int]float64{}, valid: true}
+			g = &game{id: r.GameID, date: r.Date, minutes: map[int]float64{}, positions: map[int]string{}, valid: true}
 			byTeam[r.TeamID][r.GameID] = g
 		}
 		if old, ok := g.minutes[r.PlayerID]; ok && math.Abs(old-r.Minutes) > .01 {
@@ -119,6 +122,7 @@ func New(rows []data.PlayerGame) *Index {
 			g.valid = false
 		}
 		g.minutes[r.PlayerID] = r.Minutes
+ if pos:=lineup.Position(r.Pos);pos!=""{g.positions[r.PlayerID]=pos}
 	}
 	ix := &Index{teams: map[int][]game{}}
 	for team, gs := range byTeam {
@@ -183,13 +187,20 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
 	}
 	a.TeamGames = len(recent)
 	weightSum := 0.
+ departed:=map[string]float64{}
+ positions:=map[int]string{}
+ knownDeparted:=0.
 	for i, g := range recent {
 		w := math.Pow(.85, float64(len(recent)-1-i))
 		weightSum += w
 		for pid, m := range g.minutes {
 			if roster[pid] == team {
 				a.Baseline[pid] += w * m
-			}
+    if pos:=g.positions[pid];pos!=""{positions[pid]=pos}
+   } else if roster[pid]>0 && roster[pid]!=team {
+    knownDeparted+=w*m
+    departed[g.positions[pid]]+=w*m
+   }
 		}
 	}
 	for pid, m := range a.Baseline {
@@ -199,13 +210,24 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
 	for _, m := range a.Baseline {
 		covered += m
 	}
-	if covered < 216 {
+	knownDeparted/=weightSum
+ for pos,m:=range departed{departed[pos]=m/weightSum}
+ // An explicit other-team membership is different from an unknown player.
+ // Accept bounded confirmed roster churn, never silently fill unknown gaps.
+ structural:=knownDeparted>=4 && covered>=180 && covered+knownDeparted>=234
+ if covered < 216 && !structural {
 		a.Reason = "current roster covers less than 90% of recent team minutes"
 		return a
 	}
-	for pid, m := range a.Baseline {
-		a.Baseline[pid] = m * 240 / covered
-	}
+	if structural {
+  a.RosterChange=true
+  a.DepartedMinutes=knownDeparted
+  // Preserve observed workload; allocate vacated minutes to compatible
+  // remaining roles rather than multiplying every player's minutes equally.
+  a.Baseline=redistributeDeparted(a.Baseline,positions,departed)
+ } else {
+  for pid,m:=range a.Baseline{a.Baseline[pid]=m*240/covered}
+ }
 	for _, pid := range a.Out {
 		if a.Baseline[pid] > 0 {
 			a.RelevantOut = append(a.RelevantOut, pid)
@@ -282,7 +304,10 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
 	} else {
 		a.Reason = "shrunk joint-absence team rotations; experimental, not validated"
 	}
-	return a
+	if a.RosterChange {
+  a.Reason+="; current roster departure redistribution"
+ }
+ return a
 }
 
 // normalize is a bounded water-fill. It conserves the 240 regulation minutes

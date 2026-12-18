@@ -330,6 +330,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 	rosters := map[[2]int][]rotation.Replacement{}
 	teams := map[[2]int]int{}
 	bad := map[[2]int]bool{}
+ structural:=map[[2]int]bool{}
  opponents:=map[[2]int]int{}
 	for _, r := range records {
 		at, er := time.Parse(time.RFC3339Nano, r.At)
@@ -339,7 +340,8 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 		k := [2]int{r.Row.G.GameID, r.Row.G.TeamID}
 		teams[[2]int{r.Row.G.GameID, r.Row.G.PlayerID}] = r.Row.G.TeamID
         opp:=opponentID(r.Row.G);if old:=opponents[k];old!=0&&old!=opp{bad[k]=true};opponents[k]=opp
-		roster := r.Rotation.TeamRotation
+		if strings.Contains(r.Rotation.Reason,"current roster departure redistribution") || strings.Contains(r.Rotation.Reason,"confirmed returning starter redistribution"){structural[k]=true}
+ roster := r.Rotation.TeamRotation
 		if len(roster) == 0 {
 			roster = r.Rotation.OwnReplacements
 		}
@@ -368,7 +370,9 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 			out[k] = TeamBudget{Team: k[1], Reason: "Conflicting pregame roster or workload snapshots; no joint adjustment applied"}
 			continue
 		}
-		b:=makeBudget(k[1], e.Learned.Before, rs, e.Earlier, wants[k])
+		targets:=wants[k]
+ if structural[k]{targets=nil}
+ b:=makeBudget(k[1], e.Learned.Before, rs, e.Earlier, targets)
         if e.RotationGate.Active || (e.Competitive.Active && e.Competitive.Through<e.Learned.Before) {
             eligible,found:=true,false
             for _,f:=range rows{
