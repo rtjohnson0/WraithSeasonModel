@@ -668,7 +668,20 @@ func (f *rotationForecast) configureRoles(rows []data.PlayerGame) {
 		}
 	}
 	for team, a := range f.teams {
-		f.teams[team] = rotation.ProjectRoles(a, f.positions)
+		projected := rotation.ProjectRoles(a, f.positions)
+        if f.guarded {
+            if report, ok := f.pregame[team]; ok && report.Status == "confirmed" {
+                starters := []int{}
+                resolved := true
+                for _, slot := range report.Lineup {
+                    id := slot.Player.ID
+                    if st, ok := f.statuses[id]; ok && (props.IsUncertain(st.Status) || strings.Contains(strings.ToLower(st.Status),"out")) { resolved=false }
+                    starters=append(starters,id)
+                }
+                if resolved { projected=rotation.RestoreConfirmedStarters(projected, starters, rows, f.roster, f.positions) }
+            }
+        }
+        f.teams[team] = projected
 	}
 	for team, ss := range f.scenarios {
 		for pid, a := range ss {
