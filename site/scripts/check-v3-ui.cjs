@@ -62,6 +62,6 @@ act(()=>root.render(React.createElement(V3,{site:shortlist,key:'mobile-board'}))
 assert.equal(document.querySelectorAll('.compact-forecast').length,8);
 const matchup=document.querySelector('select[aria-label="Matchup filter"]');assert.equal(matchup.options.length,3);
 select('Matchup filter',matchup.options[2].value);assert.equal(groups().length,1);assert.equal(document.querySelectorAll('.compact-forecast').length,4);
-click('View breakdown');assert.equal(document.querySelectorAll('.v3-pick').length,1);click('Close details');assert.equal(document.querySelectorAll('.compact-forecast').length,4);
+const toggle=()=>document.querySelector('.v3-compact-toggle');act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.v3-pick').length,1);act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.compact-forecast').length,4);
 select('Matchup filter','all');assert.equal(groups().length,2);
 act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI passed: 400 qualifying rows, four initially per matchup, independent expansion, frozen records, actuals/minutes, latest completed defaults, combos, game markets, filters, Last 10 and direct record mode.');
