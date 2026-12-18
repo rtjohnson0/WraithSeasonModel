@@ -25,6 +25,7 @@ import (
 
 type Game struct { HomeID, AwayID int; HomeScore, AwayScore *float64; ID int `json:"id"`; Status string `json:"status"`; Date string `json:"date"` }
 type StatLine struct {
+ Availability string `json:"availability,omitempty"`
  TeamID int `json:"team_id,omitempty"`
  GameID int `json:"game_id"`
  PlayerID int `json:"player_id"`
@@ -46,6 +47,7 @@ type Offer struct {
 }
 type Box struct { Points float64 `json:"points"`; Rebounds float64 `json:"rebounds"`; Assists float64 `json:"assists"`; Threes float64 `json:"threes"` }
 type Progress struct {
+ Availability string `json:"availability,omitempty"`
  Research *HalftimeResearch `json:"-"`
  Model string `json:"model"`
  GameID int `json:"gameId"`
@@ -183,12 +185,13 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
    progress.Box=&Box{Points:s.Points,Rebounds:s.Rebounds,Assists:s.Assists,Threes:s.Threes}
    if halftime(game.Status) {progress.HalftimeBox=progress.Box}
    progress.ActualMinutes=s.Minutes
+   progress.Availability=s.Availability
    progress.Current=statValue(s,p.Stat)
    progress.RemainingToOver=thresholdRemaining(p.Line,progress.Current)
    progress.AtOrAboveLine=progress.Current>=p.Line
-   if halftime(game.Status)&&model=="V3"{progress.Research=halftimeResearch(p,s,at);if progress.Research!=nil{progress.Research.Margin=marginResearch(*progress.Research,game,s.TeamID)}}
+   if halftime(game.Status)&&model=="V3"&&!liveUnavailable(s.Availability){progress.Research=halftimeResearch(p,s,at);if progress.Research!=nil{progress.Research.Margin=marginResearch(*progress.Research,game,s.TeamID)}}
   }
-  if q,found:=offers[fmt.Sprintf("%d:%s",p.PlayerID,p.Stat)];found&&exists&&halftime(game.Status) {
+  if q,found:=offers[fmt.Sprintf("%d:%s",p.PlayerID,p.Stat)];found&&exists&&halftime(game.Status)&&!liveUnavailable(s.Availability) {
    over,under:=noVig(q.OverOdds,q.UnderOdds)
    progress.Live=&Offer{Book:q.Vendor,Line:q.Line,OverOdds:q.OverOdds,UnderOdds:q.UnderOdds,OverMarketProb:over,UnderMarketProb:under,UpdatedAt:q.UpdatedAt}
   }
@@ -201,6 +204,7 @@ func makeProgress(entries []picklog.Entry,model string,game Game,stats map[int]S
 // nested inside BOTH teams, not the historical /stats page format. Resolve
 // game IDs by original schedule team IDs if a provider record omits the ID.
 type apiBoxPlayer struct {
+ Status json.RawMessage `json:"status"`
  Player struct{ID int `json:"id"`} `json:"player"`
  Min json.RawMessage `json:"min"`
  Pts *float64 `json:"pts"`
@@ -235,7 +239,7 @@ func parseLiveBox(raw json.RawMessage, known map[string]int)(Game,map[int]StatLi
    if p.Player.ID<=0||p.Pts==nil||p.Reb==nil||p.Ast==nil||p.Fg3m==nil {continue}
    if !validLiveCounts(*p.Pts,*p.Reb,*p.Ast,*p.Fg3m){continue}
    if _,exists:=stats[p.Player.ID];exists{return Game{},nil,false}
-   stats[p.Player.ID]=StatLine{TeamID:team.ID,GameID:expected,PlayerID:p.Player.ID,Minutes:liveMinutes(p.Min),
+   stats[p.Player.ID]=StatLine{TeamID:team.ID,GameID:expected,PlayerID:p.Player.ID,Minutes:liveMinutes(p.Min),Availability:decodeLiveAvailability(p.Status),
     Points:*p.Pts,Rebounds:*p.Reb,Assists:*p.Ast,Threes:*p.Fg3m}
   }
  }
