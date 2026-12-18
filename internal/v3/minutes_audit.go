@@ -55,6 +55,11 @@ func auditMinutes(rows []Forecast, grades map[string]picklog.Settled, minutes ma
   }
   g,m:=grades[key(f)],minutes[key(f)]
   verified:=benchmarkGrade(f,g)&&m!=nil&&finite(*m)&&*m>0&&*m<=70
+  // Preserve real results in the all-player cohort. Extreme short outings
+  // are a separate diagnostic, not evidence that an injury occurred.
+  if verified {
+   if unexpectedShortWorkload(f.ProjMin,*m){names=append(names,"unexpected-short-workload")}else{names=append(names,"without-extreme-short-workload")}
+  }
   for _,name:=range names{
    s:=groups[name];if s==nil{s=&MinutesAuditGroup{Name:name,days:map[string]bool{}};groups[name]=s}
    if !verified{s.Pending++;continue}
