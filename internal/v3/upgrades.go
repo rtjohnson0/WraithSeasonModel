@@ -15,6 +15,9 @@ import (
 const Revision = "v3-context-opportunities-v2"
 
 type WorkloadEvidence struct {
+ ScenarioMix bool `json:"scenarioMix,omitempty"`
+ CompetitiveGames int `json:"competitiveGames,omitempty"`
+ BlowoutGames int `json:"blowoutGames,omitempty"`
 	Games              int     `json:"games"`
 	SpreadKnown        bool    `json:"spreadKnown"`
 	BlowoutProbability float64 `json:"blowoutProbability"`
@@ -79,6 +82,7 @@ func workload(p predictor.Pred, rows []data.PlayerGame, r replay.Record) (predic
 		}
 	}
 	e.Games = len(hist)
+ e.CompetitiveGames=int(closeN);e.BlowoutGames=int(blowN)
 	if closeN > 0 {
 		e.CompetitiveMinutes /= closeN
 	}
@@ -112,12 +116,22 @@ func workload(p predictor.Pred, rows []data.PlayerGame, r replay.Record) (predic
 		}
 		sort.Slice(order, func(i, j int) bool { return p.MinNodes[order[i]] < p.MinNodes[order[j]] })
 		weight := .35 * float64(len(hist)) / float64(len(hist)+10)
+        // Use the pregame score-margin probability to weight earlier close
+        // and wide-game minutes, rather than pooling both outcomes equally.
+        mix, mixOK := scriptMinuteQuantiles(hist,e.BlowoutProbability,len(order))
+        e.ScenarioMix=e.SpreadKnown&&mixOK
+        if e.ScenarioMix {
+            mean=0.
+            for rank, i := range order { mean+=mix[rank]*p.NodeWeight(i) }
+        }
 		for rank, i := range order {
 			j := int((float64(rank) + .5) / float64(len(order)) * float64(len(vals)))
 			if j >= len(vals) {
 				j = len(vals) - 1
 			}
-			empirical := clamp(p.Minutes+clamp(vals[j]-mean, -12, 10), 0, 48)
+			observed:=vals[j]
+            if e.ScenarioMix {observed=mix[rank]}
+            empirical := clamp(p.Minutes+clamp(observed-mean, -12, 10), 0, 48)
 			p.MinNodes[i] = (1-weight)*p.MinNodes[i] + weight*empirical
 		}
 		p = p.WithTargetMinutes(clamp(target, 1, 48))
