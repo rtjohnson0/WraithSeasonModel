@@ -352,6 +352,12 @@ func (p Pred) Dist(s data.Stat, maxK int) []float64 {
 			continue
 		}
 		mean := mins * p.Rate[k]
+		// A zero-minute scenario is a point mass at zero, not an invalid
+		// negative-binomial component. Preserve its mixture weight.
+		if mins == 0 && p.Rate[k] > 0 && !math.IsInf(p.Rate[k], 0) {
+			out[0] += p.NodeWeight(node)
+			continue
+		}
 		pm := model.PMF(mean, mean*(1+p.Alpha[k]*mean), maxK)
 		for i, v := range pm {
 			out[i] += v * p.NodeWeight(node)
@@ -371,9 +377,20 @@ func (p Pred) Dist(s data.Stat, maxK int) []float64 {
 // ProbOver is P(stat > line) with pushes removed, mixing over the minutes distribution.
 func (p Pred) ProbOver(s data.Stat, line float64) (model.Probs, error) {
 	k := data.StatIndex(s)
+	if line < 0 || math.IsNaN(line) || math.IsInf(line, 0) || p.Rate[k] <= 0 || math.IsNaN(p.Rate[k]) || math.IsInf(p.Rate[k], 0) {
+		return model.Probs{}, errors.New("predictor: invalid line or rate")
+	}
 	var over, under, push float64
 	for node, mins := range p.MinNodes {
 		if p.NodeWeight(node) == 0 {
+			continue
+		}
+		if mins == 0 {
+			if line == 0 {
+				push += p.NodeWeight(node)
+			} else {
+				under += p.NodeWeight(node)
+			}
 			continue
 		}
 		mean := mins * p.Rate[k]
@@ -386,7 +403,7 @@ func (p Pred) ProbOver(s data.Stat, line float64) (model.Probs, error) {
 		push += p.NodeWeight(node) * pr.Push
 	}
 	denom := over + under
-	if denom <= 0 {
+	if denom <= 0 || math.IsNaN(denom) || math.IsInf(denom, 0) {
 		return model.Probs{}, errors.New("predictor: degenerate distribution")
 	}
 	return model.Probs{Over: over / denom, Under: under / denom, Push: push}, nil

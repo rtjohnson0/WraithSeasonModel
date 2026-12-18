@@ -224,3 +224,22 @@ func TestReboundEnvironmentRequiresExplicitCoveredMakes(t *testing.T) {
 		t.Fatal("missing makes treated as zero", missing)
 	}
 }
+
+func TestJointStageIsolatesInvalidPriceWithoutLosingValidRows(t *testing.T) {
+	f := fixture(t, data.Points, 17.5)
+	r := replay.Record{Stat: data.Stat(f.Stat), Line: f.Line, Book: f.Book, ModelID: f.ModelID, QuoteAt: f.QuoteAt, UpdatedAt: f.SourceUpdatedAt, Date: f.Date, At: f.LoggedAt, Tip: f.Tip, Row: replay.Row{G: data.PlayerGame{GameID: f.GameID, PlayerID: f.PlayerID, TeamID: 1, HomeTeamID: 1, VisitorTeamID: 2}}, Rotation: &rotation.Context{Policy: rotation.GuardedPolicy}, OverOdds: -110, UnderOdds: -115}
+	f.SourceID = v22shadow.SourceID(r)
+	bad := clone(f)
+	p := bad.Distributions["minutes"]
+	p.Rate[data.StatIndex(data.Points)] = 0
+	bad.Distributions["minutes"] = p
+	at, _ := time.Parse(time.RFC3339Nano, f.LoggedAt)
+	e := &Engine{Earlier: jointHistory(), PropCal: map[string]PropCalibration{}, at: at, Learned: Learned{Before: f.Date}}
+	out, err := e.Enhance([]Forecast{bad, f}, []replay.Record{r}, at)
+	if err != nil || len(out) != 1 || !Valid(out[0]) {
+		t.Fatalf("one invalid prop lost valid rows: %d %v", len(out), err)
+	}
+	if _, err := e.Enhance([]Forecast{bad}, []replay.Record{r}, at); err == nil {
+		t.Fatal("an entirely invalid priced slate must report an error")
+	}
+}
