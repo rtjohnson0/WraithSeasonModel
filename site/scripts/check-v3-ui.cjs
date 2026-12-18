@@ -57,4 +57,11 @@ act(()=>root.render(React.createElement(V3,{site:zero,initialView:'record',key:'
 
 act(()=>root.render(React.createElement(V3,{site:{v2:source.v2},key:'empty'})));assert(document.body.textContent.includes('Waiting for its first eligible pregame capture'));assert(!document.body.textContent.includes('999'));
 const three=structuredClone(archived);three.v3.revision='v3-production-repair-v1';three.v3.archive.revision='v3-joint-role-v1';three.v3.archive.archive=structuredClone(source.v3);act(()=>root.render(React.createElement(V3,{site:three,initialView:'record',key:'three-records'})));assert.equal(document.querySelectorAll('.result-card').length,2);click('Initial V3 archive');assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');
+window.matchMedia=()=>({matches:true});
+act(()=>root.render(React.createElement(V3,{site:shortlist,key:'mobile-board'})));
+assert.equal(document.querySelectorAll('.compact-forecast').length,8);
+const matchup=document.querySelector('select[aria-label="Matchup filter"]');assert.equal(matchup.options.length,3);
+select('Matchup filter',matchup.options[2].value);assert.equal(groups().length,1);assert.equal(document.querySelectorAll('.compact-forecast').length,4);
+click('View breakdown');assert.equal(document.querySelectorAll('.v3-pick').length,1);click('Close details');assert.equal(document.querySelectorAll('.compact-forecast').length,4);
+select('Matchup filter','all');assert.equal(groups().length,2);
 act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI passed: 400 qualifying rows, four initially per matchup, independent expansion, frozen records, actuals/minutes, latest completed defaults, combos, game markets, filters, Last 10 and direct record mode.');
