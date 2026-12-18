@@ -16,14 +16,19 @@ class SchedulerTests(unittest.TestCase):
         self.assertTrue(decision("workflow_dispatch", "", {}, self.now)[0])
 
     def test_tip_window(self):
-        for m in (40, 60, 80):
+        for m in (20, 27, 35, 40, 60, 80):
             self.assertTrue(decision("schedule", NEAR_TIP, self.board([m]), self.now)[0])
-        for m in (-10, 0, 39, 81, 180):
+        for m in (-10, 0, 19, 36, 39, 81, 180):
             self.assertFalse(decision("schedule", NEAR_TIP, self.board([m]), self.now)[0])
 
     def test_dedup_and_staggered_games(self):
         self.assertFalse(decision("schedule", NEAR_TIP, self.board([60], age=15), self.now)[0])
         self.assertTrue(decision("schedule", NEAR_TIP, self.board([40, 75], age=15), self.now)[0])
+
+    def test_late_lineup_pass_has_own_dedup(self):
+        self.assertTrue(decision("schedule", NEAR_TIP, self.board([25], age=35), self.now)[0])
+        self.assertFalse(decision("schedule", NEAR_TIP, self.board([25], age=5), self.now)[0])
+        self.assertTrue(decision("schedule", NEAR_TIP, self.board([25, 80], age=5), self.now)[0])
 
     def test_missing_and_stale(self):
         self.assertFalse(decision("schedule", NEAR_TIP, {}, self.now)[0])

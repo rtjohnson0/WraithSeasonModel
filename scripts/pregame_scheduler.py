@@ -10,8 +10,12 @@ ROUTINE = "7 */2 * * *"
 NEAR_TIP = "2,17,32,47 * * * *"
 # Start early enough for data fetch, prediction and deployment. A late
 # scheduler invocation can still refresh until 40 minutes before tip.
+# A second best-effort window catches late lineup confirmations; Daily
+# still owns the writer and existing prediction-time cutoffs.
 EARLY = timedelta(minutes=80)
 LATE = timedelta(minutes=40)
+FINAL_EARLY = timedelta(minutes=35)
+FINAL_LATE = timedelta(minutes=20)
 
 
 def stamp(value):
@@ -36,11 +40,18 @@ def decision(event, schedule, board, now):
     updated = stamp(board.get("at"))
     for game in board.get("games") or []:
         tip = stamp(game.get("tip"))
-        if tip is None or not LATE <= tip - now <= EARLY:
+        if tip is None:
             continue
-        if updated is not None and tip - EARLY <= updated <= now:
+        lead = tip - now
+        if FINAL_LATE <= lead <= FINAL_EARLY:
+            window, label = FINAL_EARLY, "late-lineup pre-tip"
+        elif LATE <= lead <= EARLY:
+            window, label = EARLY, "pre-tip"
+        else:
             continue
-        return True, "pre-tip refresh due for " + str(game.get("matchup", game.get("id", "game")))
+        if updated is not None and tip - window <= updated <= now:
+            continue
+        return True, label + " refresh due for " + str(game.get("matchup", game.get("id", "game")))
     return False, "no unrefreshed upcoming tip in window"
 
 
