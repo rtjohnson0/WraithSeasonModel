@@ -1,5 +1,5 @@
 package v3
-import("path/filepath";"sort";"time";"propsmodel/internal/data")
+import("path/filepath";"sort";"strings";"time";"propsmodel/internal/data")
 type PregameFreshness struct{
  Revision string `json:"revision"`
  Date string `json:"date"`
@@ -10,9 +10,15 @@ type PregameFreshness struct{
  MeanLeadMinutes float64 `json:"meanLeadMinutes"`
  MeanQuoteAgeMinutes float64 `json:"meanQuoteAgeMinutes"`
  RotationContext int `json:"rotationContext"`
+ RosterDepartureContext int `json:"rosterDepartureContext"`
+ ReturningStarterContext int `json:"returningStarterContext"`
+ StructuralJointBudgetAvailable int `json:"structuralJointBudgetAvailable"`
  FreshExpectedLineup int `json:"freshExpectedLineup"`
  FreshConfirmedLineup int `json:"freshConfirmedLineup"`
  NoFreshLineup int `json:"noFreshLineup"`
+}
+func structuralRotationReason(reason string)(departure,returning bool){
+ return strings.Contains(reason,"current roster departure redistribution"),strings.Contains(reason,"confirmed returning starter redistribution")
 }
 func leadBucket(lead time.Duration)(within30,within60 bool){return lead>0&&lead<=30*time.Minute,lead>0&&lead<=60*time.Minute}
 func PregameFreshnessAudit(dir string,at time.Time)([]PregameFreshness,error){
@@ -35,6 +41,9 @@ func PregameFreshnessAudit(dir string,at time.Time)([]PregameFreshness,error){
    expected,confirmed:=false,false
    if r:=f.Rotation;r!=nil{
     s.RotationContext++
+    departure,returning:=structuralRotationReason(r.Reason)
+    if departure{s.RosterDepartureContext++};if returning{s.ReturningStarterContext++}
+    if (departure||returning)&&f.Next!=nil&&f.Next.Team.Available{s.StructuralJointBudgetAvailable++}
     for _,l:=range r.PregameLineups{
      capture,ce:=time.Parse(time.RFC3339Nano,l.Captured);updated,ue:=time.Parse(time.RFC3339Nano,l.Updated)
      if ce!=nil||ue!=nil||capture.After(logged)||updated.After(capture)||logged.Sub(capture)>30*time.Minute||logged.Sub(updated)>30*time.Minute||l.Game!=f.GameID||l.Team<=0||len(l.Lineup)!=5{continue}
