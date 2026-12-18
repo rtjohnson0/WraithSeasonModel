@@ -12,7 +12,7 @@
         "existingLogLoss": 0.6924958613295619,
         "marketLogLoss": 0.6916603641596557,
         "gainVsExisting": 0.0007001580182901196,
-        "dateClusteredZ": 0.48426501168153796,
+        "dateClusteredZ": 0.4842650116815378,
         "supported": false
       },
       {
@@ -50,13 +50,14 @@
       }
     ]
   },
-  "at": "2026-12-18T13:55:45Z",
+  "at": "2026-12-18T19:29:08Z",
   "through": "2026-12-17",
   "config": "pregame-7af6e4",
   "modelVersion": 6,
   "accepted": 2035,
   "excluded": {
-    "final_identity_or_source_unverified": 94
+    "final_identity_or_source_unverified": 94,
+    "not_completed_date": 1124
   },
   "slices": [
     {
