@@ -82,5 +82,6 @@ func ProjectRoles(a Allocation, positions map[int]string) Allocation {
 	a.RoleProjected = true
 	a.Minutes = used
 	a.Reason = "projected role replacements redistribute confirmed-out minutes; no exact injury history required; experimental"
+	if a.RosterChange { a.Reason += "; current roster departure redistribution" }
 	return a
 }
