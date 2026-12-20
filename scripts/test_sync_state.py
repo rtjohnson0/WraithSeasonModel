@@ -218,6 +218,18 @@ class ProductionRevisionMergeTests(unittest.TestCase):
         for name in ('v3_production.json','v3_production_model.json'):
             self.assertTrue(is_state('data/'+name))
 
+    def test_production_shard_preserves_first_capture_and_latest_grade(self):
+        text = lambda r: json.dumps(r) + "\n"
+        a = dict(policy="v3-opportunity-v1", date="2026-12-20", game_id=7, player_id=1,
+                 stat="points", side="OVER", logged_at="2026-12-20T16:00:00Z")
+        later = dict(a, side="UNDER", logged_at="2026-12-20T17:00:00Z")
+        path = "data/ledger_shards/v3_production_forecasts/2026-12-20.jsonl"
+        self.assertEqual(json.loads(merge_jsonl(path, "", text(later), text(a))), a)
+        old = dict(a, grade=dict(source_fetched_at="2026-12-21T03:00:00Z", result="WIN"))
+        corrected = dict(a, grade=dict(source_fetched_at="2026-12-21T04:00:00Z", result="LOSS"))
+        path = "data/ledger_shards/v3_production_settled/2026-12-20.jsonl"
+        self.assertEqual(json.loads(merge_jsonl(path, "", text(old), text(corrected))), corrected)
+
 class PushDiagnosticsTests(unittest.TestCase):
     def test_safe_diagnostics(self):
         from sync_state import safe_push_error

@@ -21,6 +21,11 @@ on:
         type: choice
         default: fast
         options: [fast, daily, pretip, site, bootstrap]
+      recover_v3_run:
+        description: Optional failed main daily run ID to recover frozen V3 forecasts (first attempt)
+        type: string
+        required: false
+        default: ''
 
 permissions:
   actions: read
@@ -73,6 +78,29 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           RUN_BRANCH: ${{ github.ref_name }}
         run: python3 scripts/workflow_mode.py
+
+      - name: Verify requested V3 recovery source
+        if: steps.mode.outputs.active == 'true' && inputs.recover_v3_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_RUN: ${{ inputs.recover_v3_run }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          [[ "$RECOVERY_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVERY_RUN" | python3 -c 'import json,os,sys; r=json.load(sys.stdin); assert r["head_branch"]==os.environ["DEFAULT_BRANCH"] and r["path"]==".github/workflows/daily.yml" and r["conclusion"]=="failure" and r["run_attempt"]==1, "Not a failed first-attempt main daily run"'
+
+      - name: Download retained V3 forecasts
+        if: steps.mode.outputs.active == 'true' && inputs.recover_v3_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.recover_v3_run }}
+          name: model-run-${{ inputs.recover_v3_run }}-1
+          path: recovered_v3
+
+      - name: Recover immutable forecasts only
+        if: steps.mode.outputs.active == 'true' && inputs.recover_v3_run != ''
+        run: python3 scripts/recover_v3_forecasts.py recovered_v3/data/v3_production_forecasts.jsonl
 
       - uses: actions/setup-go@v5
         if: steps.mode.outputs.active == 'true'

@@ -26,6 +26,22 @@ class LedgerStorageTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 hydrate(root)
 
+    def test_v3_production_round_trip_preserves_frozen_rows(self):
+        for name in ("v3_production_forecasts", "v3_production_settled"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = canonical(name, root)
+                rows = [{"date": "2026-12-18", "player_id": 1, "next": {"rotation": [1, 2]}},
+                        {"date": "2026-12-20", "player_id": 2, "grade": {"result": "WIN"}}]
+                raw = "".join(json.dumps(row) + "\n" for row in rows)
+                path.write_text(raw)
+                pack(root)
+                self.assertFalse(path.exists())
+                self.assertEqual(len(list(folder(name, root).glob("*.jsonl"))), 2)
+                self.assertTrue(is_shard("data/ledger_shards/" + name + "/2026-12-20.jsonl"))
+                hydrate(root)
+                self.assertEqual(path.read_text(), raw)
+
     def test_invalid_date_preserves_original(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
