@@ -59,6 +59,8 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 	if e != nil {
 		return 0, 0, e
 	}
+	fmt.Printf("V3 engine initialized in %s\n", time.Since(start).Round(time.Millisecond))
+	stage := time.Now()
 	var rows []v3.Forecast
 	skipped := 0
 	reasons := map[string]int{}
@@ -78,6 +80,8 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 		}
 		rows = append(rows, f)
 	}
+	fmt.Printf("V3 build: %d/%d source forecasts in %s\n", len(rows), len(sources), time.Since(stage).Round(time.Millisecond))
+	stage = time.Now()
 	beforeJoint := len(rows)
 	rows, e = engine.Enhance(rows, sources, time.Now().UTC())
 	if e != nil {
@@ -88,6 +92,8 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 		skipped += missing
 		reasons["joint-stage integrity/freshness"] += missing
 	}
+	fmt.Printf("V3 enhance: %d/%d forecasts in %s\n", len(rows), beforeJoint, time.Since(stage).Round(time.Millisecond))
+	stage = time.Now()
 	v3.Rank(rows)
 	completed := time.Now().UTC().Format(time.RFC3339Nano)
 	ready := rows[:0]
@@ -100,6 +106,8 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 			skipped++
 		}
 	}
+	fmt.Printf("V3 rank and verify: %d ready in %s\n", len(ready), time.Since(stage).Round(time.Millisecond))
+	stage = time.Now()
 	if skipped > 0 {
 		fmt.Println("V3 capture exclusions:", reasons)
 	}
@@ -111,5 +119,6 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 		return n, skipped, fmt.Errorf("V3 capture: %w", e)
 	}
 	if len(ready)>0 {if e:=v3.SaveLiveBoard(dir,records[0].Date,ready,time.Now().UTC());e!=nil{return n,skipped,e}}
+	fmt.Printf("V3 persist: %d new frozen forecasts in %s\n", n, time.Since(stage).Round(time.Millisecond))
  return n, skipped, nil
 }

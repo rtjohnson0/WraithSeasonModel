@@ -30,6 +30,9 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 	missCache := map[[2]int]MissEnvironment{}
  scriptProfiles:=map[int]RotationProfile{}
  scriptProfileKnown:=map[int]bool{}
+	// A slate has many players sharing the same historical evidence cohort.
+	// Cache only historical aggregates, not the row's probability/odds decision.
+	selectionCache := map[[5]string]selectionHistory{}
 	probabilityRejected := 0
 	var firstProbabilityError error
 	rejectProbability := func(f Forecast, stage string, err error) {
@@ -244,12 +247,19 @@ rowLoop:
  if n.GameScript!=nil {team:=r.Row.G.TeamID;if !scriptProfileKnown[team]{profile,_:=teamScriptProfile(e.Earlier,team,f.Date,at);scriptProfiles[team]=profile;scriptProfileKnown[team]=true};n.UnifiedScript=unifiedScript(f,scriptProfiles[team])}
  n.Ensemble = e.Ensemble[f.Stat].Forecast(f)
  n.LearnedMinutes = learnedMinutesShadow(f,e.LearnedMinutes)
- n.SelectionEvidence=selectionEvidence(f,e.SelectionResults,at)
+		selectionKey := [5]string{f.Date, fmt.Sprint(minutesRevision(f)), f.Stat, f.Side, fmt.Sprint(reliabilityBand(f.Prob))}
+		history, cached := selectionCache[selectionKey]
+		if !cached {
+			history = collectSelectionHistory(f, e.SelectionResults, at)
+			selectionCache[selectionKey] = history
+		}
+		n.SelectionEvidence = selectionEvidenceFromHistory(f, history)
 		if !Valid(f) {
 			continue
 		}
 		out = append(out, f)
 	}
+	fmt.Printf("V3 selection history: %d cohorts reused across %d input forecasts\n", len(selectionCache), len(rows))
 	if probabilityRejected > 0 {
 		fmt.Printf("V3 joint probability exclusions: %d; first: %v\n", probabilityRejected, firstProbabilityError)
 		if len(out) == 0 {
