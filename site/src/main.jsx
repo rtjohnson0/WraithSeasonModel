@@ -20,9 +20,9 @@ class Boundary extends React.Component {
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <p className="notice" role="alert" style={{ margin: '2rem 1rem' }}>
-        Something on this page failed to load. Refresh in a minute; if it keeps happening, the latest run published data this page could not read.
-      </p>
+      <div className="notice" role="alert" style={{ margin: '2rem 1rem' }}>
+        <p>Something on this page failed to load.</p><button type="button" onClick={()=>window.location.reload()}>Reload dashboard</button><p><a href="#/home" onClick={()=>this.setState({failed:false})}>Return to dashboard home</a></p>
+      </div>
     )
   }
 }
