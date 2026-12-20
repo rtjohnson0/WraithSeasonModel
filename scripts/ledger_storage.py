@@ -1,4 +1,4 @@
-"""Lossless per-date storage of large guarded JSONL ledgers.
+"""Lossless per-date storage of large historical JSONL ledgers.
 
 Tracked shards are the durable source; the legacy filename is reconstructed
 for existing model readers and writers. Never delete rows or trim history.
@@ -9,7 +9,10 @@ import re
 import tempfile
 from pathlib import Path
 
-NAMES = ("v2_guardedlog", "v2_guardedsettled")
+NAMES = (
+    "v2_guardedlog", "v2_guardedsettled",
+    "v3_production_forecasts", "v3_production_settled",
+)
 ROOT = Path("data")
 LIMIT = 90 * 1024 * 1024
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

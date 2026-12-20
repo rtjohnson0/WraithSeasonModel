@@ -12,7 +12,7 @@ from datetime import datetime
 import subprocess
 import time
 from pathlib import Path
-from ledger_storage import pack as pack_ledgers, hydrate as hydrate_ledgers, shard_paths, is_shard
+from ledger_storage import pack as pack_ledgers, hydrate as hydrate_ledgers, shard_paths, is_shard, NAMES as SHARDED_NAMES
 
 STATE_FILES = [
  "v3_live_board.json",
@@ -150,6 +150,10 @@ def records(name, content):
 
 
 def merge_jsonl(name, base, ours, theirs):
+    # Shards use the same forecast identity and settlement correction semantics
+    # as their canonical ledgers, not the generic date-file fallback.
+    if is_shard(name):
+        name = 'data/' + Path(name).parent.name + '.jsonl'
     b, o, t = (records(name, x) for x in (base, ours, theirs))
     merged = []
     for key in dict.fromkeys([*t, *o, *b]):
@@ -219,6 +223,7 @@ def is_state(name):
 
 MAX_GIT_BLOB = 100 * 1024 * 1024
 GUARDED_LEDGERS = ("data/v2_guardedlog.jsonl", "data/v2_guardedsettled.jsonl")
+SHARDED_LEDGERS = tuple("data/" + name + ".jsonl" for name in SHARDED_NAMES)
 
 
 def compact_guarded_ledgers():
@@ -307,7 +312,7 @@ def sync(branch, message, attempts=5, delay=2):
         merge_head = Path(git('rev-parse', '--git-path', 'MERGE_HEAD').stdout.strip())
         try:
             conflicted = git('diff', '--name-only', '--diff-filter=U').stdout.splitlines()
-            if any(name in GUARDED_LEDGERS for name in conflicted):
+            if any(name in SHARDED_LEDGERS for name in conflicted):
                 raise RuntimeError('Concurrent legacy ledger migration; retry from latest main. Generated state remains in artifacts.')
             if any(not is_state(p) for p in conflicted):
                 raise RuntimeError('Source conflict needs review: ' + ', '.join(p for p in conflicted if not is_state(p)))

@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/ledger_storage.py hydrate
       - run: python3 scripts/v3_rebound_opportunity_shadow.py --test
       - run: python3 scripts/v3_rebound_opportunity_shadow.py
       - uses: actions/upload-artifact@v4
