@@ -12,6 +12,7 @@ import InGame from './InGame.jsx'
 import { newestLiveReport } from './inGameData.js'
 import About from './About.jsx'
 import ModelHealth from './ModelHealth.jsx'
+import {dashboardProfile} from './dashboardPayload.js'
 
 const PRIVATE_BOARD = import.meta.env.VITE_PRIVATE_BOARD === 'true'
 const WHOP_URL = 'https://whop.com/wraithsznbets'
@@ -35,13 +36,17 @@ function pageFromHash() {
 
 export default function App() {
   const [page, setPage] = useState(pageFromHash())
-  const [site, setSite] = useState(null)
+  const [loaded, setLoaded] = useState(null)
+  const [history,setHistory] = useState(false)
+  const [retry,setRetry] = useState(0)
+  const profile=PRIVATE_BOARD?'private':dashboardProfile(page,history)
+  const site=loaded?.profile===profile?loaded.data:null
   const [error, setError] = useState('')
   const [liveFeed, setLiveFeed] = useState(null)
   const [accessRequired,setAccessRequired] = useState(false)
 
   useEffect(() => {
-    const onHash = () => { setPage(pageFromHash()); window.scrollTo({ top: 0 }) }
+    const onHash = () => { setPage(pageFromHash()); setHistory(false); window.scrollTo({ top: 0 }) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -49,29 +54,47 @@ export default function App() {
   useEffect(() => {
     let active = true
     let pending = false
+    let version = null
+    setLoaded(prev=>prev?.profile===profile?prev:null)
+    setError('')
     const controller = new AbortController()
     const load = async () => {
       if (pending) return
       pending = true
       try {
-        const url = new URL(PRIVATE_BOARD ? '/api/picks' : 'data/picks.json', document.baseURI)
-        url.searchParams.set('t', Date.now())
+        let url = new URL(PRIVATE_BOARD ? '/api/picks' : 'data/picks.json', document.baseURI)
+        let nextVersion = null
+        if (!PRIVATE_BOARD) {
+          const index = await fetch(new URL('data/dashboard-index.json',document.baseURI),{cache:'no-store',signal:controller.signal})
+          // Older deployments and the Vite dev server have no generated index.
+          if(index.ok && !index.headers.get('content-type')?.includes('text/html')){
+            const manifest=await index.json(),entry=manifest.profiles?.[profile]
+            if(manifest.schema!==1||!entry||entry.file!==`dashboard-${profile}.json`||!entry.version)throw new Error('Invalid dashboard index')
+            if(version===entry.version)return
+            nextVersion=entry.version
+            url=new URL('data/'+entry.file,document.baseURI)
+          }else if(index.status!==404 && !index.ok)throw new Error('Could not load dashboard index')
+        }
+        url.searchParams.set('t',nextVersion||Date.now())
         const r = await fetch(url, { cache: 'no-store', signal: controller.signal })
         if (PRIVATE_BOARD && (r.status===401 || r.status===403)) {
-          if(active) {setSite(null);setAccessRequired(true);setError(r.status===401 ? 'Open this dashboard inside Whop to verify your account.' : 'Your account does not have access to WraithSznBets NBA Props Dashboard.')}
+          if(active) {setLoaded(null);setAccessRequired(true);setError(r.status===401 ? 'Open this dashboard inside Whop to verify your account.' : 'Your account does not have access to WraithSznBets NBA Props Dashboard.')}
           return
         }
         if (!r.ok) throw new Error(`The board did not load (${r.status}).`)
-        const next = await r.json()
+        const response = await r.json()
+        if(nextVersion && (response.version!==nextVersion||!response.data))throw new Error('Dashboard deployment is updating')
+        const next=nextVersion?response.data:response
         if (active) {
-          setSite((prev) => !prev || (next.generatedAt || '') >= (prev.generatedAt || '') ? next : prev)
+          version=nextVersion
+          setLoaded(prev=>prev?.profile===profile&&(next.generatedAt||'')<(prev.data.generatedAt||'')?prev:{profile,data:next})
           setError('')
           setAccessRequired(false)
         }
       } catch (e) {
         if (active && e.name !== 'AbortError') {
-          if(PRIVATE_BOARD) {setSite(null);setError('Could not verify access or load the board. Refresh to try again.')}
-          else setError('Could not refresh the board. Your last loaded plays are still shown. The dashboard will check again automatically.')
+          if(PRIVATE_BOARD) {setLoaded(null);setError('Could not verify access or load the board. Refresh to try again.')}
+          else setError('Could not load the board. Retry now or wait for the automatic refresh.')
         }
       } finally { pending = false }
     }
@@ -85,7 +108,7 @@ export default function App() {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [])
+  }, [profile,retry])
 
   useEffect(() => {
     if (PRIVATE_BOARD || page !== 'ingame') return
@@ -129,7 +152,7 @@ export default function App() {
       )}
 
       <main id="main-content">
-        {error && <div className="notice" role="alert"><p>{error}</p>{accessRequired && <a className="whop-access" href={WHOP_URL} target="_blank" rel="noopener noreferrer">Open WraithSznBets on Whop ↗</a>}</div>}
+        {error && <div className="notice" role="alert"><p>{error}</p><button type="button" className="record-more" onClick={()=>setRetry(n=>n+1)}>Retry loading</button>{accessRequired && <a className="whop-access" href={WHOP_URL} target="_blank" rel="noopener noreferrer">Open WraithSznBets on Whop ↗</a>}</div>}
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
         {site && !site.sample && ['board','combos','games','v3','v3-record'].includes(page) && <ModelHealth health={site.modelHealth}/>}
         {site && !primary && ['board','combos','record','games'].includes(page) && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
@@ -138,7 +161,7 @@ export default function App() {
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
-        {site && ['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} />}
+        {site && ['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} onLoadHistory={()=>setHistory(true)} />}
         {site && page === 'players' && <V3PlayerDirectory site={site}/>}
         {site && page === 'ingame' && <InGame site={PRIVATE_BOARD ? site : {...site, halftime:newestLiveReport(site.halftime, liveFeed)}} />}
         {site && page === 'about' && <About site={primary || site} />}
