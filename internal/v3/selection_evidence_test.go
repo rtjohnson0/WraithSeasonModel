@@ -11,3 +11,32 @@ func TestCachedSelectionHistoryKeepsRowSpecificPrice(t *testing.T) {
  b:=selectionEvidenceFromHistory(f,h)
  if a==nil||b==nil||a.Support!=200||b.Support!=200||a.ConservativeProbability!=b.ConservativeProbability||a.Edge<=b.Edge||a.BreakEven>=b.BreakEven{t.Fatalf("row pricing was not independent: %+v %+v",a,b)}
 }
+
+func TestMainGuardDemotesWeakPriceAndWorkloadSensitiveForecasts(t *testing.T){
+ f:=Forecast{Next:&NextEvidence{},Variants:map[string]float64{"minutes":.6,"context":.6,"opportunity":.6,"full":.6}}
+ f.Prob=.6;f.Odds=-110;f.Side="OVER";f.ProjMin=30;f.ProjMean=12;f.Line=11.5
+ h:=selectionHistory{Support:100,Dates:5,Gap:-.06}
+ a:=selectionEvidenceFromHistory(f,selectionHistory{})
+ applyMainGuard(f,a,h)
+ if !a.MainBlocked||a.DirectionalPenalty<=0||a.StressMean>=f.Line{t.Fatalf("fragile over passed: %+v",a)}
+ b:=selectionEvidenceFromHistory(f,selectionHistory{})
+ f.Line=8.5
+ applyMainGuard(f,b,h)
+ if b.MainBlocked{t.Fatalf("stable enough forecast was blocked: %+v",b)}
+ c:=selectionEvidenceFromHistory(f,selectionHistory{})
+ f.Side="UNDER";f.ProjMean=10;f.Line=10.5;f.Prob=.57
+ c=selectionEvidenceFromHistory(f,selectionHistory{})
+ applyMainGuard(f,c,h)
+ if !c.MainBlocked||c.StressMean<=f.Line{t.Fatalf("fragile under passed: %+v",c)}
+}
+func TestMainGuardRejectsBadPriceWithoutHistoryAndPreservesProbability(t *testing.T){
+ f:=Forecast{Next:&NextEvidence{}}
+ f.Prob=.6;f.Odds=-155;f.Side="OVER";f.ProjMin=30;f.ProjMean=20;f.Line=10.5
+ a:=selectionEvidenceFromHistory(f,selectionHistory{})
+ applyMainGuard(f,a,selectionHistory{})
+ if !a.MainBlocked||f.Prob!=.6{t.Fatal(a)}
+ f.Next.SelectionEvidence=a
+ f.Variants=map[string]float64{"minutes":.6,"context":.6,"opportunity":.6,"full":.6}
+ rows:=[]Forecast{f};Rank(rows)
+ if rows[0].Tier=="PAPER"{t.Fatal("blocked forecast was promoted")}
+}
