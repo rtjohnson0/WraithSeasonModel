@@ -26,6 +26,11 @@ type MinutesAuditGroup struct {
  LegacyRMSE float64 `json:"legacyRMSE"`
  PairedFinalMAE float64 `json:"pairedFinalMAE"`
  PairedFinalRMSE float64 `json:"pairedFinalRMSE"`
+ JointN int `json:"jointN"`
+ JointBeforeMAE float64 `json:"jointBeforeMAE"`
+ JointAfterMAE float64 `json:"jointAfterMAE"`
+ JointBeforeRMSE float64 `json:"jointBeforeRMSE"`
+ JointAfterRMSE float64 `json:"jointAfterRMSE"`
  Under3 int `json:"under3"`
  Over3 int `json:"over3"`
  days map[string]bool
@@ -74,6 +79,7 @@ func auditMinutes(rows []Forecast, grades map[string]picklog.Settled, minutes ma
    s.MAE+=math.Abs(a);s.RMSE+=a*a;s.Bias+=a
    s.LocationMAE+=math.Abs(b);s.LocationRMSE+=b*b
    if f.Upgrade!=nil {s.addPairedMinutes(*m,f.ProjMin,f.Upgrade.LegacyDistribution.Minutes)}
+   if f.Next!=nil {s.addJointMinutes(*m,f.ProjMin,f.Next.Before.Minutes)}
    if a>=3{s.Under3++};if a<=-3{s.Over3++}
   }
  }
@@ -83,6 +89,7 @@ func auditMinutes(rows []Forecast, grades map[string]picklog.Settled, minutes ma
   s:=*groups[k]
   if s.N>0{n:=float64(s.N);s.MAE/=n;s.RMSE=math.Sqrt(s.RMSE/n);s.Bias/=n;s.LocationMAE/=n;s.LocationRMSE=math.Sqrt(s.LocationRMSE/n)}
   if s.LegacyN>0{n:=float64(s.LegacyN);s.LegacyMAE/=n;s.LegacyRMSE=math.Sqrt(s.LegacyRMSE/n);s.PairedFinalMAE/=n;s.PairedFinalRMSE=math.Sqrt(s.PairedFinalRMSE/n)}
+  if s.JointN>0{n:=float64(s.JointN);s.JointBeforeMAE/=n;s.JointAfterMAE/=n;s.JointBeforeRMSE=math.Sqrt(s.JointBeforeRMSE/n);s.JointAfterRMSE=math.Sqrt(s.JointAfterRMSE/n)}
   out=append(out,s)
  }
  return out
@@ -102,6 +109,14 @@ func adjustmentMinutesGroups(f Forecast) []string {
    }else{names=append(names,"adjustment/structural-budget-unverified")}
   }
  }
+ if f.Next!=nil {
+  if strings.Contains(f.Next.Team.Reason,"independent active-workload bounds reconciled"){names=append(names,"adjustment/workload-bounds-reconciled")}
+  if strings.Contains(f.Next.Team.Reason,"could not reconcile independent workload bounds"){names=append(names,"adjustment/workload-bounds-infeasible")}
+  if f.Next.Team.Available&&finite(f.Next.Before.Minutes)&&f.Next.Before.Minutes>0 {
+   shift:=f.ProjMin-f.Next.Before.Minutes
+   if shift>8{names=append(names,"joint-shift/large-increase")}else if shift< -8{names=append(names,"joint-shift/large-decrease")}else if math.Abs(shift)>=3{names=append(names,"joint-shift/moderate")}else{names=append(names,"joint-shift/small")}
+  }
+ }
  if f.Upgrade!=nil&&f.Upgrade.Workload.ScenarioMix {names=append(names,"adjustment/game-script-mixture")}
  return names
 }
@@ -111,4 +126,12 @@ func (s *MinutesAuditGroup) addPairedMinutes(actual,projected,legacy float64){
  s.LegacyN++
  s.LegacyMAE+=math.Abs(b);s.LegacyRMSE+=b*b
  s.PairedFinalMAE+=math.Abs(a);s.PairedFinalRMSE+=a*a
+}
+
+func (s *MinutesAuditGroup) addJointMinutes(actual,projected,before float64){
+ if !finite(actual)||actual<=0||actual>70||!finite(projected)||projected<=0||projected>70||!finite(before)||before<=0||before>70{return}
+ a,b:=actual-projected,actual-before
+ s.JointN++
+ s.JointBeforeMAE+=math.Abs(b);s.JointBeforeRMSE+=b*b
+ s.JointAfterMAE+=math.Abs(a);s.JointAfterRMSE+=a*a
 }
