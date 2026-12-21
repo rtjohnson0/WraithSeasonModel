@@ -387,7 +387,16 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 			continue
 		}
 		targets:=wants[k]
- if structural[k]{targets=nil}
+ guarded:=false
+ if structural[k]{
+  var feasible bool
+  rs,guarded,feasible=guardStructuralRoster(rs,targets,e.Earlier,k[1],e.Learned.Before)
+  if !feasible{
+   out[k]=TeamBudget{Team:k[1],Reason:"Structural rotation could not reconcile independent workload bounds"}
+   continue
+  }
+  targets=nil
+ }
  b:=makeBudget(k[1], e.Learned.Before, rs, e.Earlier, targets)
         if !structural[k] && (e.RotationGate.Active || (e.Competitive.Active && e.Competitive.Through<e.Learned.Before)) {
             eligible,found:=true,false
@@ -403,7 +412,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
         if !structural[k] && e.MatchupMinutes.Active && opponents[k]>0 && !strings.Contains(b.Reason,"competitive workload transfer") {
             if adjusted,ok:=matchupMinutesBudget(b,matchupDeltas(b,e.Earlier,opponents[k],e.Learned.Before,e.at));ok{b=adjusted}
         }
-        if structural[k] && b.Available { b.Reason += "; structural roster rotation preserved" }
+        if structural[k] && b.Available { b.Reason += "; structural roster rotation preserved"; if guarded {b.Reason+="; independent active-workload bounds reconciled"} }
         out[k]=b
 	}
 	return out
