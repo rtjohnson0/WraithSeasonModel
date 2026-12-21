@@ -16,6 +16,7 @@ type SelectionEvidence struct{
  DirectionalPenalty float64 `json:"directionalPenalty,omitempty"`
  StressMinutes float64 `json:"stressMinutes,omitempty"`
  StressMean float64 `json:"stressMean,omitempty"`
+ StressProbability *float64 `json:"stressProbability,omitempty"`
 }
 // Current forecast remains unchanged. This recommendation gate uses earlier
 // same-revision, same-market, same-confidence-band results only.
@@ -93,6 +94,7 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
  // fewer/more minutes. Check the mean at an adverse four-minute change; use
  // empirical quartiles if available and farther from the point projection.
  fragile:=false
+ priceFragile:=false
  if finite(f.ProjMin)&&f.ProjMin>0&&finite(f.ProjMean)&&f.ProjMean>=0&&finite(f.Line){
   target:=math.Max(0,f.ProjMin-4)
   if f.Side=="UNDER"{target=math.Min(60,f.ProjMin+4)}
@@ -103,16 +105,38 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
   out.StressMinutes=target
   out.StressMean=f.ProjMean*target/f.ProjMin
   fragile=(f.Side=="OVER"&&out.StressMean<=f.Line)||(f.Side=="UNDER"&&out.StressMean>=f.Line)
+  // Reprice marginal single-stat candidates at the same line and book
+  // calibration under adverse workload. No extra combo simulation cost.
+  if out.Edge>=.015&&out.Edge<.05&&!data.Stat(f.Stat).IsCombo(){
+   if stress,ok:=stressedSideProbability(f,target);ok{
+    out.StressProbability=&stress
+    priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08
+   }
+  }
  }
  switch {
  case out.Support>=100&&out.Dates>=7&&!out.Eligible:
   out.MainBlocked=true;out.GuardReason="Matched forward evidence did not clear the conservative price gate"
  case out.Edge<.015:
   out.MainBlocked=true;out.GuardReason="Conservative probability does not clear the quoted price by 1.5 percentage points"
+ case priceFragile:
+  out.MainBlocked=true;out.GuardReason="Adverse workload repricing materially reduces the already marginal price advantage"
  case fragile&&out.Edge<.05:
   out.MainBlocked=true;out.GuardReason="Pick is sensitive to adverse workload and conservative price margin is below five points"
  default:
   out.GuardReason="Price and workload guard passed; forward validation still required"
  }
  if out.MainBlocked{out.Eligible=false}
+}
+
+func stressedSideProbability(f Forecast,target float64)(float64,bool){
+ p,ok:=f.Distributions["full"]
+ if !ok||!finite(target)||!finite(p.Minutes)||p.Minutes<=0||math.Abs(p.Minutes-f.ProjMin)>1e-6{return 0,false}
+ if f.Side!="OVER"&&f.Side!="UNDER"{return 0,false}
+ target=clamp(target,0,48)
+ q:=p.WithTargetMinutes(target)
+ v,err:=forecastPrice(f,q)
+ if err!=nil||!finite(v)||v<0||v>1{return 0,false}
+ if f.Side=="UNDER"{v=1-v}
+ return v,true
 }

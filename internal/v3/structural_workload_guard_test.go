@@ -69,3 +69,21 @@ func TestInfeasibleStructuralBoundsFailClosed(t *testing.T){
  }
  if _,changed,ok:=guardStructuralRoster(r,wants,hist,1,"2026-12-10");ok||changed{t.Fatal("impossible team budget accepted")}
 }
+
+func TestShortCurrentRoleSampleRequiresRecentConsistentMinutes(t *testing.T){
+ h:=[]data.PlayerGame{
+  {GameID:1,TeamID:9,Date:"2026-12-01",Minutes:36,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:2,TeamID:1,Date:"2026-12-04",Minutes:28,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:3,TeamID:1,Date:"2026-12-05",Minutes:30,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:4,TeamID:1,Date:"2026-12-07",Minutes:29,SourceFinal:true,BoxScoreComplete:true},
+ }
+ if m,tol,ok:=reconciliationWorkload(h,1,"2026-12-10");!ok||m!=29||tol!=6{t.Fatal(m,tol,ok)}
+ if _,ok:=recentActiveMinutes(h,1,"2026-12-10");ok{t.Fatal("thin sample promoted to full evidence")}
+ r:=[]rotation.Replacement{{PlayerID:1,Projected:12}}
+ for i:=2;i<=10;i++{r=append(r,rotation.Replacement{PlayerID:i,Projected:228./9})}
+ out,changed,ok:=guardStructuralRoster(r,map[int]float64{1:30},map[int][]data.PlayerGame{1:h},1,"2026-12-10")
+ if !ok||!changed||out[0].Projected<23{t.Fatal(out,changed,ok)}
+ h[3].Minutes=6
+ if _,_,ok:=reconciliationWorkload(h,1,"2026-12-10");ok{t.Fatal("inconsistent sample accepted")}
+ if _,_,ok:=reconciliationWorkload(h[:3],1,"2026-12-10");ok{t.Fatal("two samples accepted")}
+}

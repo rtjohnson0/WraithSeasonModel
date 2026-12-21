@@ -268,3 +268,25 @@ func TestConfirmedAbsenceAllocationSurvivesJointBudget(t *testing.T){
  if !budget.Available||math.Abs(budget.Minutes-240)>1e-8{t.Fatal(budget)}
  for _,p:=range budget.Players{if p.Minutes!=24{t.Fatal("confirmed rotation was overwritten",p)}}
 }
+
+func TestShortAppearanceDoesNotTriggerSpuriousRateRoleChange(t *testing.T){
+ hist:=jointHistory()[1]
+ for i:=range hist{hist[i].Minutes=30}
+ hist[len(hist)-1].Minutes=5
+ role,_:=roleEvidence(hist,"2026-12-10",30)
+ if role.Changed||role.RecentMinutes!=30{t.Fatal(role)}
+ hist[len(hist)-2].Minutes=14;hist[len(hist)-1].Minutes=14
+ role,_=roleEvidence(hist,"2026-12-10",14)
+ if !role.Changed||role.Label!="Reduced recent role"{t.Fatal(role)}
+}
+func TestCurrentRoleHistorySortsBeforeTradeBoundary(t *testing.T){
+ rows:=[]data.PlayerGame{
+  {GameID:4,TeamID:1,Date:"2026-12-08",Minutes:20,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:1,TeamID:1,Date:"2026-12-01",Minutes:33,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:2,TeamID:2,Date:"2026-12-03",Minutes:33,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:3,TeamID:1,Date:"2026-12-05",Minutes:20,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:4,TeamID:1,Date:"2026-12-08",Minutes:20,SourceFinal:true,BoxScoreComplete:true},
+ }
+ got:=currentRoleHistory(rows,1,"2026-12-10")
+ if len(got)!=2||got[0].GameID!=3||got[1].GameID!=4||rows[0].GameID!=4{t.Fatal(got)}
+}

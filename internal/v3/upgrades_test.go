@@ -6,6 +6,7 @@ import (
 	"propsmodel/internal/data"
 	"propsmodel/internal/eval"
 	"propsmodel/internal/gameboard"
+ "propsmodel/internal/gamecontext"
 	"propsmodel/internal/gamepace"
 	"propsmodel/internal/minutesaudit"
 	"propsmodel/internal/opportunity"
@@ -224,4 +225,26 @@ func TestWorkloadDoesNotUsePreviousTeamMinutes(t *testing.T){
  r:=replay.Record{Date:f.Date,Row:replay.Row{G:data.PlayerGame{TeamID:1}}}
  q,e:=workload(p,hist,r)
  if e.Games!=3||q!=p{t.Fatal("previous team affected workload",e,q)}
+}
+
+func TestWorkloadDoesNotTreatUnknownScoresAndSpreadAsCloseGames(t *testing.T){
+ f:=varied(t,data.Points)
+ p:=f.Distributions["full"]
+ hist:=[]data.PlayerGame{}
+ for i:=1;i<=12;i++{
+  g:=data.PlayerGame{GameID:i,Date:fmt.Sprintf("2026-11-%02d",i),Minutes:32,SourceFinal:true,BoxScoreComplete:true}
+  if i<=5{g.FinalHomeScore=110;g.FinalAwayScore=106}
+  if i>=6&&i<=8{g.FinalHomeScore=110;g.FinalAwayScore=90;g.Minutes=20}
+  hist=append(hist,g)
+ }
+ spread:=15.
+ r:=replay.Record{Date:f.Date,AuditContext:&minutesaudit.Context{Spread:&spread}}
+ _,e:=workload(p,hist,r)
+ if e.CompetitiveGames!=5||e.BlowoutGames!=3||e.MeanShift!=0{t.Fatal(e)}
+ r.AuditContext=nil;r.Rotation=&rotation.Context{GameContext:&gamecontext.Estimate{}}
+ _,e=workload(p,hist,r)
+ if e.SpreadKnown||e.ScenarioMix||e.MeanShift!=0{t.Fatal("missing spread interpreted as pick'em",e)}
+ r.Rotation.GameContext=&gamecontext.Estimate{Typical:32,Spread:0}
+ _,e=workload(p,hist,r)
+ if !e.SpreadKnown{t.Fatal("genuine pick'em rejected",e)}
 }
