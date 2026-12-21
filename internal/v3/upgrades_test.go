@@ -216,3 +216,12 @@ func TestLossCauseDoesNotBlameAnOffsetThatHelpedThePick(t *testing.T) {
 		t.Fatal("conversion helped this under; volume caused positive residual", r)
 	}
 }
+
+func TestWorkloadDoesNotUsePreviousTeamMinutes(t *testing.T){
+ f:=varied(t,data.Points);p:=f.Distributions["full"];hist:=[]data.PlayerGame{}
+ for i:=0;i<12;i++{hist=append(hist,data.PlayerGame{GameID:i+1,TeamID:2,Date:fmt.Sprintf("2026-11-%02d",i+1),Minutes:36,SourceFinal:true,BoxScoreComplete:true})}
+ for i:=0;i<3;i++{hist=append(hist,data.PlayerGame{GameID:20+i,TeamID:1,Date:fmt.Sprintf("2026-11-%02d",20+i),Minutes:12,SourceFinal:true,BoxScoreComplete:true})}
+ r:=replay.Record{Date:f.Date,Row:replay.Row{G:data.PlayerGame{TeamID:1}}}
+ q,e:=workload(p,hist,r)
+ if e.Games!=3||q!=p{t.Fatal("previous team affected workload",e,q)}
+}

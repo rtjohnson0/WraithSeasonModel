@@ -93,6 +93,21 @@ type NextEvidence struct {
 	Before             predictor.Pred       `json:"before"`
 }
 
+// Keep the current team's contiguous, verified role history separate from a
+// previous club. New arrivals without enough games retain inherited rates.
+func currentRoleHistory(hist []data.PlayerGame, team int, date string) []data.PlayerGame {
+ if team<=0{return hist}
+ out:=make([]data.PlayerGame,0,len(hist))
+ for i:=len(hist)-1;i>=0;i--{
+  g:=hist[i]
+  if g.Date>=date||!g.SourceFinal||!g.BoxScoreComplete||g.Minutes<=0{continue}
+  if g.TeamID!=team{break}
+  out=append(out,g)
+ }
+ for i,j:=0,len(out)-1;i<j;i,j=i+1,j-1{out[i],out[j]=out[j],out[i]}
+ return out
+}
+
 func earlierProfile(hist []data.PlayerGame, date string) (minutes, fga, threes float64, n int) {
 	seen := map[int]bool{}
 	for i := len(hist) - 1; i >= 0 && n < 20; i-- {
@@ -235,11 +250,12 @@ func makeBudget(team int, date string, roster []rotation.Replacement, hist map[i
 	for i := range b.Players {
 		p := &b.Players[i]
 		b.Minutes += p.Minutes
-		m, fg, tp, n := earlierProfile(hist[p.PlayerID], date)
+		roleHist := currentRoleHistory(hist[p.PlayerID], team, date)
+		m, fg, tp, n := earlierProfile(roleHist, date)
 		if n >= 5 && m >= 60 {
 			p.RoleFGA = 1
 			p.RoleThree = 1
-			role, matching := roleEvidence(hist[p.PlayerID], date, p.Minutes)
+			role, matching := roleEvidence(roleHist, date, p.Minutes)
 			mm, mf, mt, mn := earlierProfile(matching, date)
 			if role.Changed && mn >= 5 && mm > 0 {
 				p.RoleFGA = ratioFactor(mf/mm, fg/m)
@@ -340,7 +356,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 		k := [2]int{r.Row.G.GameID, r.Row.G.TeamID}
 		teams[[2]int{r.Row.G.GameID, r.Row.G.PlayerID}] = r.Row.G.TeamID
         opp:=opponentID(r.Row.G);if old:=opponents[k];old!=0&&old!=opp{bad[k]=true};opponents[k]=opp
-		if strings.Contains(r.Rotation.Reason,"current roster departure redistribution") || strings.Contains(r.Rotation.Reason,"confirmed returning starter redistribution"){structural[k]=true}
+		if strings.Contains(r.Rotation.Reason,"current roster departure redistribution") || strings.Contains(r.Rotation.Reason,"confirmed returning starter redistribution") || (r.Rotation.AllocationApplied&&len(r.Rotation.RelevantOut)>0){structural[k]=true}
  roster := r.Rotation.TeamRotation
 		if len(roster) == 0 {
 			roster = r.Rotation.OwnReplacements
@@ -373,7 +389,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
 		targets:=wants[k]
  if structural[k]{targets=nil}
  b:=makeBudget(k[1], e.Learned.Before, rs, e.Earlier, targets)
-        if e.RotationGate.Active || (e.Competitive.Active && e.Competitive.Through<e.Learned.Before) {
+        if !structural[k] && (e.RotationGate.Active || (e.Competitive.Active && e.Competitive.Through<e.Learned.Before)) {
             eligible,found:=true,false
             for _,f:=range rows{
                 if f.GameID==k[0]&&teams[[2]int{f.GameID,f.PlayerID}]==k[1]{found=true;if !competitiveClose(f){eligible=false;break}}
@@ -384,7 +400,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
                 if !applied&&e.Competitive.Active&&e.Competitive.Through<e.Learned.Before {if adjusted,ok:=competitiveBudget(b);ok{b=adjusted}}
             }
         }
-        if e.MatchupMinutes.Active && opponents[k]>0 && !strings.Contains(b.Reason,"competitive workload transfer") {
+        if !structural[k] && e.MatchupMinutes.Active && opponents[k]>0 && !strings.Contains(b.Reason,"competitive workload transfer") {
             if adjusted,ok:=matchupMinutesBudget(b,matchupDeltas(b,e.Earlier,opponents[k],e.Learned.Before,e.at));ok{b=adjusted}
         }
         if structural[k] && b.Available { b.Reason += "; structural roster rotation preserved" }

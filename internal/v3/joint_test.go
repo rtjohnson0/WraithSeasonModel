@@ -243,3 +243,28 @@ func TestJointStageIsolatesInvalidPriceWithoutLosingValidRows(t *testing.T) {
 		t.Fatal("an entirely invalid priced slate must report an error")
 	}
 }
+
+func TestCurrentRoleHistoryDoesNotImportPreTradeRotation(t *testing.T){
+ hist:=[]data.PlayerGame{
+  {GameID:1,TeamID:1,Date:"2026-12-01",Minutes:35,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:2,TeamID:2,Date:"2026-12-05",Minutes:32,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:3,TeamID:1,Date:"2026-12-07",Minutes:12,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:4,TeamID:1,Date:"2026-12-09",Minutes:14,SourceFinal:true,BoxScoreComplete:true},
+  {GameID:5,TeamID:2,Date:"2026-12-10",Minutes:40,SourceFinal:true,BoxScoreComplete:true},
+ }
+ got:=currentRoleHistory(hist,1,"2026-12-10")
+ if len(got)!=2||got[0].GameID!=3||got[1].GameID!=4{t.Fatal(got)}
+ if len(currentRoleHistory(hist,3,"2026-12-10"))!=0{t.Fatal("new team borrowed old workload")}
+}
+func TestConfirmedAbsenceAllocationSurvivesJointBudget(t *testing.T){
+ f:=fixture(t,data.Points,17.5)
+ f.PlayerID=1;f.ProjMin=40
+ at,_:=time.Parse(time.RFC3339Nano,f.LoggedAt)
+ rot:=&rotation.Context{Policy:rotation.GuardedPolicy,AllocationApplied:true,RelevantOut:[]int{99}}
+ for i:=1;i<=10;i++{rot.TeamRotation=append(rot.TeamRotation,rotation.Replacement{PlayerID:i,Projected:24})}
+ r:=replay.Record{At:f.LoggedAt,Rotation:rot,Row:replay.Row{G:data.PlayerGame{GameID:f.GameID,PlayerID:1,TeamID:1,HomeTeamID:1,VisitorTeamID:2}}}
+ e:=&Engine{Earlier:jointHistory(),at:at,Learned:Learned{Before:f.Date},Competitive:CompetitiveMinutes{Active:true,Through:"2026-12-01"}}
+ budget:=e.jointBudgets([]Forecast{f},[]replay.Record{r})[[2]int{f.GameID,1}]
+ if !budget.Available||math.Abs(budget.Minutes-240)>1e-8{t.Fatal(budget)}
+ for _,p:=range budget.Players{if p.Minutes!=24{t.Fatal("confirmed rotation was overwritten",p)}}
+}
