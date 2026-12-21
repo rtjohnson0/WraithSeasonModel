@@ -9,20 +9,37 @@ import (
 
 // A positive-workload median is conditional on playing, not on appearing in
 // every team game. Do not treat DNPs, old teams, or future games as minutes.
-func recentActiveMinutes(hist []data.PlayerGame, team int, date string) (float64, bool) {
+func activeWorkloadSample(hist []data.PlayerGame, team int, date string, maxAge int) []float64 {
  rows := currentRoleHistory(hist, team, date)
  seen := map[int]bool{}
  vals := []float64{}
  for i:=len(rows)-1;i>=0 && len(vals)<5;i-- {
   g:=rows[i]
   age:=data.DayNumber(date)-data.DayNumber(g.Date)
-  if age<1 || age>45 || g.GameID<=0 || seen[g.GameID] || !finite(g.Minutes) || g.Minutes>60 {continue}
+  if age<1 || age>maxAge || g.GameID<=0 || seen[g.GameID] || !finite(g.Minutes) || g.Minutes>60 {continue}
   seen[g.GameID]=true
   vals=append(vals,g.Minutes)
  }
+ return vals
+}
+
+func recentActiveMinutes(hist []data.PlayerGame, team int, date string) (float64, bool) {
+ vals:=activeWorkloadSample(hist,team,date,45)
  if len(vals)<5{return 0,false}
  sort.Float64s(vals)
  return vals[2],true
+}
+
+// New arrivals and players returning to a rotation may have fewer than five
+// appearances. A tightly clustered, recent active sample can support only
+// a wider reconciliation bound, never independently approve a large shift.
+func reconciliationWorkload(hist []data.PlayerGame, team int, date string) (float64,float64,bool){
+ if median,ok:=recentActiveMinutes(hist,team,date);ok{return median,5,true}
+ vals:=activeWorkloadSample(hist,team,date,21)
+ if len(vals)<3{return 0,0,false}
+ sort.Float64s(vals)
+ if vals[len(vals)-1]-vals[0]>4{return 0,0,false}
+ return vals[len(vals)/2],6,true
 }
 
 // Reconcile structural allocations against two independent signals: the
@@ -41,9 +58,9 @@ func guardStructuralRoster(roster []rotation.Replacement, wants map[int]float64,
   hi[i]=math.Min(48,p.Projected+5)
   if p.Projected==0{hi[i]=0} // confirmed outs/zero workload stay zero
   if w,ok:=wants[p.PlayerID];ok && w>0 && w<=48 && finite(w) && p.Projected>0{
-   if m,ok:=recentActiveMinutes(hist[p.PlayerID],team,date);ok{
-    lo[i]=clamp(math.Min(w,m)-5,0,48)
-    hi[i]=clamp(math.Max(w,m)+5,lo[i],48)
+   if m,tolerance,ok:=reconciliationWorkload(hist[p.PlayerID],team,date);ok{
+    lo[i]=clamp(math.Min(w,m)-tolerance,0,48)
+    hi[i]=clamp(math.Max(w,m)+tolerance,lo[i],48)
    }
   }
   out[i].Projected=clamp(p.Projected,lo[i],hi[i])
