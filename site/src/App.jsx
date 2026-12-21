@@ -13,6 +13,7 @@ import { newestLiveReport } from './inGameData.js'
 import About from './About.jsx'
 import ModelHealth from './ModelHealth.jsx'
 import {dashboardProfile} from './dashboardPayload.js'
+import {retryDashboardLoad} from './dashboardRetry.js'
 
 const PRIVATE_BOARD = import.meta.env.VITE_PRIVATE_BOARD === 'true'
 const WHOP_URL = 'https://whop.com/wraithsznbets'
@@ -58,10 +59,7 @@ export default function App() {
     setLoaded(prev=>prev?.profile===profile?prev:null)
     setError('')
     const controller = new AbortController()
-    const load = async () => {
-      if (pending) return
-      pending = true
-      try {
+    const loadOnce = async () => {
         let url = new URL(PRIVATE_BOARD ? '/api/picks' : 'data/picks.json', document.baseURI)
         let nextVersion = null
         if (!PRIVATE_BOARD) {
@@ -91,6 +89,13 @@ export default function App() {
           setError('')
           setAccessRequired(false)
         }
+    }
+    const load = async () => {
+      if (pending) return
+      pending = true
+      try {
+        if(PRIVATE_BOARD)await loadOnce()
+        else await retryDashboardLoad(loadOnce,controller.signal)
       } catch (e) {
         if (active && e.name !== 'AbortError') {
           if(PRIVATE_BOARD) {setLoaded(null);setError('Could not verify access or load the board. Refresh to try again.')}
