@@ -57,6 +57,7 @@ type Upgrade struct {
 // to know the cause of a future minutes reduction.
 func workload(p predictor.Pred, rows []data.PlayerGame, r replay.Record) (predictor.Pred, WorkloadEvidence) {
 	e := WorkloadEvidence{Risk: []string{}}
+ rows=currentRoleHistory(rows,r.Row.G.TeamID,r.Date)
 	hist := []data.PlayerGame{}
 	seen := map[int]bool{}
 	for i := len(rows) - 1; i >= 0 && len(hist) < 20; i-- {

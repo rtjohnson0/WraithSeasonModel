@@ -67,7 +67,8 @@ rowLoop:
 			}
 			p = p.WithTargetMinutes(player.Minutes)
 		}
-		role, matching := roleEvidence(e.Earlier[f.PlayerID], f.Date, p.Minutes)
+		roleHistory:=currentRoleHistory(e.Earlier[f.PlayerID],r.Row.G.TeamID,f.Date)
+		role, matching := roleEvidence(roleHistory, f.Date, p.Minutes)
 		cal := e.PropCal[f.Stat]
 		cal.Stat = f.Stat
 		if cal.Reason == "" {
@@ -106,7 +107,7 @@ rowLoop:
 		}
 		n.ReboundEnvironment = misses
  n.ShotProfile=shotOpportunityProfile(e.Earlier[f.PlayerID],f.PlayerID,r.Row.G.TeamID,f.Date,at,p.Minutes)
-		baseM, baseFga, base3, baseN := earlierProfile(e.Earlier[f.PlayerID], f.Date)
+		baseM, baseFga, base3, baseN := earlierProfile(roleHistory, f.Date)
 		matchedM, matchedFga, matched3, matchedN := earlierProfile(matching, f.Date)
 		for k, s := range data.Stats {
 			rf, bf := 1., 1.
