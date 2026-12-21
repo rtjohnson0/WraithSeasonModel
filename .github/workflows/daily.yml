@@ -13,6 +13,9 @@ on:
     # Both UTC offsets are listed; Pick the mode chooses the Eastern DST offset.
     - cron: "17 13 * * *"
     - cron: "17 14 * * *"
+    # Independent completed-game grading at 6:23 AM Eastern (DST pair).
+    - cron: "23 10 * * *"
+    - cron: "23 11 * * *"
     # Intraday and per-tip refreshes are dispatched by pregame-scheduler.yml.
   workflow_dispatch:
     inputs:
@@ -20,7 +23,7 @@ on:
         description: What to run
         type: choice
         default: fast
-        options: [fast, daily, pretip, site, bootstrap]
+        options: [fast, daily, pretip, settle, site, bootstrap]
       recover_v3_run:
         description: Optional failed main daily run ID to recover frozen V3 forecasts (first attempt)
         type: string
@@ -145,7 +148,7 @@ jobs:
       # Separate, resumable historical sportsbook openings; never restores an
       # old model or calibration. Raw opening prices stay in ignored caches.
       - name: Restore independent historical prop odds backfill
-        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast'
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast' && steps.mode.outputs.mode != 'settle'
         uses: actions/cache/restore@v4
         with:
           path: data/prop_backfill
@@ -154,13 +157,13 @@ jobs:
             prop-history-v1-${{ github.ref_name }}-
 
       - name: Import immutable opening odds without replacing existing originals
-        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast'
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast' && steps.mode.outputs.mode != 'settle'
         run: python3 scripts/prop_history_cache.py --mode import
 
       # Merge the quote-only near-tip snapshot cache after regular inputs. This
       # never overwrites tracked prediction logs or changes the selection policy.
       - name: Restore near-tip quote evidence
-        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast'
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast' && steps.mode.outputs.mode != 'settle'
         uses: actions/cache/restore@v4
         with:
           path: data/near_tip_snapshots
@@ -169,11 +172,11 @@ jobs:
             close-quotes-v1-${{ github.ref_name }}-
 
       - name: Merge independent near-tip quotes without replacing old evidence
-        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast'
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast' && steps.mode.outputs.mode != 'settle'
         run: python3 scripts/merge_near_tip_snapshots.py --source data/near_tip_snapshots --target data/snapshots
 
       - name: Import latest background tracking batch
-        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast'
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'site' && steps.mode.outputs.mode != 'fast' && steps.mode.outputs.mode != 'settle'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/import_context_artifact.py || echo "Background context import unavailable; cached inputs retained"
@@ -238,6 +241,13 @@ jobs:
           YEAR=$(date +%Y); MONTH=$((10#$(date +%m)))
           if [ "$MONTH" -ge 8 ]; then CUR=$YEAR; else CUR=$((YEAR-1)); fi
           go run ./cmd/pull advanced -seasons "$((CUR-1)),$CUR"
+
+      - name: Independent final-score ingestion and settlement
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode == 'settle'
+        timeout-minutes: 35
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+        run: bash scripts/settle_daily.sh
 
       - name: Fast cached pregame refresh
         if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode == 'fast'
