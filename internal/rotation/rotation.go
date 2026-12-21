@@ -246,6 +246,9 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
 	conditional := map[int]float64{}
 	if len(a.RelevantOut) > 0 {
 		for _, g := range history {
+            // A matching absence from months ago or a different active
+            // rotation is not evidence for today's workload.
+            if data.DayNumber(date)-data.DayNumber(g.date)>45{continue}
 			match := true
 			for _, pid := range a.RelevantOut {
 				m, ok := g.minutes[pid]
@@ -257,15 +260,10 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
 			if !match {
 				continue
 			}
-			coverage := 0.
-			for pid, m := range g.minutes {
-				if roster[pid] == team {
-					coverage += m
-				}
-			}
-			if coverage < 216 {
-				continue
-			}
+            // Require the other expected rotation players to actually
+            // participate. Missing rows (or simultaneous DNPs) for core
+            // players cannot masquerade as a reduced workload today.
+            if !compatibleAbsenceRotation(g, available){continue}
 			a.MatchedGames++
 			for pid := range available {
 				conditional[pid] += g.minutes[pid]
@@ -300,9 +298,9 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
 			a.Reason = "recent complete-team workload; confirmed outs have no recent rotation minutes to redistribute"
 		}
 	} else if !a.Supported {
-		a.Reason = "limited matching rotations; recent-workload fallback, review only"
+		a.Reason = "limited recent compatible matching rotations; recent-workload fallback, review only"
 	} else {
-		a.Reason = "shrunk joint-absence team rotations; experimental, not validated"
+		a.Reason = "shrunk recent compatible joint-absence team rotations; experimental, not validated"
 	}
 	if a.RosterChange {
   a.Reason+="; current roster departure redistribution"
@@ -353,4 +351,22 @@ func dataDate(s string) (int, error) {
 		return 0, fmt.Errorf("invalid date")
 	}
 	return d, nil
+}
+
+// compatibleAbsenceRotation checks overlap with the forecast's available
+// rotation, not merely membership on the same team. Thresholds are
+// deliberately conservative until prospective validation is available.
+func compatibleAbsenceRotation(g game, available map[int]float64) bool {
+ expected, observed, covered := 0.,0.,0.
+ for pid, baseline := range available {
+  expected+=baseline
+  m,present:=g.minutes[pid]
+  if !present||m<=0{
+   if baseline>=18{return false}
+   continue
+  }
+  observed+=baseline
+  covered+=m
+ }
+ return expected>0 && observed>=.90*expected && covered>=216
 }
