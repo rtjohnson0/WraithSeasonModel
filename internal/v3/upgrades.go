@@ -73,7 +73,11 @@ func workload(p predictor.Pred, rows []data.PlayerGame, r replay.Record) (predic
 	for _, g := range hist {
 		vals = append(vals, g.Minutes)
 		sum += g.Minutes
-		if math.Abs(g.FinalHomeScore-g.FinalAwayScore) >= 15 {
+		// Missing final scores are unknown, not competitive games. Exclude OT
+        // workloads from regulation game-script means, but retain them in
+        // the general active-player history.
+        if !finite(g.FinalHomeScore)||!finite(g.FinalAwayScore)||g.FinalHomeScore<=0||g.FinalAwayScore<=0||!finite(g.Minutes)||g.Minutes>48 {continue}
+        if math.Abs(g.FinalHomeScore-g.FinalAwayScore) >= 15 {
 			e.BlowoutMinutes += g.Minutes
 			blowN++
 			blowShare++
@@ -91,21 +95,22 @@ func workload(p predictor.Pred, rows []data.PlayerGame, r replay.Record) (predic
 		e.BlowoutMinutes /= blowN
 	}
 	spread := 0.
-	if r.AuditContext != nil && r.AuditContext.Spread != nil && finite(*r.AuditContext.Spread) {
+	if r.AuditContext != nil && r.AuditContext.Spread != nil && finite(*r.AuditContext.Spread)&&math.Abs(*r.AuditContext.Spread)<=30 {
 		spread = *r.AuditContext.Spread
 		e.SpreadKnown = true
-	} else if r.Rotation != nil && r.Rotation.GameContext != nil {
+	} else if r.Rotation != nil && r.Rotation.GameContext != nil && r.Rotation.GameContext.Typical>0 {
 		spread = r.Rotation.GameContext.Spread
-		e.SpreadKnown = finite(spread)
+		e.SpreadKnown = finite(spread)&&math.Abs(spread)<=30
 	}
 	if e.SpreadKnown {
 		cdf := func(x float64) float64 { return .5 * (1 + math.Erf(x/math.Sqrt2)) }
 		e.BlowoutProbability = 1 - cdf((15-spread)/13) + cdf((-15-spread)/13)
 	}
 	target := p.Minutes
-	if len(hist) >= 10 && closeN >= 5 && blowN >= 3 && e.SpreadKnown {
-		mix := e.BlowoutProbability - blowShare/float64(len(hist))
-		e.MeanShift = clamp(mix*(e.BlowoutMinutes-e.CompetitiveMinutes)*float64(len(hist))/float64(len(hist)+20), -1.5, 1.5)
+	scriptN:=closeN+blowN
+ if scriptN >= 10 && closeN >= 5 && blowN >= 3 && e.SpreadKnown {
+		mix := e.BlowoutProbability - blowShare/scriptN
+		e.MeanShift = clamp(mix*(e.BlowoutMinutes-e.CompetitiveMinutes)*scriptN/(scriptN+20), -1.5, 1.5)
 		target += e.MeanShift
 	}
 	if len(hist) >= 8 {
