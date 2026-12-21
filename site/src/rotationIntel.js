@@ -5,3 +5,16 @@ export function playerWorkloads(rows){
  return [...unique].map(([key,row])=>{const p=row.entry,a=row.analysis,baseline=Number.isFinite(a?.baselineMinutes)&&a.baselineMinutes>0?a.baselineMinutes:null,actual=['WIN','LOSS','PUSH'].includes(row.result)&&Number.isFinite(row.actual)&&Number.isFinite(row.actualMinutes)&&row.actualMinutes>0?row.actualMinutes:null
  return {key,row,date:p.date,team:p.team,player:p.player,minutes:p.proj_min,baseline,shift:baseline===null?null:p.proj_min-baseline,low:a?.scenarios?.find(s=>s.name==='Lower workload')?.minutes,high:a?.scenarios?.find(s=>s.name==='Higher workload')?.minutes,actual,error:actual===null?null:actual-p.proj_min,status:a?.source?.lineup?.ownStatus}})
 }
+
+// Capture sources are mutually exclusive. An explicit empty current capture
+// is still authoritative; older first forecasts remain in the frozen view.
+export function rotationCaptureRows(report,date='ALL',mode='current'){
+ const list=(k)=>Array.isArray(report?.[k])?report[k]:[]
+ if(mode==='current'&&date===report?.date&&(Array.isArray(report?.liveProps)||Array.isArray(report?.liveCombos))){
+  return [...list('liveProps'),...list('liveCombos')].filter(r=>r?.entry?.date===date)
+ }
+ return [...list('props'),...list('combos')].filter(r=>r?.entry&&(date==='ALL'||r.entry.date===date))
+}
+export function hasRotationCapture(report,date){
+ return date===report?.date&&(Array.isArray(report?.liveProps)||Array.isArray(report?.liveCombos))
+}
