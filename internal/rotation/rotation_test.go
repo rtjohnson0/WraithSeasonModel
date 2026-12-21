@@ -128,3 +128,32 @@ func TestMultipleAbsencesAreJointAndUnseenCombinationsStayUnsupported(t *testing
 		t.Fatal(sum)
 	}
 }
+
+func TestAbsenceMatchingRejectsUnrelatedMissingCorePlayer(t *testing.T){
+ rows,roster:=fixture(1)
+ // The only matching games also excluded a second current core player;
+ // another two players covered his minutes. This is not today's lineup.
+ for i:=range rows{
+  r:=&rows[i]
+  if r.GameID>1003{continue}
+  switch r.PlayerID{
+  case 102:r.Minutes=0
+  case 103:r.Minutes=48
+  case 104:r.Minutes=48
+  }
+ }
+ a:=New(rows).Allocate(1,"2026-11-11",roster,map[int]bool{101:true})
+ if !a.Valid||a.MatchedGames!=0||a.Supported||a.Minutes[102]<=0{t.Fatal(a)}
+}
+func TestAbsenceMatchingRejectsStaleButOtherwiseCompatibleGames(t *testing.T){
+ rows,roster:=fixture(1)
+ a:=New(rows).Allocate(1,"2026-12-20",roster,map[int]bool{101:true})
+ if !a.Valid||a.MatchedGames!=0||a.Supported{t.Fatal(a)}
+}
+func TestAbsenceMatchingUsesCurrentAvailableRotationNotTeamMembership(t *testing.T){
+ g:=game{minutes:map[int]float64{1:30,2:30,3:30,4:30,5:30,6:30,7:30,99:30}}
+ available:=map[int]float64{1:30,2:30,3:30,4:30,5:30,6:30,7:30,8:30}
+ if compatibleAbsenceRotation(g,available){t.Fatal("missing expected role treated as zero")}
+ delete(g.minutes,99);g.minutes[8]=30
+ if !compatibleAbsenceRotation(g,available){t.Fatal("matching lineup rejected")}
+}
