@@ -161,7 +161,7 @@ export default function App() {
         {primary && page === 'combos' && <Combos site={primary} />}
         {primary && page === 'record' && <Record site={primary} />}
         {primary && page === 'games' && <PrimaryGames site={primary} />}
-        {site && ['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} onLoadHistory={()=>setHistory(true)} />}
+        {site && ['v3','v3-record'].includes(page) && <V3 key={page} site={site} initialView={page==='v3-record'?'record':'board'} initialTab={page==='v3-record'&&history?'insights':'props'} onLoadHistory={()=>setHistory(true)} />}
         {site && page === 'players' && <V3PlayerDirectory site={site}/>}
         {site && page === 'ingame' && <InGame site={PRIVATE_BOARD ? site : {...site, halftime:newestLiveReport(site.halftime, liveFeed)}} />}
         {site && page === 'about' && <About site={primary || site} />}
