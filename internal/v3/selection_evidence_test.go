@@ -1,5 +1,5 @@
 package v3
-import("testing";"time")
+import("testing";"time";"propsmodel/internal/data";"math")
 func TestSelectionEvidenceDoesNotQualifyWithoutSupport(t *testing.T){f:=Forecast{Next:&NextEvidence{}};f.Prob=.65;f.Odds=-110;p:=selectionEvidence(f,nil,time.Now());if p==nil||p.Eligible||p.Support!=0{t.Fatal(p)}}
 
 func TestCachedSelectionHistoryKeepsRowSpecificPrice(t *testing.T) {
@@ -39,4 +39,20 @@ func TestMainGuardRejectsBadPriceWithoutHistoryAndPreservesProbability(t *testin
  f.Variants=map[string]float64{"minutes":.6,"context":.6,"opportunity":.6,"full":.6}
  rows:=[]Forecast{f};Rank(rows)
  if rows[0].Tier=="PAPER"{t.Fatal("blocked forecast was promoted")}
+}
+
+func TestAdverseWorkloadRepricingUsesSavedDistributionAndDirection(t *testing.T){
+ f:=fixture(t,data.Points,17.5)
+ before:=f.Distributions["full"]
+ f.Next=&NextEvidence{}
+ f.Side="OVER"
+ base,ok:=stressedSideProbability(f,f.ProjMin)
+ lower,valid:=stressedSideProbability(f,math.Max(0,f.ProjMin-10))
+ if !ok||!valid||lower>=base{t.Fatal(base,lower)}
+ f.Side="UNDER"
+ under,valid:=stressedSideProbability(f,f.ProjMin)
+ higher,ok:=stressedSideProbability(f,math.Min(48,f.ProjMin+10))
+ if !ok||!valid||higher>=under||math.Abs(under+base-1)>1e-8||f.Distributions["full"]!=before{t.Fatal(base,under,higher)}
+ f.Distributions=nil
+ if _,ok:=stressedSideProbability(f,20);ok{t.Fatal("missing distribution treated as evidence")}
 }
