@@ -48,3 +48,19 @@ test('main risk guard is honored in live view without rewriting frozen classific
  assert.equal(v3BoardRows(report,'props','leans',report.date).length,1)
  assert.equal(v3Rows(report,'props','main',report.date).length,1)
 })
+
+test('research pool shares current capture with main board and frozen records stay independent',async()=>{
+ const {v3ResearchRows,v3HasLiveRows,v3BoardRows,v3Dates}=await import('./v3Data.js')
+ const date='2026-12-21', make=(minutes,block)=>({entry:{date,tier:'PAPER',prob:.65,proj_min:minutes},variants:{minutes:.65,context:.65,opportunity:.65,full:.65},next:{selectionEvidence:{mainBlocked:block}}})
+ const frozen=make(14,false),latest=make(26,true),past={entry:{date:'2026-12-20',tier:'PAPER'}}
+ const r={date,props:[frozen,past],liveProps:[latest],liveCombos:[]}
+ assert.equal(v3HasLiveRows(r,'props',date),true)
+ assert.deepEqual(v3ResearchRows(r,'props',date),[latest])
+ assert.deepEqual(v3BoardRows(r,'props','main',date),[])
+ assert.deepEqual(v3BoardRows(r,'props','leans',date),[latest])
+ assert.deepEqual(v3Rows(r,'props','all',date),[frozen])
+ assert.deepEqual(v3ResearchRows(r,'props','2026-12-20'),[past])
+ assert.deepEqual(v3ResearchRows({...r,liveProps:[]},'props',date),[])
+ assert.deepEqual(v3ResearchRows(r,'combos',date),[])
+ assert.deepEqual(v3Dates({date,liveProps:[],props:[past]}),[date,'2026-12-20'])
+})
