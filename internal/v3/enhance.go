@@ -33,6 +33,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 	// A slate has many players sharing the same historical evidence cohort.
 	// Cache only historical aggregates, not the row's probability/odds decision.
 	selectionCache := map[[5]string]selectionHistory{}
+ directionalCache := map[[4]string]selectionHistory{}
 	probabilityRejected := 0
 	var firstProbabilityError error
 	rejectProbability := func(f Forecast, stage string, err error) {
@@ -254,6 +255,10 @@ rowLoop:
 			selectionCache[selectionKey] = history
 		}
 		n.SelectionEvidence = selectionEvidenceFromHistory(f, history)
+ directionalKey:=[4]string{f.Date,fmt.Sprint(minutesRevision(f)),f.Stat,f.Side}
+ directional,known:=directionalCache[directionalKey]
+ if !known {directional=collectMatchedSelectionHistory(f,e.SelectionResults,at,false);directionalCache[directionalKey]=directional}
+ applyMainGuard(f,n.SelectionEvidence,directional)
 		if !Valid(f) {
 			continue
 		}

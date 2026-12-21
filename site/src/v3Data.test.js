@@ -39,3 +39,12 @@ test('matchup board retains every qualifying row across a large slate',async()=>
  assert.deepEqual(v3GameGroups(v3BoardRows({props:flipped})).map(g=>g.rows.map(r=>r.entry.player_id)),groups.map(g=>g.rows.map(r=>r.entry.player_id)))
  assert.equal(v3Rows({props},'props','shortlist').length,0)
 })
+
+test('main risk guard is honored in live view without rewriting frozen classifications',async()=>{
+ const {v3BoardRows}=await import('./v3Data.js')
+ const row={entry:{date:'2026-12-21',tier:'PAPER',prob:.65,player_id:1},variants:{minutes:.65,context:.65,opportunity:.65,full:.65},next:{selectionEvidence:{mainBlocked:true,guardVersion:'v3-main-risk-v1'}}}
+ const report={date:'2026-12-21',props:[row],liveProps:[row]}
+ assert.equal(v3BoardRows(report,'props','main',report.date).length,0)
+ assert.equal(v3BoardRows(report,'props','leans',report.date).length,1)
+ assert.equal(v3Rows(report,'props','main',report.date).length,1)
+})
