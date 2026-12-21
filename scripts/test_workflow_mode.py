@@ -10,6 +10,13 @@ class ModeTests(unittest.TestCase):
             now=datetime(2026,month,10,22,tzinfo=ZoneInfo('America/New_York'))
             self.assertEqual(select('schedule','',f'17 {accepted} * * *','main','main',now),('daily',True))
             self.assertEqual(select('schedule','',f'17 {rejected} * * *','main','main',now),('daily',False))
+    def test_independent_settlement_dst_and_manual(self):
+        for month, accepted, rejected in [(7,10,11),(12,11,10)]:
+            now=datetime(2026,month,10,9,tzinfo=ZoneInfo('America/New_York'))
+            self.assertEqual(select('schedule','',f'23 {accepted} * * *','main','main',now),('settle',True))
+            self.assertEqual(select('schedule','',f'23 {rejected} * * *','main','main',now),('settle',False))
+        self.assertEqual(select('workflow_dispatch','settle','','main','main'),('settle',True))
+
     def test_half_hourly_pregame_window(self):
         cron='7,37 0-4,15-23 * * *'
         for month in (1,7):
