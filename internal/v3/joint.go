@@ -97,11 +97,17 @@ type NextEvidence struct {
 // previous club. New arrivals without enough games retain inherited rates.
 func currentRoleHistory(hist []data.PlayerGame, team int, date string) []data.PlayerGame {
  if team<=0{return hist}
+ // Callers usually provide chronological history, but restored ledgers can
+ // be out of order. Do not allow order or duplicate rows to cross a trade.
+ less:=func(i,j int)bool{if hist[i].Date!=hist[j].Date{return hist[i].Date<hist[j].Date};return hist[i].GameID<hist[j].GameID}
+ if !sort.SliceIsSorted(hist,less){hist=append([]data.PlayerGame(nil),hist...);sort.SliceStable(hist,less)}
  out:=make([]data.PlayerGame,0,len(hist))
+ seen:=map[int]bool{}
  for i:=len(hist)-1;i>=0;i--{
   g:=hist[i]
-  if g.Date>=date||!g.SourceFinal||!g.BoxScoreComplete||g.Minutes<=0{continue}
+  if g.Date>=date||!g.SourceFinal||!g.BoxScoreComplete||!finite(g.Minutes)||g.Minutes<=0||g.GameID<=0{continue}
   if g.TeamID!=team{break}
+  if seen[g.GameID]{continue};seen[g.GameID]=true
   out=append(out,g)
  }
  for i,j:=0,len(out)-1;i<j;i,j=i+1,j-1{out[i],out[j]=out[j],out[i]}
@@ -293,12 +299,12 @@ func makeBudget(team int, date string, roster []rotation.Replacement, hist map[i
 	return b
 }
 func roleEvidence(hist []data.PlayerGame, date string, target float64) (RoleEvidence, []data.PlayerGame) {
-	e := RoleEvidence{Label: "Stable workload", Reason: "Recent and earlier roles are compared using only earlier games"}
+	e := RoleEvidence{Label: "Stable workload", Reason: "Recent and earlier median workloads use only verified earlier games"}
 	rows := []data.PlayerGame{}
 	seen := map[int]bool{}
 	for i := len(hist) - 1; i >= 0 && len(rows) < 30; i-- {
 		g := hist[i]
-		if g.Date >= date || g.Minutes <= 0 || seen[g.GameID] || data.DayNumber(date)-data.DayNumber(g.Date) > 120 {
+		if g.Date >= date || !g.SourceFinal || !g.BoxScoreComplete || !finite(g.Minutes) || g.Minutes <= 0 || g.GameID<=0 || seen[g.GameID] || data.DayNumber(date)-data.DayNumber(g.Date) > 120 {
 			continue
 		}
 		seen[g.GameID] = true
@@ -309,12 +315,13 @@ func roleEvidence(hist []data.PlayerGame, date string, target float64) (RoleEvid
 		e.Reason = "Need at least eight earlier games to compare recent and previous workloads"
 		return e, nil
 	}
-	for _, g := range rows[:3] {
-		e.RecentMinutes += g.Minutes / 3
-	}
-	for _, g := range rows[3:8] {
-		e.EarlierMinutes += g.Minutes / 5
-	}
+	// Medians avoid misclassifying one injury-shortened appearance as a
+ // role change and then applying an unsupported per-minute rate adjustment.
+ recent,earlier:=[]float64{},[]float64{}
+ for _,g:=range rows[:3]{recent=append(recent,g.Minutes)}
+ for _,g:=range rows[3:8]{earlier=append(earlier,g.Minutes)}
+ sort.Float64s(recent);sort.Float64s(earlier)
+ e.RecentMinutes=recent[1];e.EarlierMinutes=earlier[2]
 	e.Changed = math.Abs(e.RecentMinutes-e.EarlierMinutes) >= 4
 	if e.Changed {
 		if e.RecentMinutes > e.EarlierMinutes {
