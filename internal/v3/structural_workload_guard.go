@@ -1,0 +1,84 @@
+package v3
+
+import (
+ "math"
+ "sort"
+ "propsmodel/internal/data"
+ "propsmodel/internal/rotation"
+)
+
+// A positive-workload median is conditional on playing, not on appearing in
+// every team game. Do not treat DNPs, old teams, or future games as minutes.
+func recentActiveMinutes(hist []data.PlayerGame, team int, date string) (float64, bool) {
+ rows := currentRoleHistory(hist, team, date)
+ seen := map[int]bool{}
+ vals := []float64{}
+ for i:=len(rows)-1;i>=0 && len(vals)<5;i-- {
+  g:=rows[i]
+  age:=data.DayNumber(date)-data.DayNumber(g.Date)
+  if age<1 || age>45 || g.GameID<=0 || seen[g.GameID] || !finite(g.Minutes) || g.Minutes>60 {continue}
+  seen[g.GameID]=true
+  vals=append(vals,g.Minutes)
+ }
+ if len(vals)<5{return 0,false}
+ sort.Float64s(vals)
+ return vals[2],true
+}
+
+// Reconcile structural allocations against two independent signals: the
+// inherited per-player target and the median of five verified active games.
+// Both must disagree before a structural target is changed. The five-minute
+// tolerance is provisional, not a fitted estimate. All active bounds apply
+// simultaneously, so redistribution cannot undo another player's protection.
+func guardStructuralRoster(roster []rotation.Replacement, wants map[int]float64, hist map[int][]data.PlayerGame, team int, date string) ([]rotation.Replacement,bool,bool) {
+ out:=append([]rotation.Replacement(nil),roster...)
+ lo,hi:=make([]float64,len(out)),make([]float64,len(out))
+ sum:=0.
+ changed:=false
+ for i,p:=range out{
+  if !finite(p.Projected)||p.Projected<0||p.Projected>48{return roster,false,false}
+  lo[i]=math.Max(0,p.Projected-5)
+  hi[i]=math.Min(48,p.Projected+5)
+  if p.Projected==0{hi[i]=0} // confirmed outs/zero workload stay zero
+  if w,ok:=wants[p.PlayerID];ok && w>0 && w<=48 && finite(w) && p.Projected>0{
+   if m,ok:=recentActiveMinutes(hist[p.PlayerID],team,date);ok{
+    lo[i]=clamp(math.Min(w,m)-5,0,48)
+    hi[i]=clamp(math.Max(w,m)+5,lo[i],48)
+   }
+  }
+  out[i].Projected=clamp(p.Projected,lo[i],hi[i])
+  changed=changed||math.Abs(out[i].Projected-p.Projected)>1e-8
+  sum+=out[i].Projected
+ }
+ if !changed{return roster,false,true}
+ delta:=240-sum
+ if math.Abs(delta)>1e-8{
+  room:=0.
+  for i,p:=range out{if delta>0{room+=hi[i]-p.Projected}else{room+=p.Projected-lo[i]}}
+  if room+1e-8<math.Abs(delta)||room<=0{return roster,false,false}
+  for i:=range out{
+   p:=&out[i]
+   capacity:=p.Projected-lo[i]
+   if delta>0{capacity=hi[i]-p.Projected}
+   p.Projected=clamp(p.Projected+delta*capacity/room,lo[i],hi[i])
+  }
+ }
+ sum=0
+ for _,p:=range out{sum+=p.Projected}
+ if math.Abs(sum-240)>1e-7{return roster,false,false}
+ return out,true,true
+}
+
+// Do not promote a major joint workload change when independent recent
+// playing time cannot corroborate it. Keep the forecast for research.
+func guardUnverifiedWorkload(f Forecast, before float64, hist []data.PlayerGame, team int, unresolved bool) {
+ if f.Next==nil||f.Next.SelectionEvidence==nil{return}
+ if !unresolved{
+  if !finite(before)||before<=0||math.Abs(f.ProjMin-before)<=8{return}
+  if median,ok:=recentActiveMinutes(hist,team,f.Date);ok&&math.Abs(f.ProjMin-median)<=5{return}
+ }
+ s:=f.Next.SelectionEvidence
+ s.MainBlocked=true
+ s.Eligible=false
+ if unresolved{s.GuardReason="Structural rotation could not reconcile independent workload bounds"}else{s.GuardReason="Large workload change lacks corroborating recent active-game minutes"}
+}

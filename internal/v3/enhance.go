@@ -260,6 +260,7 @@ rowLoop:
  directional,known:=directionalCache[directionalKey]
  if !known {directional=collectMatchedSelectionHistory(f,e.SelectionResults,at,false);directionalCache[directionalKey]=directional}
  applyMainGuard(f,n.SelectionEvidence,directional)
+ guardUnverifiedWorkload(f,before.Minutes,e.Earlier[f.PlayerID],r.Row.G.TeamID,b.Reason=="Structural rotation could not reconcile independent workload bounds")
 		if !Valid(f) {
 			continue
 		}
