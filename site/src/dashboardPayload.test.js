@@ -25,8 +25,31 @@ test('public homepage and latest board do not carry old evidence or research log
 test('routes preserve full historical and player views and tolerate missing V3',()=>{
  assert.equal(dashboardProfile('v3'),'v3-board')
  assert.equal(dashboardProfile('v3',true),'v3-history')
- assert.equal(dashboardProfile('v3-record'),'v3-history')
+ assert.equal(dashboardProfile('v3-record'),'v3-record')
+ assert.equal(dashboardProfile('v3-record',true),'v3-history')
  assert.equal(dashboardProfile('players'),'players')
  assert.equal(dashboardProfile('board'),'core')
  assert.equal(dashboardPayloads({sample:true}).home.sample,true)
+})
+
+test('record payload keeps exact grading, calibration, archives; player profile keeps displayed research',()=>{
+ const current={...row('2026-12-20',1,'WIN'),marketOver:.53,actualMinutes:26,shortlistRank:1,shortlistPolicy:'first-slate-top15-v1',next:{team:{players:Array(20).fill({minutes:30})},selectionEvidence:{mainBlocked:false}},variants:{full:.6},analysis:{recent:[{date:'2026-12-18',value:12}],source:{matchup:{opponent:{name:'X'}},lineup:{available:true},other:Array(100).fill('detail')},scenarios:[{minutes:24}]}}
+ const report={props:[current],combos:[],liveProps:[current],archive:{props:[current]},scores:[{n:1}]}
+ const p=dashboardPayloads({v3:report})
+ const r=p['v3-record'].v3.props[0]
+ assert.deepEqual(r.entry,current.entry)
+ for(const k of ['result','actual','actualMinutes','marketOver','shortlistRank','shortlistPolicy','variants'])assert.deepEqual(r[k],current[k])
+ assert.equal(r.next.team,undefined)
+ assert.equal(r.analysis,undefined)
+ assert.equal(p['v3-record'].v3.liveProps,undefined)
+ assert.deepEqual(p['v3-record'].v3.archive.props[0],r)
+ assert.deepEqual(p['v3-record'].v3.scores,report.scores)
+ assert.deepEqual(p['v3-history'].v3,report)
+ const player=p.players.v3.props[0]
+ assert.deepEqual(player.analysis.recent,current.analysis.recent)
+ assert.deepEqual(player.analysis.scenarios,current.analysis.scenarios)
+ assert.deepEqual(player.analysis.source.matchup,current.analysis.source.matchup)
+ assert.deepEqual(player.analysis.source.lineup,current.analysis.source.lineup)
+ assert.equal(player.analysis.source.other,undefined)
+ assert.ok(JSON.stringify(p['v3-record']).length<JSON.stringify(p['v3-history']).length)
 })

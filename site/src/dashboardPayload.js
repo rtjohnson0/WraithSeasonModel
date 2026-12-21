@@ -2,7 +2,7 @@
 export function dashboardProfile(page,history=false){
   if(page==='home')return 'home'
   if(page==='v3')return history?'v3-history':'v3-board'
-  if(page==='v3-record')return 'v3-history'
+  if(page==='v3-record')return history?'v3-history':'v3-record'
   if(page==='players')return 'players'
   return 'core'
 }
@@ -32,6 +32,23 @@ function homePayload(site,base){
   }
   return {...base,v3:{policy:r.policy,date:r.date,gameBoard:r.gameBoard,props:slim('props'),combos:slim('combos')},playerResearch:{through:feed?.through,players:[...people.values()]}}
 }
+// Result cards, calibration and recaps need the original entry, outcome and
+// market probability, not the enormous repeated per-forecast research trees.
+// Full research remains available on the explicit Insights / historical board.
+function compactRecordRow(row){
+ const {entry,result,actual,actualMinutes,marketOver,blend,shortlistRank,shortlistPolicy,selectionPolicy,revision,variants,reason}=row
+ return {entry,result,actual,actualMinutes,marketOver,blend,shortlistRank,shortlistPolicy,selectionPolicy,revision,variants,reason,
+  next:row.next?.selectionEvidence?{selectionEvidence:row.next.selectionEvidence}:undefined}
+}
+function compactPlayerRow(row){
+ const a=row.analysis
+ return {...compactRecordRow(row),analysis:a?{recent:a.recent,scenarios:a.scenarios,source:a.source?{matchup:a.source.matchup,lineup:a.source.lineup}:undefined}:undefined}
+}
+function compactResults(report,compact){
+ if(!report)return report
+ const {archive,props,combos,liveProps,liveCombos,...summary}=report
+ return {...summary,props:rows(report,'props').map(compact),combos:rows(report,'combos').map(compact),archive:compactResults(archive,compact)}
+}
 export function dashboardPayloads(site){
   const {v3,playerResearch,...core}=site
   const base={generatedAt:site.generatedAt,sample:site.sample,modelHealth:site.modelHealth}
@@ -39,7 +56,8 @@ export function dashboardPayloads(site){
     home:homePayload(site,base),
     'v3-board':{...base,v3:boardReport(v3),v3HistoryDeferred:!!v3},
     'v3-history':{...base,v3},
-    players:{...base,v3,playerResearch},
+    'v3-record':{...base,v3:compactResults(v3,compactRecordRow),v3RecordSlim:true},
+    players:{...base,v3:compactResults(v3,compactPlayerRow),playerResearch},
     core
   }
 }
