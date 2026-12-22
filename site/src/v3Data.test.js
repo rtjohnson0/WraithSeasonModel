@@ -93,3 +93,17 @@ test('adaptive prior evidence prioritizes qualifying secondary options but never
  assert.deepEqual(groups[0].secondary.map(r=>r.entry.player_id),[2,1])
  assert.equal(groups[0].rows.length,0)
 })
+
+test('watchlist provides outcome-blind research coverage but cannot promote or duplicate players',async()=>{
+ const {v3CoverageGroups,v3BoardRows}=await import('./v3Data.js')
+ const date='2026-12-22',tip='2026-12-23T00:00:00Z'
+ const row=(id,edge,opts={})=>({entry:{date,game_id:1,player_id:id,player:'Player '+id,tip,stat:'points',tier:'LEAN',prob:.60,odds:-110,...opts},variants:{minutes:.60,context:.60,opportunity:.60,full:.60},next:{selectionEvidence:{edge,mainBlocked:true}},result:'WIN'})
+ const props=[row(1,.01),row(2,-.02),row(3,-.01),row(4,-.01,{tier:'CHECK'}),row(5,-.01,{odds:0}),row(1,-.02,{stat:'rebounds'})]
+ const report={date,liveAt:'2026-12-22T20:00:00Z',liveProps:props}
+ const before=JSON.stringify(report),group=v3CoverageGroups(report,'props',date,v3BoardRows(report,'props','main',date))[0]
+ assert.deepEqual(group.secondary.map(r=>r.entry.player_id),[1])
+ assert.deepEqual(group.watchlist.map(r=>r.entry.player_id),[2,3])
+ assert.equal(group.rows.length,0);assert.equal(JSON.stringify(report),before)
+ assert.deepEqual(v3CoverageGroups({...report,liveProps:props.map(r=>({...r,result:'LOSS'}))},'props',date,[])[0].watchlist.map(r=>r.entry.player_id),[2,3])
+ assert.equal(v3CoverageGroups({...report,liveProps:[]},'props',date,[]).length,0)
+})

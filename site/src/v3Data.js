@@ -53,12 +53,12 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
  // Never promote CHECK, missing prices, negative conservative edge or stale records.
  export function v3CoverageGroups(report,kind,date,mainRows,order='balanced'){
   const games=report?.gameBoard?.date===date?(report.gameBoard.games||[]):[]
-  const groups=v3GameGroups(mainRows,games).map(g=>({...g,secondary:[]}))
+  const groups=v3GameGroups(mainRows,games).map(g=>({...g,secondary:[],watchlist:[]}))
   if(!v3HasLiveRows(report,kind,date))return groups
   const byKey=new Map(groups.map(g=>[g.key,g]))
   const capture=Date.parse(report.liveAt)
   const open=tip=>!Number.isFinite(capture)||!Number.isFinite(Date.parse(tip))||Date.parse(tip)>capture
-  const ensure=g=>{if(!byKey.has(g.key)){const added={...g,rows:[],secondary:[]};groups.push(added);byKey.set(g.key,added)}return byKey.get(g.key)}
+  const ensure=g=>{if(!byKey.has(g.key)){const added={...g,rows:[],secondary:[],watchlist:[]};groups.push(added);byKey.set(g.key,added)}return byKey.get(g.key)}
   // Include schedule-only games and every matchup actually present in the fresh capture.
   for(const g of games)if(g.id!=null&&open(g.tip))ensure({key:date+'/'+g.id,date,tip:g.tip,matchup:g.away+' @ '+g.home})
   for(const g of v3GameGroups(v3ResearchRows(report,kind,date),games))if(open(g.tip))ensure(g)
@@ -71,6 +71,20 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
     const p=row.entry,player=p.player_id??p.player,edge=priceContext(row).edge,evidence=row.next?.selectionEvidence
     if(p.tier!=='LEAN'||player==null||seen.has(player)||!(edge>0)||!Number.isFinite(evidence?.edge)||evidence.edge<0)continue
     target.secondary.push(row);seen.add(player)
+   }
+  }
+  // Watchlist is NOT a third qualification rule. Only fresh, priced, distinct
+  // positive-point-estimate candidates enter this separate research bucket.
+  // Never use actual results or substitute frozen records.
+  for(const g of v3GameGroups(v3ResearchRows(report,kind,date),games)){
+   if(!open(g.tip))continue
+   const target=ensure(g),seen=new Set([...target.rows,...target.secondary].map(r=>r.entry.player_id??r.entry.player))
+   if(target.rows.length+target.secondary.length>=4)continue
+   for(const row of orderMatchup(g.rows,'value')){
+    const p=row.entry,id=p.player_id??p.player,score=wraithModelScore(row)?.value
+    if(target.watchlist.length>=2||target.rows.length+target.secondary.length+target.watchlist.length>=4)break
+    if(p.tier==='CHECK'||id==null||seen.has(id)||!(score>=LEAN_SCORE_FLOOR)||!(priceContext(row).edge>0))continue
+    target.watchlist.push(row);seen.add(id)
    }
   }
   return groups.sort((a,b)=>((Date.parse(a.tip)||Infinity)-(Date.parse(b.tip)||Infinity))||a.key.localeCompare(b.key))
