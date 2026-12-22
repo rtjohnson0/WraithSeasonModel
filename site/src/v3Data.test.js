@@ -64,3 +64,21 @@ test('research pool shares current capture with main board and frozen records st
  assert.deepEqual(v3ResearchRows(r,'combos',date),[])
  assert.deepEqual(v3Dates({date,liveProps:[],props:[past]}),[date,'2026-12-20'])
 })
+
+test('live matchup coverage provides distinct-player secondary ideas without changing main or frozen selection',async()=>{
+ const {v3CoverageGroups,v3BoardRows,v3Rows}=await import('./v3Data.js')
+ const date='2026-12-22',tip='2026-12-23T00:00:00Z'
+ const row=(game,player,prob,tier='LEAN',edge=.01,odds=-110)=>({entry:{date,game_id:game,player_id:player,player:'Player '+player,tip,stat:'points',tier,prob,odds},variants:{minutes:prob,context:prob,opportunity:prob,full:prob},next:{selectionEvidence:{edge,mainBlocked:tier!=='PAPER'}}})
+ const main=row(1,1,.64,'PAPER'), duplicate=row(1,1,.60), alternative=row(1,2,.58), second=row(2,3,.57), third=row(2,4,.56)
+ const check=row(3,5,.8,'CHECK'),negative=row(3,6,.59,'LEAN',-.01),missing=row(3,7,.60,'LEAN',undefined,0)
+ const liveProps=[main,duplicate,alternative,second,third,check,negative,missing]
+ const report={date,liveAt:'2026-12-22T22:00:00Z',liveProps,props:[main],gameBoard:{date,games:[1,2,3,4,5].map(id=>({id,away:'A'+id,home:'B'+id,tip:id===5?'2026-12-22T21:00:00Z':tip}))}}
+ const before=JSON.stringify(report)
+ const groups=v3CoverageGroups(report,'props',date,v3BoardRows(report,'props','main',date))
+ assert.deepEqual(groups.map(g=>[g.key,g.rows.length,g.secondary.map(r=>r.entry.player_id)]),[[date+'/1',1,[2]],[date+'/2',0,[3,4]],[date+'/3',0,[]],[date+'/4',0,[]]])
+ assert.deepEqual(v3BoardRows(report,'props','main',date),[main])
+ assert.deepEqual(v3Rows(report,'props','main',date),[main])
+ assert.equal(JSON.stringify(report),before)
+ assert.equal(v3CoverageGroups({...report,liveProps:[]},'props',date,[]).flatMap(g=>g.secondary).length,0)
+ assert.equal(v3CoverageGroups({...report,liveProps:undefined},'props',date,[main]).length,1)
+})

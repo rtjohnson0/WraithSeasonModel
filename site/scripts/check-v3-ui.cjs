@@ -57,6 +57,22 @@ act(()=>root.render(React.createElement(V3,{site:zero,initialView:'record',key:'
 
 act(()=>root.render(React.createElement(V3,{site:{v2:source.v2},key:'empty'})));assert(document.body.textContent.includes('Waiting for its first eligible pregame capture'));assert(!document.body.textContent.includes('999'));
 const three=structuredClone(archived);three.v3.revision='v3-production-repair-v1';three.v3.archive.revision='v3-joint-role-v1';three.v3.archive.archive=structuredClone(source.v3);act(()=>root.render(React.createElement(V3,{site:three,initialView:'record',key:'three-records'})));assert.equal(document.querySelectorAll('.result-card').length,2);click('Initial V3 archive');assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');
+
+// A current slate displays secondary options on the main board without changing main counts.
+const sparse=structuredClone(source),current=sparse.v3.date,tip='2026-12-14T23:00:00Z';
+sparse.v3.liveAt='2026-12-14T18:00:00Z';
+sparse.v3.gameBoard={date:current,games:[{id:7,away:'NYK',home:'BOS',tip},{id:8,away:'LAL',home:'DEN',tip},{id:9,away:'CHI',home:'ORL',tip}]};
+const secondary=(id,game)=>({...row(id,'LEAN','PENDING'),entry:{...row(id,'LEAN','PENDING').entry,game_id:game,player:'Secondary '+id,prob:.56},variants:{minutes:.55,context:.56,opportunity:.56,full:.56},next:{selectionEvidence:{edge:.005,mainBlocked:true,guardReason:'Below main margin'}}});
+sparse.v3.liveProps=[source.v3.props[0],secondary(101,7),secondary(102,8),secondary(103,8)];
+act(()=>root.render(React.createElement(V3,{site:sparse,key:'sparse-live'})));
+assert.equal(groups().length,3);assert.equal(document.querySelectorAll('.v3-pick').length,4);
+assert(document.querySelector('.v3-live-strip').textContent.includes('1 main plays'));
+assert.equal(groups()[0].querySelectorAll('.v3-grid').length,2);
+assert(groups()[1].textContent.includes('Secondary matchup options'));
+assert(groups()[2].textContent.includes('No qualifying main or secondary option'));
+select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);
+select('Minimum Wraith Score','55');click('Results & record');assert.equal(document.querySelectorAll('.result-card').length,2);
+
 window.matchMedia=()=>({matches:true});
 // The archive tests above mutate a shared shortlist row's date. Isolate this slate.
 const mobileSlate=structuredClone(shortlist);for(const r of mobileSlate.v3.props)r.entry.date='2026-12-14';
