@@ -28,6 +28,8 @@ type BudgetPlayer struct {
 	ThreesKnown   bool    `json:"threesKnown"`
 }
 type TeamBudget struct {
+ ResidualMinuteTrials []ResidualMinuteTrial `json:"residualMinuteTrials,omitempty"`
+ ResidualMinutesApplied bool `json:"residualMinutesApplied,omitempty"`
 	Team          int            `json:"team"`
 	Available     bool           `json:"available"`
 	Reason        string         `json:"reason"`
@@ -57,6 +59,7 @@ type RateEvidence struct {
 	Reason       string  `json:"reason"`
 }
 type NextEvidence struct {
+ ResidualContext *ResidualContextEvidence `json:"residualContext,omitempty"`
  ContextTrials map[string]ContextTrial `json:"contextTrials,omitempty"`
  ContextActivation *ContextActivation `json:"contextActivation,omitempty"`
  SelectionEvidence *SelectionEvidence `json:"selectionEvidence,omitempty"`
@@ -420,6 +423,7 @@ func (e *Engine) jointBudgets(rows []Forecast, records []replay.Record) map[[2]i
             if adjusted,ok:=matchupMinutesBudget(b,matchupDeltas(b,e.Earlier,opponents[k],e.Learned.Before,e.at));ok{b=adjusted}
         }
         if structural[k] && b.Available { b.Reason += "; structural roster rotation preserved"; if guarded {b.Reason+="; independent active-workload bounds reconciled"} }
+        if !structural[k] && !strings.Contains(b.Reason,"workload transfer") {b=residualMinuteBudget(b,e.ResidualFit,e.ResidualMinutesGate,e.Learned.Before)}
         out[k]=b
 	}
 	return out

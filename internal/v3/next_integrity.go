@@ -36,7 +36,11 @@ func validNext(f Forecast) bool {
 	if !validWorkloadShadow(f) || !validStarterWorkload(f) || !validTeamWorkload(f) || !validMinuteRisk(f) || !validLearnedMinutes(f) || !validLearnedTeam(f) || !validGameScript(f) || !validEnsemble(f) {
 		return false
 	}
-	if !validContextActivation(f) || !validProduction(f) || (n.Correlation != nil && !validCorrelation(*n.Correlation, f.Date)) {
+	if e:=n.ResidualContext;e!=nil{
+  if e.Policy!=ResidualContextPolicy||e.Through==""||e.Through>=f.Date||e.PlayerGames<0||e.UsagePairs<0||e.MinuteGames<0||!finite(e.PlayerFactor)||!finite(e.UsageFactor)||e.PlayerFactor<.9||e.PlayerFactor>1.1||e.UsageFactor<.9||e.UsageFactor>1.1||!finite(e.MinuteBias)||math.Abs(e.MinuteBias)>12||!finite(e.SuggestedMinutes)||e.SuggestedMinutes<0||e.SuggestedMinutes>48{return false}
+ }
+ if !validResidualMinuteBudget(n.Team){return false}
+ if !validContextActivation(f) || !validProduction(f) || (n.Correlation != nil && !validCorrelation(*n.Correlation, f.Date)) {
 		return false
 	}
 	if p := n.PointsOpportunity; p != nil {
