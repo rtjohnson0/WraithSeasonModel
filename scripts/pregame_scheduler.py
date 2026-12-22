@@ -1,4 +1,4 @@
-"""Choose two-hour and per-tip refreshes from the last verified slate."""
+"""Choose routine, quote-aware and per-tip refreshes from verified snapshots."""
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -16,6 +16,9 @@ EARLY = timedelta(minutes=90)
 LATE = timedelta(minutes=40)
 FINAL_EARLY = timedelta(minutes=40)
 FINAL_LATE = timedelta(minutes=12)
+FRESHNESS_LEAD = timedelta(minutes=15)
+ACTIVE_START_HOUR = 12
+MAX_SOURCE_AGE = timedelta(hours=6)
 
 
 def stamp(value):
@@ -26,7 +29,32 @@ def stamp(value):
         return None
 
 
-def decision(event, schedule, board, now):
+def live_refresh_due(board, live, now):
+    """Use actual per-game quote ages, never a later settlement/deploy timestamp."""
+    if live is None or now.astimezone(EASTERN).hour < ACTIVE_START_HOUR:
+        return None
+    slate_date = now.astimezone(EASTERN).date().isoformat()
+    if board.get("date") != slate_date:
+        return None
+    captures = {}
+    if live.get("date") == slate_date:
+        for row in live.get("rows") or []:
+            q, u = stamp(row.get("quote_at")), stamp(row.get("source_updated_at"))
+            # A refresh should start before the 30-minute hard expiry.
+            if q is not None and u is not None and q <= now and u <= now:
+                captures.setdefault(str(row.get("game_id")), []).append(
+                    now - q < FRESHNESS_LEAD and now - u < MAX_SOURCE_AGE - FRESHNESS_LEAD)
+    for game in board.get("games") or []:
+        tip = stamp(game.get("tip"))
+        if tip is None or tip - now < FINAL_LATE:
+            continue
+        checks = captures.get(str(game.get("id")), [])
+        if not checks or not all(checks):
+            return "quote freshness refresh due for " + str(game.get("matchup", game.get("id", "game")))
+    return None
+
+
+def decision(event, schedule, board, now, live=None):
     if event == "workflow_dispatch":
         return True, "manual scheduler request"
     if schedule == ROUTINE:
@@ -37,6 +65,9 @@ def decision(event, schedule, board, now):
     # bootstraps missing schedules without repeatedly hammering the API.
     if board.get("date") != now.astimezone(EASTERN).date().isoformat():
         return False, "no verified current slate; routine refresh will recover"
+    reason = live_refresh_due(board, live, now)
+    if reason:
+        return True, reason
     updated = stamp(board.get("at"))
     # A delayed cron should not miss the final refresh because it lands in
     # the gap between windows. The final pass takes precedence at 40 min.
@@ -64,8 +95,14 @@ def main():
             board = {}
     except (OSError, ValueError):
         board = {}
+    try:
+        live = json.loads(Path("data/v3_live_board.json").read_text(encoding="utf-8"))
+        if not isinstance(live, dict):
+            live = {}
+    except (OSError, ValueError):
+        live = {}
     refresh, reason = decision(os.environ["EVENT_NAME"], os.environ.get("EVENT_SCHEDULE", ""),
-                               board, datetime.now(timezone.utc))
+                               board, datetime.now(timezone.utc), live)
     print(reason)
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         out.write("refresh=" + str(refresh).lower() + "\n")

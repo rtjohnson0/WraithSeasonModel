@@ -107,3 +107,37 @@ test('watchlist provides outcome-blind research coverage but cannot promote or d
  assert.deepEqual(v3CoverageGroups({...report,liveProps:props.map(r=>({...r,result:'LOSS'}))},'props',date,[])[0].watchlist.map(r=>r.entry.player_id),[2,3])
  assert.equal(v3CoverageGroups({...report,liveProps:[]},'props',date,[]).length,0)
 })
+test('expired saved research never qualifies as live picks or modifies historical record',async()=>{
+ const {v3SavedRows,v3ResearchRows,v3BoardRows,v3Rows}=await import('./v3Data.js')
+ const date='2026-12-22', row={entry:{date,tier:'PAPER',prob:.75},variants:{minutes:.75,context:.75,opportunity:.75,full:.75}}
+ const r={date,props:[row],liveProps:[],liveCombos:[],savedProps:[row],savedCombos:[row]}
+ assert.deepEqual(v3SavedRows(r,'props',date),[row])
+ assert.deepEqual(v3SavedRows(r,'combos',date),[row])
+ assert.deepEqual(v3SavedRows(r,'props','2026-12-21'),[])
+ assert.deepEqual(v3ResearchRows(r,'props',date),[])
+ assert.deepEqual(v3BoardRows(r,'props','main',date),[])
+ assert.deepEqual(v3BoardRows(r,'props','leans',date),[])
+ assert.deepEqual(v3Rows(r,'props','all',date),[row])
+})
+test('browser quote expiry reclassifies fresh rows and removes started games',async()=>{
+ const {partitionV3LiveReport,v3SavedRows,v3ResearchRows}=await import('./v3Data.js')
+ const date='2026-12-22',now=Date.parse('2026-12-22T20:00:00Z')
+ const row=(q,tip='2026-12-23T00:00:00Z')=>({entry:{date,quote_at:q,source_updated_at:q,tip}})
+ const a=row('2026-12-22T19:45:00Z'),b=row('2026-12-22T19:29:00Z'),c=row('2026-12-22T19:45:00Z','2026-12-22T19:55:00Z')
+ const original={date,liveProps:[a,b,c],liveCombos:[],props:[a]}
+ const result=partitionV3LiveReport(original,now)
+ assert.deepEqual(v3ResearchRows(result,'props',date),[a])
+ assert.deepEqual(v3SavedRows(result,'props',date),[b])
+ assert.equal(original.liveProps.length,3);assert.equal(result.props,original.props)
+})
+test('selection funnel explains every row and sparse games retain research context',async()=>{
+ const {v3SelectionFunnel,v3CoverageGroups}=await import('./v3Data.js')
+ const date='2026-12-22',tip='2026-12-23T00:00:00Z'
+ const row=(id,tier,reason,prob=.51)=>({entry:{date,tip,game_id:1,player_id:id,stat:'points',tier,odds:-120,prob},variants:{minutes:prob,context:prob,opportunity:prob,full:prob},next:{selectionEvidence:{mainBlocked:!!reason,guardReason:reason,edge:-.02}}})
+ const props=[row(1,'LEAN','Conservative price margin'),row(2,'LEAN','Adverse workload'),row(3,'CHECK',''),row(4,'LEAN',''),row(5,'PAPER','',.6)]
+ assert.deepEqual(v3SelectionFunnel(props),{total:5,main:1,check:1,price:1,workload:1,evidence:0,score:1})
+ const report={date,liveAt:'2026-12-22T19:00:00Z',liveProps:props.slice(0,4)}
+ const g=v3CoverageGroups(report,'props',date,[])[0]
+ assert.equal(g.researchOnly.length,2);assert.equal(g.secondary.length+g.rows.length+g.watchlist.length,0)
+ assert.ok(g.researchOnly.every(r=>r.entry.tier!=='CHECK'))
+})

@@ -614,7 +614,7 @@ func scoreRotationSingles(f *rotationForecast, m *predictor.Model, b *feat.Build
 		out = append(out, s)
 		mk := marketKey{l.PlayerID, data.StatIndex(l.Stat), l.GameID}
 		old, exists := records[mk]
-		if !exists || math.Abs(l.Line-v.Median) < math.Abs(old.Line-v.Median) {
+		if !exists || preferReplayQuote(l,old,v.Median) {
 			policy := f.adjustments(row)
 			records[mk] = replay.Record{Rotation: s.Rotation, SelectionPolicy: f.policy(), ProbabilityMethod: "linear", BlendWeight: weight, Period: "game", BookCount: v.Books, Date: date, At: at, Tip: g.Start, Row: decisionIdentity(row, l.GameID, date, s.Player, tm), Policy: policy, Stat: l.Stat, Line: l.Line, Book: l.Vendor, QuoteAt: l.CapturedAt, UpdatedAt: l.UpdatedAt, OverOdds: l.OverOdds, UnderOdds: l.UnderOdds, Market: market, P1: pOver}
 		}

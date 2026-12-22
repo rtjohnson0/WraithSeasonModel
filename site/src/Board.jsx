@@ -365,6 +365,8 @@ export default function Board({ site }) {
     [board, stat, label, side, q, repeatsOnly, now],
   )
   const shown = games.reduce((n, g) => n + g.plays.length, 0)
+  const shownReview = games.reduce((n,g)=>n+g.plays.filter(p=>p.tier==='CHECK').length,0)
+  const shownStaked = games.reduce((n,g)=>n+g.plays.filter(p=>p.tier==='PICK'&&p.units>0).length,0)
   const shownLeans = games.reduce((n,g) => n + g.plays.filter(p => ['LEAN','V2LEAN'].includes(p.tier)).length,0)
 
   const cards = games.flatMap(g => [...g.plays.map(p=>({p,g,extra:false})), ...g.more.map(p=>({p,g,extra:true}))])
@@ -382,6 +384,7 @@ export default function Board({ site }) {
       <nav className="record-hub" aria-label="Board shortcuts"><a className="record-link" href="#/combos">Combo forecasts</a><a className="record-link" href="#/games">Game markets</a><a className="record-link" href="#/record">V2 results</a><a className="record-link" href="#/v3">V3 research</a></nav>
       <RunStatus site={site} />
       <SlateAvailability games={board.games||[]}/>
+      {current.length>0&&currentStaked===0&&<p className="notice">No staked selections qualified. Saved forecasts below are still available for research; review their confidence and quote status.</p>}
       <div className="section-heading prop-section-heading"><div><span className="card-eyebrow">The daily slate</span><h2>Player props<span className="section-dot">/</span></h2></div>{(board.overs||[]).some(o=>!["live","done"].includes(tipState(o.tip,now).state)) && <a className="overs-jump" href="#overs-watch" onClick={e=>{e.preventDefault();document.getElementById("overs-watch")?.scrollIntoView({behavior:"smooth",block:"start"})}}>Over comparisons ↗</a>}</div>
       {/* Published picks remain visible; quote freshness is shown on each card. */}
 
@@ -420,7 +423,7 @@ export default function Board({ site }) {
 
       <div className="filter-summary" aria-live="polite">
         <label className="sort-control">Within each game <select value={sort} onChange={e=>setSort(e.target.value)}>{isV2 && <option value="model">Model order</option>}<option value="value">Model value</option><option value="probability">Probability</option></select></label>
-        <span>{shown} main {shown === 1 ? 'play' : 'plays'} · {shownLeans} board leans · {games.reduce((n,g)=>n+g.more.length,0)} extra leans</span>
+        <span>{shown} saved forecasts · {shownStaked} staked · {shownReview} need review · {shownLeans} board leans · {games.reduce((n,g)=>n+g.more.length,0)} extra leans</span>
         {(stat !== 'all' || label !== 'all' || side !== 'ALL' || q || repeatsOnly) && <button type="button" onClick={()=>{setStat('all');setLabel('all');setSide('ALL');setQ('');setRepeatsOnly(false)}}>Clear filters</button>}
       </div>
       {cards.length === 0 && (

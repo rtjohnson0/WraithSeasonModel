@@ -28,3 +28,16 @@ func TestFullRotationIncludesUnchangedPlayersAndDoesNotShareCacheSlices(t *testi
 		t.Fatal("snapshot cache mutated")
 	}
 }
+
+
+func TestCanonicalReplayQuotePrefersLowerPairedMarginAndExactLine(t *testing.T){
+ old:=replay.Record{Line:20.5,Book:"a",OverOdds:-130,UnderOdds:-110,UpdatedAt:"2026-12-22T17:00:00Z"}
+ q:=props.Line{Line:20.5,Vendor:"z",OverOdds:-105,UnderOdds:-105,UpdatedAt:"2026-12-22T16:59:00Z"}
+ if !preferReplayQuote(q,old,20.5){t.Fatal("lower paired margin should win")}
+ q.Line=21.5
+ if preferReplayQuote(q,old,20.5){t.Fatal("off-consensus line replaced canonical question")}
+ q.Line=20.5;q.OverOdds=-130;q.UnderOdds=-110
+ if preferReplayQuote(q,old,20.5){t.Fatal("older equal-price quote won")}
+ q.UpdatedAt="2026-12-22T17:01:00Z"
+ if !preferReplayQuote(q,old,20.5){t.Fatal("fresher equal-price quote lost")}
+}
