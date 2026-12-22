@@ -80,7 +80,11 @@ func v3Sources(records []replay.Record, lines []props.Line) []replay.Record {
  for _,k:=range keys{out=append(out,best[k])}
 	return out
 }
-func captureV3(dir string, m *predictor.Model, records []replay.Record, combos []props.Line) (int, int, error) {
+func captureV3(dir,date string, m *predictor.Model, records []replay.Record, combos []props.Line) (added,excluded int, failure error) {
+ games:=map[int]v3.CaptureGame{}
+ defer func(){if err:=v3.SaveCaptureHealth(dir,date,games,failure!=nil,time.Now().UTC());err!=nil{fmt.Println("note: V3 capture receipt unavailable:",err)}}()
+ sources:=v3Sources(records,combos)
+ for _,r:=range sources{id:=r.Row.G.GameID;g:=games[id];g.Sources++;games[id]=g}
 	if len(records) == 0 {
 		return 0, 0, nil
 	}
@@ -94,7 +98,7 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 	var rows []v3.Forecast
 	skipped := 0
 	reasons := map[string]int{}
-	sources := v3Sources(records, combos)
+
 	for _, r := range sources {
 		f, e := engine.Build(r, time.Now().UTC())
 		if e != nil {
@@ -149,6 +153,7 @@ func captureV3(dir string, m *predictor.Model, records []replay.Record, combos [
 		return n, skipped, fmt.Errorf("V3 capture: %w", e)
 	}
 	if len(ready)>0 {if e:=v3.SaveLiveBoard(dir,records[0].Date,ready,time.Now().UTC());e!=nil{return n,skipped,e}}
+ for _,f:=range ready{g:=games[f.GameID];g.Ready++;games[f.GameID]=g}
 	fmt.Printf("V3 persist: %d new frozen forecasts in %s\n", n, time.Since(stage).Round(time.Millisecond))
  return n, skipped, nil
 }

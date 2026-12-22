@@ -1165,7 +1165,7 @@ func main() {
 				fatal(err)
 			}
 			if rotations.policy() == rotation.GuardedPolicy {
-				n3, skipped3, e3 := captureV3(*dir, m, rotationRecords, v3ComboLines)
+				n3, skipped3, e3 := captureV3(*dir, *date, m, rotationRecords, v3ComboLines)
 				if e3 != nil {
 					fmt.Println("note: V3 capture unavailable:", e3)
 				} else {

@@ -45,6 +45,7 @@ type PublicPick struct {
 	TrainingN        int                `json:"trainingN"`
 }
 type Report struct {
+ CaptureHealth *CaptureHealth `json:"captureHealth,omitempty"`
  LiveProps *[]PublicPick `json:"liveProps,omitempty"`
  LiveCombos *[]PublicPick `json:"liveCombos,omitempty"`
  SavedProps []PublicPick `json:"savedProps,omitempty"`
@@ -131,6 +132,7 @@ func ReportFor(dir, date string) (Report, error) {
 		old = next
 	}
 	if p,c,sp,sc,at,ok:=livePublicRowsWithSaved(dir,date,time.Now().UTC());ok{old.LiveProps=&p;old.LiveCombos=&c;old.SavedProps=sp;old.SavedCombos=sc;old.LiveAt=at}
+ old.CaptureHealth=captureHealth(dir,date,time.Now().UTC())
  return old, nil
 }
 func reportRevision(dir, date, logName, settledName string) (Report, error) {
