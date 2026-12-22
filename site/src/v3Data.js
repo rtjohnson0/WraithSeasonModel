@@ -42,6 +42,7 @@ export function v3SelectionFunnel(rows){
  for(const r of rows){
   const ev=r.next?.selectionEvidence,s=wraithModelScore(r)?.value
   if(r.entry.tier==='CHECK'){counts.check++;continue}
+  if(ev?.overlap){counts.evidence++;continue}
   if(ev?.mainBlocked===true||(ev?.support>=100&&ev?.dates>=7&&ev?.eligible===false)){
    const reason=ev?.guardReason||''
    if(/workload/i.test(reason))counts.workload++
@@ -72,7 +73,7 @@ export function v3BoardRows(report,kind='props',scope='main',date='ALL'){
   const s=wraithModelScore(r)?.value
   if(s==null)return false
   const evidence=r.next?.selectionEvidence
-  const rejected=evidence?.mainBlocked===true||(evidence?.support>=100&&evidence?.dates>=7&&evidence?.eligible===false)
+  const rejected=evidence?.overlap!=null||evidence?.mainBlocked===true||(evidence?.support>=100&&evidence?.dates>=7&&evidence?.eligible===false)
   const main=r.entry.tier!=='CHECK'&&!rejected&&s+1e-9>=MAIN_SCORE_FLOOR
   return scope==='main'?main:!main&&s+1e-9>=LEAN_SCORE_FLOOR
  }).sort(compareV3Strength)
@@ -113,7 +114,7 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
    for(const row of ranked){
     if(target.rows.length+target.secondary.length>=2)break
     const p=row.entry,player=p.player_id??p.player,edge=priceContext(row).edge,evidence=row.next?.selectionEvidence
-    if(p.tier!=='LEAN'||player==null||seen.has(player)||!(edge>0)||!Number.isFinite(evidence?.edge)||evidence.edge<0)continue
+    if(evidence?.overlap||p.tier!=='LEAN'||player==null||seen.has(player)||!(edge>0)||!Number.isFinite(evidence?.edge)||evidence.edge<0)continue
     target.secondary.push(row);seen.add(player)
    }
   }
