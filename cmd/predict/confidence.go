@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+ "time"
 	"propsmodel/internal/data"
 	"propsmodel/internal/picklog"
 )
@@ -10,9 +11,10 @@ import (
 // Posted-policy evidence is descriptive and cannot promote a category to
 // proven. Clear overconfidence marks it as a lean; no probabilities are fitted
 // from selected outcomes, and no risky lean is removed.
-func rotationConfidence(history []picklog.Settled, before string) map[string]V2Gate {
+func rotationConfidence(history []picklog.Settled, before string, asOf ...time.Time) map[string]V2Gate {
 	var prior []picklog.Settled
 	for _, r := range history {
+ if len(asOf)>0 { stamp,err:=time.Parse(time.RFC3339Nano,r.SourceFetchedAt); if err!=nil||!stamp.Before(asOf[0]) {continue} }
 		if !data.Stat(r.Stat).IsCombo() && r.Date < before && r.Verified() && (r.Result == "WIN" || r.Result == "LOSS") && !math.IsNaN(r.Prob) && r.Prob >= .5 && r.Prob <= 1 && picklog.Grade(r.Entry, r.Actual, 0, true).Result == r.Result {
 			prior = append(prior, r)
 		}
@@ -37,6 +39,7 @@ func rotationConfidence(history []picklog.Settled, before string) map[string]V2G
 				y = 1
 			}
 			g.Hit += y
+ g.MeanProbability += r.Prob
 			g.Brier += (y - r.Prob) * (y - r.Prob)
 			d := days[r.Date]
 			d.n++
@@ -46,6 +49,8 @@ func rotationConfidence(history []picklog.Settled, before string) map[string]V2G
 		}
 		n := float64(g.N)
 		g.Hit /= n
+ g.MeanProbability /= n
+ g.CalibrationGap = g.MeanProbability-g.Hit
 		g.Base = g.Hit * (1 - g.Hit)
 		g.Brier /= n
 		g.Days = len(days)

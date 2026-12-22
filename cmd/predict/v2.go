@@ -171,6 +171,7 @@ func blend(pModel, pMarket, w float64) float64 {
 
 // V2Info summarises the day's V2 run for the site.
 type V2Info struct {
+ Funnel map[string]int `json:"selection_funnel,omitempty"`
 	Policy   string             `json:"policy,omitempty"`
 	At       string             `json:"at"`
 	Weight   float64            `json:"weight"`
@@ -352,6 +353,8 @@ func v2Score(s scored, baseWhy string, pred predictor.Pred, l props.Line, f v2Fi
 
 // V2Gate is V2's record on one stat and side over every graded line in the market log.
 type V2Gate struct {
+ MeanProbability float64 `json:"mean_probability,omitempty"`
+ CalibrationGap float64 `json:"calibration_gap,omitempty"`
  Caution bool `json:"caution,omitempty"`
  ConfidenceZ float64 `json:"overconfidence_z,omitempty"`
 	Stat   string  `json:"stat"`
@@ -486,7 +489,7 @@ func v2Tier(s scored, r v2Rules) (tier, drop string) {
 	}
 	gap := s.ProbRaw - s.Mkt
 	switch {
-	case s.Rotation != nil && !s.Rotation.Supported:
+	case v2RotationUncertain(s):
 		return tierCheck, ""
 	case s.Far || s.Maybe != "" || (s.Mkt > 0 && gap >= v2GapMax):
 		return tierCheck, ""
@@ -529,7 +532,7 @@ func v2Select(all []scored, r v2Rules) ([]scored, V2Drops) {
 		case tierStrong:
 			s.Why = addWhy(s.Why, "V2 STRONG: the real model leans the same way and V2 has proven this stat and side on graded lines")
 		case tierCheck:
-			if s.Rotation != nil && !s.Rotation.Supported {
+			if v2RotationUncertain(s) {
 				s.Why = addWhy(s.Why, "V2 CHECK: rotation estimate has limited or unavailable supporting history")
 			} else if s.Maybe == "" {
 				s.Why = addWhy(s.Why, fmt.Sprintf("V2 CHECK: the model alone says %.0f%% and the book %.0f%%, a gap this big is more often missing news than an edge", 100*s.ProbRaw, 100*s.Mkt))
@@ -656,4 +659,22 @@ func v2OversWatch(all, posted []scored, r v2Rules, limit int) []OverWatch {
 		}
 	}
 	return rows
+}
+
+// A stable baseline without any relevant absences is not itself a warning.
+// Unsupported disrupted rotations and unknown/insufficient team histories are.
+func v2RotationUncertain(s scored) bool {
+ c:=s.Rotation
+ if c==nil||c.Supported{return false}
+ return c.OwnStatus!=""||len(c.ConfirmedOut)>0||len(c.RelevantOut)>0||c.TeamGames<3||math.Abs(c.TeamMinutes-240)>1e-6
+}
+
+// Reconcile every candidate to the bar, explicit gates, or ranking caps.
+func v2SelectionFunnel(all, posted []scored,r v2Rules) map[string]int {
+ out:=map[string]int{"total":len(all),"below_bar":0,"thin":0,"juiced":0,"disagree":0,"failed":0,"dedup_or_cap":0,"strong":0,"lean":0,"check":0}
+ eligible:=0
+ for _,s:=range all{if !r.qualifies(s){out["below_bar"]++;continue};_,why:=v2Tier(s,r);if why!=""{out[why]++;continue};eligible++}
+ for _,s:=range posted{switch s.Tier{case tierStrong:out["strong"]++;case tierCheck:out["check"]++;default:out["lean"]++}}
+ out["dedup_or_cap"]=eligible-len(posted)
+ return out
 }

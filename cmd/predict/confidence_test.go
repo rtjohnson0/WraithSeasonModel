@@ -9,6 +9,7 @@ import (
 	"propsmodel/internal/predictor"
 	"propsmodel/internal/rotation"
 	"testing"
+ "time"
 )
 
 func TestPostedEvidenceIsChronologicalDedupedAndNeverPromotes(t *testing.T) {
@@ -25,7 +26,10 @@ func TestPostedEvidenceIsChronologicalDedupedAndNeverPromotes(t *testing.T) {
 		}
 	}
 	g := rotationConfidence(rows, "2026-11-11")[gateKey("assists", "OVER")]
-	if g.N != 100 || g.Days != 10 || !g.Caution || g.State != gateUnproven {
+	if g.MeanProbability<.649||g.CalibrationGap<.249{t.Fatal(g)}
+ at,_:=time.Parse(time.RFC3339,"2026-11-04T00:00:00Z")
+ if got:=rotationConfidence(rows,"2026-11-11",at)[gateKey("assists","OVER")];got.N!=30{t.Fatal("future final leaked",got)}
+ if g.N != 100 || g.Days != 10 || !g.Caution || g.State != gateUnproven {
 		t.Fatal(g)
 	}
 	g = rotationConfidence(rows, "2026-11-03")[gateKey("assists", "OVER")]
@@ -95,4 +99,12 @@ func TestFastDetailsRetainsNumericForecastAndPrimarySensitivity(t *testing.T) {
 	if primary == nil || *primary.Probability != *fast[0].Probability || primary.Minutes != fast[0].Minutes {
 		t.Fatal("primary risk check changed", full, fast)
 	}
+}
+
+func TestStableRotationIsNotIncomplete(t *testing.T){
+ s:=play(1,data.Points,"OVER",.58)
+ s.Rotation=&rotation.Context{TeamGames:10,TeamMinutes:240}
+ if v2RotationUncertain(s){t.Fatal("stable baseline classified as missing")}
+ s.Rotation.RelevantOut=[]int{42}
+ if !v2RotationUncertain(s){t.Fatal("disrupted rotation passed")}
 }
