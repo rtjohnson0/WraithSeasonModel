@@ -63,7 +63,8 @@ const sparse=structuredClone(source),current=sparse.v3.date,tip='2026-12-14T23:0
 sparse.v3.liveAt='2026-12-14T18:00:00Z';
 sparse.v3.gameBoard={date:current,games:[{id:7,away:'NYK',home:'BOS',tip},{id:8,away:'LAL',home:'DEN',tip},{id:9,away:'CHI',home:'ORL',tip}]};
 const secondary=(id,game)=>({...row(id,'LEAN','PENDING'),entry:{...row(id,'LEAN','PENDING').entry,game_id:game,player:'Secondary '+id,prob:.56},variants:{minutes:.55,context:.56,opportunity:.56,full:.56},next:{selectionEvidence:{edge:.005,mainBlocked:true,guardReason:'Below main margin'}}});
-sparse.v3.liveProps=[source.v3.props[0],secondary(101,7),secondary(102,8),secondary(103,8)];
+sparse.v3.liveProps=[source.v3.props[0],secondary(101,7),secondary(102,8),secondary(103,8)].map(r=>({...r,entry:{...r.entry,quote_at:'2026-12-14T17:55:00Z',source_updated_at:'2026-12-14T17:50:00Z'}}));
+const realNow=Date.now;Date.now=()=>Date.parse('2026-12-14T18:00:00Z');
 act(()=>root.render(React.createElement(V3,{site:sparse,key:'sparse-live'})));
 assert.equal(groups().length,3);assert.equal(document.querySelectorAll('.v3-pick').length,4);
 assert(document.querySelector('.v3-live-strip').textContent.includes('1 main plays'));
@@ -77,6 +78,15 @@ assert(groups()[2].textContent.includes('No qualifying main or secondary option'
 select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);
 select('Minimum Wraith Score','55');click('Results & record');assert.equal(document.querySelectorAll('.result-card').length,2);
 
+// On a static deployed board, the browser must age the same current snapshot
+// into visible expired research, with no main or secondary qualification.
+Date.now=()=>Date.parse('2026-12-14T18:31:00Z');
+act(()=>root.render(React.createElement(V3,{site:sparse,key:'expired-live'})));
+assert(document.querySelector('.v3-slate-status').textContent.includes('Quotes expired'));
+assert.equal(document.querySelectorAll('.v3-pick').length,0);
+assert.equal(document.querySelectorAll('[aria-label="Expired quote research"] .compact-forecast').length,4);
+assert(document.querySelector('[aria-label="Expired quote research"]').textContent.includes('Not current plays'));
+Date.now=realNow;
 window.matchMedia=()=>({matches:true});
 // The archive tests above mutate a shared shortlist row's date. Isolate this slate.
 const mobileSlate=structuredClone(shortlist);for(const r of mobileSlate.v3.props)r.entry.date='2026-12-14';
