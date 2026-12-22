@@ -67,6 +67,8 @@ sparse.v3.liveProps=[source.v3.props[0],secondary(101,7),secondary(102,8),second
 act(()=>root.render(React.createElement(V3,{site:sparse,key:'sparse-live'})));
 assert.equal(groups().length,3);assert.equal(document.querySelectorAll('.v3-pick').length,4);
 assert(document.querySelector('.v3-live-strip').textContent.includes('1 main plays'));
+assert(document.querySelector('.v3-slate-status').textContent.includes('Current slate ready'));
+assert(document.querySelector('.v3-slate-status').textContent.includes('Model leans'));
 assert.equal(groups()[0].querySelectorAll('.v3-grid').length,2);
 assert(groups()[1].textContent.includes('Secondary matchup options'));
 assert(groups()[1].textContent.includes('Detailed joint-rotation evidence is unavailable for this capture'));
