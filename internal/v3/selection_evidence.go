@@ -1,6 +1,7 @@
 package v3
 import("math";"sort";"time";"propsmodel/internal/data";"propsmodel/internal/bets")
 type SelectionEvidence struct{
+ Adaptive *AdaptiveSelectionEvidence `json:"adaptive,omitempty"`
  Eligible bool `json:"eligible"`
  Reason string `json:"reason"`
  Support int `json:"support"`

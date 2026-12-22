@@ -65,7 +65,8 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
   for(const g of v3GameGroups(v3BoardRows(report,kind,'leans',date),games)){
    if(!open(g.tip))continue
    const target=ensure(g),seen=new Set(target.rows.map(r=>r.entry.player_id??r.entry.player))
-   for(const row of orderMatchup(g.rows,order)){
+   const ranked=orderMatchup(g.rows,order).sort((a,b)=>Number(b.next?.selectionEvidence?.adaptive?.qualified===true)-Number(a.next?.selectionEvidence?.adaptive?.qualified===true))
+   for(const row of ranked){
     if(target.rows.length+target.secondary.length>=2)break
     const p=row.entry,player=p.player_id??p.player,edge=priceContext(row).edge,evidence=row.next?.selectionEvidence
     if(p.tier!=='LEAN'||player==null||seen.has(player)||!(edge>0)||!Number.isFinite(evidence?.edge)||evidence.edge<0)continue

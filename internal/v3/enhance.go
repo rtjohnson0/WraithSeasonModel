@@ -34,6 +34,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 	// Cache only historical aggregates, not the row's probability/odds decision.
 	selectionCache := map[[5]string]selectionHistory{}
  directionalCache := map[[4]string]selectionHistory{}
+ adaptiveByDate:=map[string]adaptiveIndex{}
 	probabilityRejected := 0
 	var firstProbabilityError error
 	rejectProbability := func(f Forecast, stage string, err error) {
@@ -260,6 +261,7 @@ rowLoop:
  directional,known:=directionalCache[directionalKey]
  if !known {directional=collectMatchedSelectionHistory(f,e.SelectionResults,at,false);directionalCache[directionalKey]=directional}
  applyMainGuard(f,n.SelectionEvidence,directional)
+ if n.SelectionEvidence!=nil {idx,ok:=adaptiveByDate[f.Date];if !ok{idx=fitAdaptiveSelection(e.SelectionResults,f.Date,at);adaptiveByDate[f.Date]=idx};n.SelectionEvidence.Adaptive=idx.evidence(f)}
  guardUnverifiedWorkload(f,before.Minutes,e.Earlier[f.PlayerID],r.Row.G.TeamID,b.Reason=="Structural rotation could not reconcile independent workload bounds")
 		if !Valid(f) {
 			continue
