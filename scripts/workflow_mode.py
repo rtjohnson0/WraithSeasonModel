@@ -26,6 +26,8 @@ def select(event, requested, schedule, branch, default_branch, now=None):
     offset = int(now.utcoffset().total_seconds() // 3600)
     if minute == '23' and hour in (10,11):
         return 'settle', (hour + offset) % 24 == 6
+    if minute == '53' and hour in (14,15):
+        return 'settle', (hour + offset) % 24 == 10
     target = {13:9,14:9,19:15,20:15,22:18,23:18,0:20,1:20}.get(hour)
     if target is None:
         raise ValueError('Unexpected schedule')
