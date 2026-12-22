@@ -62,7 +62,11 @@ echo "== FAST: generate current player props, combos and V2 =="
 # The predictor validates quote capture freshness; missing/stale quotes fail closed.
 # Skip only research-only alternative scenario simulations. Same quotes, rotations, primary and V5 probabilities.
 timed_stage python3 scripts/verify_pregame_injuries.py
+capture_started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 timed_stage timeout 900s go run ./cmd/predict -rotationpolicy "$policy" -fastdetails
+if [ "$policy" = rotation-v5 ]; then
+  python3 scripts/verify_fast_capture.py "$capture_started"
+fi
 
 echo "== FAST: refresh live moneyline, spread and totals =="
 # Player projections can take longer than the 30-minute quote window.
