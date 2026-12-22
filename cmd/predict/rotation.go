@@ -338,7 +338,10 @@ func (f *rotationForecast) computeAdjustments(row *feat.Row) predictor.Adjustmen
 	}
 	if f.guarded && a.TargetMinutes != nil && f.primary != nil {
 		baseline := f.primary.Forecast(row, predictor.Adjustments{}).Minutes
-		target := math.Max(baseline-2.5, math.Min(baseline+2.5, *a.TargetMinutes))
+		cap := 2.5
+		// Confirmed, fresh starter restoration can justify a larger, bounded shift.
+		if math.Abs(f.teams[row.G.TeamID].ReturningDelta[row.G.PlayerID]) > 1e-7 { cap = 5 }
+		target := math.Max(1, math.Min(48, math.Max(baseline-cap, math.Min(baseline+cap, *a.TargetMinutes))))
 		a.TargetMinutes = &target
 	}
 	if f.contextual && !f.guarded && f.primary != nil && f.gameMinutes != nil {
@@ -401,6 +404,7 @@ func (f *rotationForecast) context(s scored, base predictor.Pred, row *feat.Row,
 	_, c.AllocationApplied = f.target(a, s.PlayerID)
 	if f.guarded {
 		c.AllocationApplied = f.adjustments(row).TargetMinutes != nil
+		if c.AllocationApplied && math.Abs(a.ReturningDelta[s.PlayerID]) > 1e-7 { c.Supported = true }
 	}
 	if f.strict && !c.AllocationApplied {
 		c.Supported = false
@@ -940,6 +944,6 @@ func (f *rotationForecast) applyConfirmedStarterReturns(rows []data.PlayerGame, 
    if st, ok := f.statuses[id]; ok && (props.IsUncertain(st.Status) || strings.Contains(strings.ToLower(st.Status),"out")) { resolved=false }
    starters=append(starters,id)
   }
-  if resolved { f.teams[team]=rotation.RestoreConfirmedStarters(a,starters,rows,f.roster,f.positions) }
+  if resolved { f.teams[team]=rotation.RestoreConfirmedStarters(a,starters,rows,f.roster,f.positions,asof) }
  }
 }
