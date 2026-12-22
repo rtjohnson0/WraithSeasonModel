@@ -49,12 +49,13 @@ func EvidenceDirectory(policy string) string {
 	return "v2_rotation"
 }
 
-// SupportedTarget requires a relevant confirmed absence and at least three
-// matching prior joint rotations. Current injury freshness/roster checks remain
-// the caller's responsibility. This is an evidence floor, not an accuracy claim.
+// SupportedTarget requires matched absence evidence or a player-specific
+// structural redistribution. Trade-only targets must not bypass a separate
+// unsupported concurrent absence. Current roster and status checks belong to the caller.
 func SupportedTarget(a Allocation, player int) (float64, bool) {
 	returning := math.Abs(a.ReturningDelta[player]) > 1e-7
-	if !a.Valid || (!returning && (!a.Supported || len(a.RelevantOut) == 0 || a.MatchedGames < 3)) {
+	departed := a.RosterChange && a.Supported && len(a.RelevantOut)==0 && a.DepartureDelta[player]>=.5
+	if !a.Valid || (!returning && !departed && (!a.Supported || len(a.RelevantOut) == 0 || a.MatchedGames < 3)) {
 		return 0, false
 	}
 	for _, id := range a.Out {

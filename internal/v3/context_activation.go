@@ -56,7 +56,7 @@ func fitContextGates(rows []Result,date string,at time.Time,rev string)map[strin
 }
 func contextTrials(f Forecast,p predictor.Pred)map[string]ContextTrial{
  out:=map[string]ContextTrial{}
- for _,name:=range []string{"lineup","opponent-relative-role","shots","rebound-assist","volatility","script","player-residual","usage-residual","script-mixture-v2"}{
+ for _,name:=range []string{"lineup","opponent","opponent-relative-role","shots","rebound-assist","volatility","script","player-residual","usage-residual","script-mixture-v2"}{
   if t,ok:=contextMethod(name,f,p);ok{out[name]=t}
  }
  return out
@@ -82,7 +82,7 @@ func applyContext(f Forecast,p predictor.Pred,gates map[string]ContextGate)predi
  // At most one statistically supported adjustment per stat; deterministic
  // fixed ordering breaks ties, so correlated corrections cannot stack.
  best:="";gain:=0.
- for _,name:=range []string{"lineup","opponent-relative-role","shots","rebound-assist","volatility","script","player-residual","usage-residual","script-mixture-v2"}{
+ for _,name:=range []string{"lineup","opponent","opponent-relative-role","shots","rebound-assist","volatility","script","player-residual","usage-residual","script-mixture-v2"}{
   g:=gates[f.Stat+"/"+name];if _,ok:=f.Next.ContextTrials[name];ok&&g.Active(f.Date)&&g.BaseLoss-g.TestLoss>gain{best=name;gain=g.BaseLoss-g.TestLoss}
  }
  if best==""{return p};t:=f.Next.ContextTrials[best];k:=data.StatIndex(data.Stat(f.Stat))

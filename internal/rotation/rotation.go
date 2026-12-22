@@ -77,6 +77,7 @@ type WorkloadReview struct {
 	DirectionChanges    bool    `json:"directionChanges"`
 }
 type Allocation struct {
+ DepartureDelta map[int]float64 `json:"departureDelta,omitempty"`
  ReturningDelta map[int]float64 `json:"returningDelta,omitempty"`
  RosterChange bool `json:"rosterChange,omitempty"`
  DepartedMinutes float64 `json:"departedMinutes,omitempty"`
@@ -225,7 +226,10 @@ func (ix *Index) Allocate(team int, date string, roster map[int]int, absent map[
   a.DepartedMinutes=knownDeparted
   // Preserve observed workload; allocate vacated minutes to compatible
   // remaining roles rather than multiplying every player's minutes equally.
-  a.Baseline=redistributeDeparted(a.Baseline,positions,departed)
+  before:=a.Baseline
+  a.Baseline=redistributeDeparted(before,positions,departed)
+  a.DepartureDelta=map[int]float64{}
+  for id,m:=range a.Baseline{if m-before[id]>=.5{a.DepartureDelta[id]=m-before[id]}}
  } else {
   for pid,m:=range a.Baseline{a.Baseline[pid]=m*240/covered}
  }
