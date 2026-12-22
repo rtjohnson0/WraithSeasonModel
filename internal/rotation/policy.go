@@ -53,7 +53,8 @@ func EvidenceDirectory(policy string) string {
 // matching prior joint rotations. Current injury freshness/roster checks remain
 // the caller's responsibility. This is an evidence floor, not an accuracy claim.
 func SupportedTarget(a Allocation, player int) (float64, bool) {
-	if !a.Valid || !a.Supported || len(a.RelevantOut) == 0 || a.MatchedGames < 3 {
+	returning := math.Abs(a.ReturningDelta[player]) > 1e-7
+	if !a.Valid || (!returning && (!a.Supported || len(a.RelevantOut) == 0 || a.MatchedGames < 3)) {
 		return 0, false
 	}
 	for _, id := range a.Out {

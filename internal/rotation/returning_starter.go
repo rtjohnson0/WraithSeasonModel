@@ -4,13 +4,14 @@ import (
  "math"
  "propsmodel/internal/data"
  "sort"
+ "time"
 )
 
 // RestoreConfirmedStarters recognizes a confirmed starter who has been given
 // little or zero recent team workload but has a verified prior rotation role.
 // The target is a conservative prior workload, not known future playing time.
 // Donor reductions conserve regulation minutes and never cut other starters.
-func RestoreConfirmedStarters(a Allocation, starters []int, history []data.PlayerGame, roster map[int]int, positions map[int]string) Allocation {
+func RestoreConfirmedStarters(a Allocation, starters []int, history []data.PlayerGame, roster map[int]int, positions map[int]string, asOf ...time.Time) Allocation {
  if !a.Valid || len(starters)!=5{return a}
  start:=map[int]bool{}
  out:=map[int]bool{}
@@ -36,6 +37,7 @@ func RestoreConfirmedStarters(a Allocation, starters []int, history []data.Playe
   for _,g:=range history{
    age:=data.DayNumber(a.Date)-data.DayNumber(g.Date)
    if g.PlayerID!=id||age<1||age>120||!g.SourceFinal||g.Minutes<=0||g.Minutes>48||!g.BoxScoreComplete||seen[g.GameID]{continue}
+   if len(asOf)>0 {stamp,err:=time.Parse(time.RFC3339Nano,g.SourceFetchedAt);if err!=nil||!stamp.Before(asOf[0]){continue}}
    seen[g.GameID]=true;prior=append(prior,g)
   }
   sort.Slice(prior,func(i,j int)bool{if prior[i].Date!=prior[j].Date{return prior[i].Date>prior[j].Date};return prior[i].GameID>prior[j].GameID})
@@ -72,6 +74,8 @@ func RestoreConfirmedStarters(a Allocation, starters []int, history []data.Playe
  sum=0.
  for _,m:=range used{if m<0||m>48{return a};sum+=m}
  if math.Abs(sum-240)>1e-7{return a}
+ a.ReturningDelta=map[int]float64{}
+ for id,m:=range used{if math.Abs(m-a.Minutes[id])>1e-7{a.ReturningDelta[id]=m-a.Minutes[id]}}
  a.Minutes=used
  a.Reason+="; confirmed returning starter redistribution"
  return a

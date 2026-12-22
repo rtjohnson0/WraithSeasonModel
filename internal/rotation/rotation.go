@@ -77,6 +77,7 @@ type WorkloadReview struct {
 	DirectionChanges    bool    `json:"directionChanges"`
 }
 type Allocation struct {
+ ReturningDelta map[int]float64 `json:"returningDelta,omitempty"`
  RosterChange bool `json:"rosterChange,omitempty"`
  DepartedMinutes float64 `json:"departedMinutes,omitempty"`
 	RoleProjected bool            `json:"roleProjected"`
