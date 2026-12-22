@@ -46,7 +46,7 @@ function compactPlayerRow(row){
 }
 function compactResults(report,compact){
  if(!report)return report
- const {archive,props,combos,liveProps,liveCombos,...summary}=report
+ const {archive,props,combos,liveProps,liveCombos,savedProps,savedCombos,...summary}=report
  return {...summary,props:rows(report,'props').map(compact),combos:rows(report,'combos').map(compact),archive:compactResults(archive,compact)}
 }
 export function dashboardPayloads(site){

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+ "sort"
 	"propsmodel/internal/bets"
 	"propsmodel/internal/predictor"
 	"propsmodel/internal/props"
@@ -10,6 +11,34 @@ import (
 	"propsmodel/internal/v3"
 	"time"
 )
+
+// Canonical question stays at the closest consensus line. For competing
+// quotes on that line, select the lowest paired implied-probability sum
+// (book margin), then freshest source, then deterministic vendor. Never
+// combine prices from separate books or select by a future result.
+func preferReplayQuote(l props.Line, old replay.Record, median float64) bool {
+ a,b:=math.Abs(l.Line-median),math.Abs(old.Line-median)
+ if math.Abs(a-b)>1e-9{return a<b}
+ // When equally close but different thresholds, keep a deterministic line.
+ if l.Line!=old.Line{return l.Line<old.Line}
+ valid:=func(o,u int)bool{return (o<=-100||o>=100)&&(u<=-100||u>=100)}
+ av,bv:=valid(l.OverOdds,l.UnderOdds),valid(old.OverOdds,old.UnderOdds)
+ if av!=bv{return av}
+ if av{
+  a=bets.Implied(l.OverOdds)+bets.Implied(l.UnderOdds)
+  b=bets.Implied(old.OverOdds)+bets.Implied(old.UnderOdds)
+  if math.Abs(a-b)>1e-9{return a<b}
+ }
+ freshness:=func(a,b string)int{
+  x,xe:=time.Parse(time.RFC3339Nano,a);y,ye:=time.Parse(time.RFC3339Nano,b)
+  if xe==nil&&ye!=nil{return 1};if xe!=nil&&ye==nil{return -1}
+  if xe==nil&&ye==nil{if x.After(y){return 1};if x.Before(y){return -1}}
+  return 0
+ }
+ if c:=freshness(l.UpdatedAt,old.UpdatedAt);c!=0{return c>0}
+ if c:=freshness(l.CapturedAt,old.QuoteAt);c!=0{return c>0}
+ return l.Vendor<old.Book
+}
 
 // Combos use only actual paired combo quotes and the same player's frozen V2
 // features. A missing combo quote never becomes a sum of single-stat lines.
@@ -41,13 +70,14 @@ func v3Sources(records []replay.Record, lines []props.Line) []replay.Record {
 		r.BookCount = view.Books
 		r.Market = bets.MarketOver(l.OverOdds, l.UnderOdds)
 		old, exists := best[k]
-		if !exists || math.Abs(l.Line-view.Median) < math.Abs(old.Line-view.Median) || (math.Abs(l.Line-view.Median) == math.Abs(old.Line-view.Median) && l.Vendor < old.Book) {
+		if !exists || preferReplayQuote(l,old,view.Median) {
 			best[k] = r
 		}
 	}
-	for _, r := range best {
-		out = append(out, r)
-	}
+	keys:=make([]props.MarketKey,0,len(best))
+ for k:=range best{keys=append(keys,k)}
+ sort.Slice(keys,func(i,j int)bool{a,b:=keys[i],keys[j];if a.Game!=b.Game{return a.Game<b.Game};if a.Player!=b.Player{return a.Player<b.Player};return a.Stat<b.Stat})
+ for _,k:=range keys{out=append(out,best[k])}
 	return out
 }
 func captureV3(dir string, m *predictor.Model, records []replay.Record, combos []props.Line) (int, int, error) {

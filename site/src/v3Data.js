@@ -15,6 +15,50 @@ export function v3ResearchRows(report,kind='props',date='ALL'){
  if(v3HasLiveRows(report,kind,date))return (kind==='combos'?report.liveCombos:report.liveProps).filter(r=>r?.entry?.date===date)
  return v3Rows(report,kind,'all',date)
 }
+// A static site can outlive a quote. Reclassify against the actual browser
+// clock without touching original capture timestamps or the frozen record.
+export function partitionV3LiveReport(report,now){
+ if(!report||!Number.isFinite(now))return report
+ const next={...report}
+ for(const [live,saved] of [['liveProps','savedProps'],['liveCombos','savedCombos']]){
+  if(!Array.isArray(report[live]))continue
+  const fresh=[],expired=[]
+  const open=r=>r?.entry?.date===report.date&&Date.parse(r.entry.tip)>now
+  for(const r of report[saved]||[])if(open(r))expired.push(r)
+  for(const r of report[live]){
+   if(!open(r))continue
+   const q=Date.parse(r.entry.quote_at),u=Date.parse(r.entry.source_updated_at)
+   if(Number.isFinite(q)&&Number.isFinite(u)&&q<=now&&u<=now&&now-q<=1800000&&now-u<=21600000)fresh.push(r)
+   else expired.push(r)
+  }
+  next[live]=fresh;next[saved]=expired
+ }
+ return next
+}
+// The funnel assigns a single first blocking reason per row; it is not a
+// second selection policy and reports even games without a qualified pick.
+export function v3SelectionFunnel(rows){
+ const counts={total:rows.length,main:0,check:0,price:0,workload:0,evidence:0,score:0}
+ for(const r of rows){
+  const ev=r.next?.selectionEvidence,s=wraithModelScore(r)?.value
+  if(r.entry.tier==='CHECK'){counts.check++;continue}
+  if(ev?.mainBlocked===true||(ev?.support>=100&&ev?.dates>=7&&ev?.eligible===false)){
+   const reason=ev?.guardReason||''
+   if(/workload/i.test(reason))counts.workload++
+   else if(/matched forward/i.test(reason))counts.evidence++
+   else if(/price/i.test(reason))counts.price++
+   else counts.evidence++
+  }else if(s==null||s+1e-9<MAIN_SCORE_FLOOR)counts.score++
+  else counts.main++
+ }
+ return counts
+}
+// Saved same-day forecasts never participate in current qualification or results.
+export function v3SavedRows(report,kind='props',date='ALL'){
+ if(!v3HasLiveRows(report,kind,date))return []
+ const rows=kind==='combos'?report.savedCombos:report.savedProps
+ return (Array.isArray(rows)?rows:[]).filter(r=>r?.entry?.date===date)
+}
 export function v3Summary(rows=[]){const valid=rows.filter(r=>['WIN','LOSS'].includes(r.result)&&Number.isFinite(r.actual));const wins=valid.filter(r=>r.result==='WIN').length;return {wins,losses:valid.length-wins,n:valid.length,rate:valid.length?wins/valid.length:null,pending:rows.filter(r=>['PENDING','REVIEW'].includes(r.result)).length,pushes:rows.filter(r=>r.result==='PUSH').length}}
 export function v3Dates(report){return [...new Set([...(report?.props||[]).map(r=>r.entry?.date),...(report?.combos||[]).map(r=>r.entry?.date),...(report?.games||[]).map(r=>r.date),...(Array.isArray(report?.liveProps)||Array.isArray(report?.liveCombos)?[report.date]:[])].filter(Boolean))].sort().reverse()}
 export function filterV3Rows(rows,{stat='all',side='all',query='',outcome='all'}={}){const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);return rows.filter(r=>(stat==='all'||r.entry.stat===stat)&&(side==='all'||r.entry.side===side)&&(outcome==='all'||r.result===outcome)&&terms.every(term=>`${r.entry.player??''} ${r.entry.team??''} ${r.entry.stat??''} ${r.entry.matchup??''}`.toLowerCase().includes(term)))}
@@ -53,12 +97,12 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
  // Never promote CHECK, missing prices, negative conservative edge or stale records.
  export function v3CoverageGroups(report,kind,date,mainRows,order='balanced'){
   const games=report?.gameBoard?.date===date?(report.gameBoard.games||[]):[]
-  const groups=v3GameGroups(mainRows,games).map(g=>({...g,secondary:[],watchlist:[]}))
+  const groups=v3GameGroups(mainRows,games).map(g=>({...g,secondary:[],watchlist:[],researchOnly:[]}))
   if(!v3HasLiveRows(report,kind,date))return groups
   const byKey=new Map(groups.map(g=>[g.key,g]))
   const capture=Date.parse(report.liveAt)
   const open=tip=>!Number.isFinite(capture)||!Number.isFinite(Date.parse(tip))||Date.parse(tip)>capture
-  const ensure=g=>{if(!byKey.has(g.key)){const added={...g,rows:[],secondary:[],watchlist:[]};groups.push(added);byKey.set(g.key,added)}return byKey.get(g.key)}
+  const ensure=g=>{if(!byKey.has(g.key)){const added={...g,rows:[],secondary:[],watchlist:[],researchOnly:[]};groups.push(added);byKey.set(g.key,added)}return byKey.get(g.key)}
   // Include schedule-only games and every matchup actually present in the fresh capture.
   for(const g of games)if(g.id!=null&&open(g.tip))ensure({key:date+'/'+g.id,date,tip:g.tip,matchup:g.away+' @ '+g.home})
   for(const g of v3GameGroups(v3ResearchRows(report,kind,date),games))if(open(g.tip))ensure(g)
@@ -85,6 +129,19 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
     if(target.watchlist.length>=2||target.rows.length+target.secondary.length+target.watchlist.length>=4)break
     if(p.tier==='CHECK'||id==null||seen.has(id)||!(score>=LEAN_SCORE_FLOOR)||!(priceContext(row).edge>0))continue
     target.watchlist.push(row);seen.add(id)
+   }
+  }
+  for(const g of v3GameGroups(v3ResearchRows(report,kind,date),games)){
+   if(!open(g.tip))continue
+   const target=ensure(g)
+   const seen=new Set([...target.rows,...target.secondary,...target.watchlist].map(r=>r.entry.player_id??r.entry.player))
+   // Fill missing visible research slots, not picks, with independent player
+   // projections. Negative/unknown edges are disclosed and never promoted.
+   for(const r of g.rows){
+    if(target.rows.length+target.secondary.length+target.watchlist.length+target.researchOnly.length>=2)break
+    const id=r.entry.player_id??r.entry.player
+    if(r.entry.tier==='CHECK'||id==null||seen.has(id)||wraithModelScore(r)==null||priceContext(r).edge==null)continue
+    target.researchOnly.push(r);seen.add(id)
    }
   }
   return groups.sort((a,b)=>((Date.parse(a.tip)||Infinity)-(Date.parse(b.tip)||Infinity))||a.key.localeCompare(b.key))

@@ -16,6 +16,9 @@ on:
     # Independent completed-game grading at 6:23 AM Eastern (DST pair).
     - cron: "23 10 * * *"
     - cron: "23 11 * * *"
+    # Retry final ingestion at 10:53 AM Eastern if the early run missed finals.
+    - cron: "53 14 * * *"
+    - cron: "53 15 * * *"
     # Intraday and per-tip refreshes are dispatched by pregame-scheduler.yml.
   workflow_dispatch:
     inputs:

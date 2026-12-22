@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '35 17 * * *'
   pull_request:
-    paths: ['internal/v3/selection_gate_audit*', 'cmd/v3selectiongate/**', '.github/workflows/v3-selection-gate.yml']
+    paths: ['internal/v3/selection_gate_audit*', 'internal/v3/calibration_shadow.go', 'cmd/v3selectiongate/**', '.github/workflows/v3-selection-gate.yml']
 permissions:
   contents: read
 jobs:
