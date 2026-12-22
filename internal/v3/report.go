@@ -47,6 +47,8 @@ type PublicPick struct {
 type Report struct {
  LiveProps *[]PublicPick `json:"liveProps,omitempty"`
  LiveCombos *[]PublicPick `json:"liveCombos,omitempty"`
+ SavedProps []PublicPick `json:"savedProps,omitempty"`
+ SavedCombos []PublicPick `json:"savedCombos,omitempty"`
  LiveAt string `json:"liveAt,omitempty"`
  EnsembleScores []EnsembleScore `json:"ensembleScores,omitempty"`
  GameScriptComparison *WorkloadComparison `json:"gameScriptComparison,omitempty"`
@@ -128,7 +130,7 @@ func ReportFor(dir, date string) (Report, error) {
 		next.Archive = &archive
 		old = next
 	}
-	if p,c,at,ok:=livePublicRows(dir,date,time.Now().UTC());ok{old.LiveProps=&p;old.LiveCombos=&c;old.LiveAt=at}
+	if p,c,sp,sc,at,ok:=livePublicRowsWithSaved(dir,date,time.Now().UTC());ok{old.LiveProps=&p;old.LiveCombos=&c;old.SavedProps=sp;old.SavedCombos=sc;old.LiveAt=at}
  return old, nil
 }
 func reportRevision(dir, date, logName, settledName string) (Report, error) {

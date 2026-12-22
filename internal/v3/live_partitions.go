@@ -1,7 +1,7 @@
 package v3
 import("fmt";"os";"path/filepath";"encoding/json";"time";"sort")
 // MergeLiveGames replaces complete explicitly named game partitions only.
-// Untouched games are retained only if their original quote remains fresh.
+// Untouched pregame games retain their original capture for research only when expired.
 // No capture timestamp is rewritten and no historical ledger is touched.
 func MergeLiveGames(dir,date string,gameIDs []int,rows []Forecast,at time.Time)error{
  ids:=map[int]bool{};for _,id:=range gameIDs{if id<=0||ids[id]{return fmt.Errorf("invalid game scope")};ids[id]=true}
@@ -14,7 +14,7 @@ func MergeLiveGames(dir,date string,gameIDs []int,rows []Forecast,at time.Time)e
   stamp,e:=time.Parse(time.RFC3339Nano,old.At);if e!=nil||stamp.After(at){return fmt.Errorf("invalid or newer live slate")}
   for _,f:=range old.Rows{
    if ids[f.GameID]||f.Date!=date||!Valid(f){continue}
-   if liveQuoteFresh(f,at){rows=append(rows,f)}
+   tip,err:=time.Parse(time.RFC3339Nano,f.Tip);if err==nil&&at.Before(tip){rows=append(rows,f)}
   }
  }
  sort.Slice(rows,func(i,j int)bool{return key(rows[i])<key(rows[j])})

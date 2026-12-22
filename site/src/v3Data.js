@@ -15,6 +15,12 @@ export function v3ResearchRows(report,kind='props',date='ALL'){
  if(v3HasLiveRows(report,kind,date))return (kind==='combos'?report.liveCombos:report.liveProps).filter(r=>r?.entry?.date===date)
  return v3Rows(report,kind,'all',date)
 }
+// Saved same-day forecasts never participate in current qualification or results.
+export function v3SavedRows(report,kind='props',date='ALL'){
+ if(!v3HasLiveRows(report,kind,date))return []
+ const rows=kind==='combos'?report.savedCombos:report.savedProps
+ return (Array.isArray(rows)?rows:[]).filter(r=>r?.entry?.date===date)
+}
 export function v3Summary(rows=[]){const valid=rows.filter(r=>['WIN','LOSS'].includes(r.result)&&Number.isFinite(r.actual));const wins=valid.filter(r=>r.result==='WIN').length;return {wins,losses:valid.length-wins,n:valid.length,rate:valid.length?wins/valid.length:null,pending:rows.filter(r=>['PENDING','REVIEW'].includes(r.result)).length,pushes:rows.filter(r=>r.result==='PUSH').length}}
 export function v3Dates(report){return [...new Set([...(report?.props||[]).map(r=>r.entry?.date),...(report?.combos||[]).map(r=>r.entry?.date),...(report?.games||[]).map(r=>r.date),...(Array.isArray(report?.liveProps)||Array.isArray(report?.liveCombos)?[report.date]:[])].filter(Boolean))].sort().reverse()}
 export function filterV3Rows(rows,{stat='all',side='all',query='',outcome='all'}={}){const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);return rows.filter(r=>(stat==='all'||r.entry.stat===stat)&&(side==='all'||r.entry.side===side)&&(outcome==='all'||r.result===outcome)&&terms.every(term=>`${r.entry.player??''} ${r.entry.team??''} ${r.entry.stat??''} ${r.entry.matchup??''}`.toLowerCase().includes(term)))}
