@@ -6,7 +6,7 @@ export function slateStatus({live,main,research,saved=0}){
  if(!main)return {title:'Model running · no main plays qualified',description:'The model evaluated this slate. Explore clearly labeled leans and research while the main selection rules remain intact.'}
  return {title:'Current slate ready',description:'Main plays cleared the selection rules. Lower-confidence research remains separate.'}
 }
-export default function SlateStatus({live,main,leans,research,saved=0,capture,onLeans,onResearch}){
+export default function SlateStatus({live,main,leans,research,funnel,saved=0,capture,onLeans,onResearch}){
  const status=slateStatus({live,main,research,saved})
  return <section className="v3-slate-status" aria-label="Current forecast availability">
   <header><div><h3>{status.title}</h3><p>{status.description}</p></div>{live&&capture&&<small>{capture}</small>}</header>
@@ -15,5 +15,6 @@ export default function SlateStatus({live,main,leans,research,saved=0,capture,on
    <button type="button" onClick={onLeans}><small>Model leans</small><strong>{leans}</strong><span>Higher uncertainty ↗</span></button>
    <button type="button" onClick={onResearch}><small>Research pool</small><strong>{research}</strong><span>{saved?`+ ${saved} expired research ↗`:'All forecasts ↗'}</span></button>
   </div>
+  {live&&funnel?.total>0&&<details><summary>Why forecasts did not qualify</summary><p>{funnel.total} evaluated · {funnel.main} qualified · {funnel.price} price margin · {funnel.workload} workload risk · {funnel.evidence} evidence · {funnel.score} score · {funnel.check} review. Each forecast counted once.</p></details>}
  </section>
 }

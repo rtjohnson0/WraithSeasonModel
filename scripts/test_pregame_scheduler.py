@@ -46,5 +46,24 @@ class SchedulerTests(unittest.TestCase):
         self.now = datetime(2026, 12, 17, 1, 0, tzinfo=timezone.utc)
         self.assertTrue(decision("schedule", NEAR_TIP, self.board([60]), self.now)[0])
 
+    def test_actual_quote_age_not_deployment_timestamp(self):
+        board = self.board([180, 210], age=1)
+        def row(game, age, source_age=1):
+            return {"game_id": game, "quote_at": (self.now-timedelta(minutes=age)).isoformat(),
+                    "source_updated_at": (self.now-timedelta(minutes=source_age)).isoformat()}
+        live = {"date": board["date"], "rows": [row(0, 2), row(1, 16)]}
+        self.assertTrue(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+        live["rows"][1] = row(1, 2)
+        self.assertFalse(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+        live["rows"][1] = row(1, 2, 350)
+        self.assertTrue(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+        live["date"] = "2026-12-15"
+        self.assertTrue(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+
+    def test_freshness_respects_cutoff_and_off_hours(self):
+        self.assertFalse(decision("schedule", NEAR_TIP, self.board([11]), self.now, {})[0])
+        self.now = datetime(2026, 12, 16, 15, tzinfo=timezone.utc)
+        self.assertFalse(decision("schedule", NEAR_TIP, self.board([180]), self.now, {})[0])
+
 if __name__ == "__main__":
     unittest.main()
