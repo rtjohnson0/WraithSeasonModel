@@ -69,6 +69,8 @@ assert.equal(groups().length,3);assert.equal(document.querySelectorAll('.v3-pick
 assert(document.querySelector('.v3-live-strip').textContent.includes('1 main plays'));
 assert.equal(groups()[0].querySelectorAll('.v3-grid').length,2);
 assert(groups()[1].textContent.includes('Secondary matchup options'));
+assert(groups()[1].textContent.includes('Detailed joint-rotation evidence is unavailable for this capture'));
+assert(groups()[1].textContent.includes('Below main margin'));
 assert(groups()[2].textContent.includes('No qualifying main or secondary option'));
 select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);
 select('Minimum Wraith Score','55');click('Results & record');assert.equal(document.querySelectorAll('.result-card').length,2);

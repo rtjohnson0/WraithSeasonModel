@@ -18,6 +18,10 @@ export function DecisionRead({row,count=5}){
 }
 export function NextEvidence({row}){
  const n=row.next,p=row.entry;if(!n)return <section className="v3-next-evidence"><h4>Joint rotation & role evidence</h4><p className="v3-note">This earlier forecast predates the joint-rotation revision. Its saved analytics remain below; later lineups are not substituted into it.</p></section>
+ // Some slim/live captures can contain selection evidence without the full
+ // joint-rotation payload. Keep the pick and its saved guard visible, and do
+ // not fabricate missing rates or crash the entire matchup board.
+ if(!Array.isArray(n.rates)||!n.team||!n.role||!n.calibration||(n.team.available&&!Array.isArray(n.team.players))||((parts[p.stat]||[p.stat]).includes('rebounds')&&!n.reboundEnvironment))return <section className="v3-next-evidence"><h4>Joint rotation & role evidence</h4><p className="v3-note">Detailed joint-rotation evidence is unavailable for this capture. The saved forecast and selection guard remain visible.</p></section>
  const selected=parts[p.stat]||[p.stat],rates=n.rates.filter(r=>selected.includes(r.stat)),previous=p.side==='UNDER'?1-n.previousOver:n.previousOver,raw=p.side==='UNDER'?1-n.rawOver:n.rawOver,market=Number.isFinite(row.marketOver)?(p.side==='UNDER'?1-row.marketOver:row.marketOver):null
  return <section className="v3-next-evidence"><div className="v3-proof-kicker">FROZEN INPUTS · {n.policy}</div><h4>The data behind this pick</h4><V3QuoteAudit row={row}/>
  <div className="v3-evidence-tiles"><div><small>Prior V3 · same line</small><b>{pct(previous)}</b></div><div><small>{n.production?'Repaired V3':'Joint revision'}</small><b>{pct(p.prob)}</b></div><div><small>Net change</small><b>{signed(100*(p.prob-previous))} pp</b></div></div>
