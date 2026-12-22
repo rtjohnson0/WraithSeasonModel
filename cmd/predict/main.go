@@ -1012,7 +1012,7 @@ func main() {
 			if err != nil {
 				fatal(fmt.Errorf("V2 evidence: %w", err))
 			}
-			v2gates = rotationConfidence(history, *date)
+			v2gates = rotationConfidence(history, *date, time.Now().UTC())
 			rules.Gates = v2gates
 		}
 		var drops V2Drops
@@ -1020,6 +1020,7 @@ func main() {
 		captureSelection(rotationRecords, v2all, v2Plays, rules)
 		v2Overs = v2OversWatch(v2all, v2Plays, rules, 12)
 		v2Meta = v2Info(v2fix, *v2Weight, *hi, *comboBar, v2model, v2all, v2Plays, drops, v2gates)
+		v2Meta.Funnel = v2SelectionFunnel(v2all,v2Plays,rules)
 		v2Meta.Watch = len(v2Overs)
 		v2Meta.Keep, v2Meta.EdgeBar, v2Meta.MaxJuice = *v2Keep, rules.EdgeBar, *v2Juice
 		if rotations != nil {
