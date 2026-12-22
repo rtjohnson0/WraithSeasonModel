@@ -15,3 +15,14 @@ class CaptureTests(unittest.TestCase):
         self.assertIn("DEGRADED",inspect(board,live,start,now))
         board["games"]=[]
         self.assertIn("OK",inspect(board,{},start,now))
+
+    def test_writer_lock_shared_by_both_production_workflows(self):
+        from pathlib import Path
+        root=Path(__file__).resolve().parents[1]/".github/workflows"
+        groups=[]
+        for filename in ("daily.yml","game-market-refresh.yml"):
+            workflow=(root/filename).read_text()
+            groups.append(next(line.strip() for line in workflow.splitlines() if line.strip().startswith("group: wraithpicks-")))
+            self.assertIn("branches: [main]",workflow)
+        self.assertEqual(groups[0],groups[1])
+        self.assertIn("github.event.repository.default_branch",groups[0])

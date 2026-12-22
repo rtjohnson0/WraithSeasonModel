@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   # Adding this workflow to main performs an immediate targeted refresh.
   push:
+    branches: [main]
     paths:
       - '.github/workflows/game-market-refresh.yml'
       - 'cmd/pull/main.go'
@@ -16,7 +17,7 @@ permissions:
 
 # Do not deploy while the full Daily is updating the same dashboard.
 concurrency:
-  group: wraithpicks-${{ github.repository }}
+  group: wraithpicks-${{ github.repository }}${{ github.ref_name != github.event.repository.default_branch && format('-{0}', github.ref_name) || '' }}
   cancel-in-progress: false
 
 jobs:
