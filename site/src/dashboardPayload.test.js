@@ -7,7 +7,8 @@ test('public homepage and latest board do not carry old evidence or research log
  const v3={policy:'v3-opportunity-v1',date:'2026-12-20',props:[current,previous,older],combos:[],games:[],liveProps:[current],archive:{props:[older]}}
  const site={generatedAt:'now',v3,v2:{board:{date:'2026-12-20'}},playerResearch:{through:'2026-12-19',players:[{id:4,name:'Other',games:[{points:1}]}]}}
  const p=dashboardPayloads(site)
- assert.deepEqual(p['v3-board'].v3.props,[current])
+ assert.deepEqual(p['v3-board'].v3.props[0].entry,current.entry)
+ assert.equal(p['v3-board'].v3.props[0].analysis,undefined)
  assert.deepEqual(p['v3-board'].v3.liveProps,[current])
  assert.equal(p['v3-board'].v3.archive,undefined)
  assert.equal(p['v3-board'].v3HistoryDeferred,true)
@@ -52,4 +53,15 @@ test('record payload keeps exact grading, calibration, archives; player profile 
  assert.deepEqual(player.analysis.source.lineup,current.analysis.source.lineup)
  assert.equal(player.analysis.source.other,undefined)
  assert.ok(JSON.stringify(p['v3-record']).length<JSON.stringify(p['v3-history']).length)
+})
+
+test('board omits duplicated frozen research only when current live collections are authoritative',()=>{
+ const detail={...row('2026-12-20',1),analysis:{recent:Array(1000).fill({date:'2026-12-19',points:28})}}
+ const v3={date:detail.entry.date,props:[detail],combos:[detail],liveProps:[detail]}
+ const all=dashboardPayloads({v3}),board=all['v3-board'].v3
+ assert.equal(board.props[0].analysis,undefined)
+ assert.deepEqual(board.liveProps[0],detail)
+ assert.deepEqual(board.combos[0],detail)
+ assert.deepEqual(all['v3-history'].v3,v3)
+ assert.ok(JSON.stringify(board).length<JSON.stringify(v3).length*.8)
 })

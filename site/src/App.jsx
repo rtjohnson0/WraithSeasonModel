@@ -1,19 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, lazy, Suspense } from 'react'
 import StudioNavigation from './StudioNavigation.jsx'
 import SubscriberHome from './SubscriberHome.jsx'
-import Board from './Board.jsx'
-import Record from './PrimaryRecord.jsx'
-import Combos from './Combos.jsx'
-import V3 from './V3.jsx'
-import V3PlayerDirectory from './V3PlayerDirectory.jsx'
-import PrimaryGames from './PrimaryGames.jsx'
+
+
+
+
+
+
 import {primaryModel,resolvePage} from './primaryModel.js'
-import InGame from './InGame.jsx'
+
 import { newestLiveReport } from './inGameData.js'
-import About from './About.jsx'
+
 import ModelHealth from './ModelHealth.jsx'
 import {dashboardProfile} from './dashboardPayload.js'
 import {retryDashboardLoad} from './dashboardRetry.js'
+
+const Board = lazy(()=>import('./Board.jsx'))
+const Record = lazy(()=>import('./PrimaryRecord.jsx'))
+const Combos = lazy(()=>import('./Combos.jsx'))
+const V3 = lazy(()=>import('./V3.jsx'))
+const V3PlayerDirectory = lazy(()=>import('./V3PlayerDirectory.jsx'))
+const PrimaryGames = lazy(()=>import('./PrimaryGames.jsx'))
+const InGame = lazy(()=>import('./InGame.jsx'))
+const About = lazy(()=>import('./About.jsx'))
 
 const PRIVATE_BOARD = import.meta.env.VITE_PRIVATE_BOARD === 'true'
 const WHOP_URL = 'https://whop.com/wraithsznbets'
@@ -161,6 +170,7 @@ export default function App() {
         {!site && !error && <div className="board-loading" role="status"><p>Loading today’s board…</p><div /><div /><div /></div>}
         {site && !site.sample && ['board','combos','games','v3','v3-record'].includes(page) && <ModelHealth health={site.modelHealth}/>}
         {site && !primary && ['board','combos','record','games'].includes(page) && <p className="notice" role="status">The V2 board is not available yet. The retired V1 board is not shown as V2.</p>}
+        <Suspense fallback={<div className="board-loading" role="status"><p>Opening dashboard…</p><div/><div/><div/></div>}>
         {site && page === 'home' && <SubscriberHome site={site}/>}
         {primary && page === 'board' && <Board site={primary} />}
         {primary && page === 'combos' && <Combos site={primary} />}
@@ -170,6 +180,7 @@ export default function App() {
         {site && page === 'players' && <V3PlayerDirectory site={site}/>}
         {site && page === 'ingame' && <InGame site={PRIVATE_BOARD ? site : {...site, halftime:newestLiveReport(site.halftime, liveFeed)}} />}
         {site && page === 'about' && <About site={primary || site} />}
+        </Suspense>
       </main>
 
       <footer className="foot">

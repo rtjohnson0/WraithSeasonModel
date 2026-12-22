@@ -14,7 +14,11 @@ function boardReport(r){
   if(!r)return r
   const {archive,...current}=r
   const date=allDates(r).at(-1)||r.date
-  return {...current,props:rows(r,'props').filter(x=>dateOf(x)===date),combos:rows(r,'combos').filter(x=>dateOf(x)===date),games:rows(r,'games').filter(x=>x.date===date)}
+  // The live capture is authoritative for the slate; keep frozen duplicate
+  // identities/outcomes for counters, without serializing the same research twice.
+  // If no live collection exists, preserve full frozen details for continuity.
+  const latest=(kind,live)=>rows(r,kind).filter(x=>dateOf(x)===date).map(x=>Array.isArray(r[live])&&date===r.date?compactRecordRow(x):x)
+  return {...current,props:latest('props','liveProps'),combos:latest('combos','liveCombos'),games:rows(r,'games').filter(x=>x.date===date)}
 }
 function homePayload(site,base){
   const r=site.v3,feed=site.playerResearch
