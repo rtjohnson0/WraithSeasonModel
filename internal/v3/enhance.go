@@ -30,6 +30,7 @@ func (e *Engine) Enhance(rows []Forecast, records []replay.Record, at time.Time)
 	missCache := map[[2]int]MissEnvironment{}
  scriptProfiles:=map[int]RotationProfile{}
  scriptProfileKnown:=map[int]bool{}
+
 	// A slate has many players sharing the same historical evidence cohort.
 	// Cache only historical aggregates, not the row's probability/odds decision.
 	selectionCache := map[[5]string]selectionHistory{}
@@ -185,6 +186,7 @@ rowLoop:
 		f.Next = n
 		prepareVolatility(f,p,e.Earlier[f.PlayerID],r.Row.G.TeamID,at)
         prepareContextScript(f,p,e.GameScripts,at)
+        n.ResidualContext=e.ResidualFit.evidence(f,p)
         p=applyContext(f,p,e.ContextGates)
         f.Distributions = copyPredictions(original.Distributions)
 		f.Distributions["full"] = p
