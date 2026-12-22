@@ -141,3 +141,10 @@ test('selection funnel explains every row and sparse games retain research conte
  assert.equal(g.researchOnly.length,2);assert.equal(g.secondary.length+g.rows.length+g.watchlist.length,0)
  assert.ok(g.researchOnly.every(r=>r.entry.tier!=='CHECK'))
 })
+test('related alternative remains in research and leans but never qualifies as another main',async()=>{
+ const {v3BoardRows}=await import('./v3Data.js')
+ const date='2026-12-22',r={entry:{date,tier:'LEAN',prob:.65},variants:{minutes:.65,context:.65,opportunity:.65,full:.65},next:{selectionEvidence:{overlap:{primaryStat:'pra'}}}}
+ const report={date,liveProps:[r]}
+ assert.deepEqual(v3BoardRows(report,'props','main',date),[])
+ assert.deepEqual(v3BoardRows(report,'props','leans',date),[r])
+})

@@ -328,7 +328,7 @@ func ModelScore(f Forecast) float64 {
 	return clamp(100*(f.Prob-.5*(hi-lo)), 0, 100)
 }
 
-// Rank uses score eligibility without a per-game, per-player or combo quota.
+// Rank first qualifies independently, then separates overlapping same-player markets.
 // Existing frozen records are never passed back through this classification.
 func Rank(rows []Forecast) {
 	sort.SliceStable(rows, func(i, j int) bool {
@@ -356,6 +356,7 @@ func Rank(rows []Forecast) {
 			r.Tier = "PAPER"
 		}
 	}
+ diversifyMain(rows)
 }
 
 func forecastRotationEvidence(r *rotation.Context) *rotation.Context {
