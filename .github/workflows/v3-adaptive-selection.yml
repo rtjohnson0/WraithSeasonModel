@@ -1,0 +1,27 @@
+name: V3 adaptive-selection
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 18 * * *'
+  pull_request:
+    paths: ['internal/v3/adaptive_selection*', 'cmd/v3adaptiveselection/**', '.github/workflows/v3-adaptive-selection.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestAdaptiveSelection
+      - run: go run ./cmd/v3adaptiveselection
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-adaptive-selection
+          path: run_evidence/adaptive-selection/report.json
+          if-no-files-found: error

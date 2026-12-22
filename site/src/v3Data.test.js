@@ -82,3 +82,14 @@ test('live matchup coverage provides distinct-player secondary ideas without cha
  assert.equal(v3CoverageGroups({...report,liveProps:[]},'props',date,[]).flatMap(g=>g.secondary).length,0)
  assert.equal(v3CoverageGroups({...report,liveProps:undefined},'props',date,[main]).length,1)
 })
+
+test('adaptive prior evidence prioritizes qualifying secondary options but never overrides price or main filters',async()=>{
+ const {v3CoverageGroups,v3BoardRows}=await import('./v3Data.js')
+ const date='2026-12-22',tip='2026-12-23T00:00:00Z'
+ const row=(id,prob,qualified,edge=.01)=>({entry:{date,tip,game_id:1,player_id:id,player:'Player '+id,tier:'LEAN',stat:'points',prob,odds:-110},variants:{minutes:prob,context:prob,opportunity:prob,full:prob},next:{selectionEvidence:{edge,mainBlocked:true,adaptive:{qualified}}}})
+ const a=row(1,.65,false),b=row(2,.56,true),c=row(3,.64,false),bad=row(4,.7,true,-.02)
+ const report={date,liveProps:[a,b,c,bad]}
+ const groups=v3CoverageGroups(report,'props',date,v3BoardRows(report,'props','main',date),'confidence')
+ assert.deepEqual(groups[0].secondary.map(r=>r.entry.player_id),[2,1])
+ assert.equal(groups[0].rows.length,0)
+})
