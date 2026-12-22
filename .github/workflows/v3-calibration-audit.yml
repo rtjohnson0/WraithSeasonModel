@@ -1,0 +1,29 @@
+name: V3 incumbent calibration audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 17 * * *'
+  pull_request:
+    paths: ['internal/v3/prop_calibration*', 'cmd/v3calibrationaudit/**', '.github/workflows/v3-calibration-audit.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore full historical ledgers
+        run: python3 scripts/ledger_storage.py hydrate
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./internal/v3 -run TestCalibrationPromotion
+      - run: go run ./cmd/v3calibrationaudit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-calibration-audit
+          path: run_evidence/v3-calibration-audit/report.json
+          retention-days: 30
+          if-no-files-found: error
