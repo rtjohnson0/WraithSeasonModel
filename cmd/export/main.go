@@ -213,7 +213,7 @@ func main() {
   // The same authenticated payload serves private deployments. Keep headroom
   // under the existing 25 MiB gateway limit; never block a valid forecast export.
   site.PlayerResearch = research
-  if compact, e := json.MarshalIndent(site, "", "  "); e != nil || len(compact) > 24*1024*1024 {
+  if compact, e := json.Marshal(site); e != nil || len(compact) > 24*1024*1024 {
    site.PlayerResearch = nil
    fmt.Println("Player research omitted to preserve board publication size.")
   }
@@ -224,7 +224,9 @@ func main() {
 	if err := os.MkdirAll(filepath.Dir(*out), 0o755); err != nil {
 		fatal(err)
 	}
-	b, err := json.MarshalIndent(site, "", "  ")
+	// Machine-consumed data: do not inflate historical research with indentation.
+	// Compact JSON also reduces transfer and browser parsing costs.
+	b, err := json.Marshal(site)
 	if err != nil {
 		fatal(err)
 	}
