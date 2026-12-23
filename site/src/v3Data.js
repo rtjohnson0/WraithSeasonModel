@@ -147,3 +147,15 @@ export function v3GameGroups(rows,games=[]){return groupV3Rows(rows,games).map(g
   }
   return groups.sort((a,b)=>((Date.parse(a.tip)||Infinity)-(Date.parse(b.tip)||Infinity))||a.key.localeCompare(b.key))
  }
+
+
+// Saved quotes join their actual matchup for navigation, never its qualifying rows.
+export function v3MergeSavedGroups(groups,saved,games=[]){
+ const byKey=new Map(groups.map(g=>[g.key,{...g,saved:[]}]))
+ for(const g of v3GameGroups(saved,games)){
+  const existing=byKey.get(g.key)
+  if(existing)existing.saved=g.rows
+  else byKey.set(g.key,{...g,rows:[],saved:g.rows})
+ }
+ return [...byKey.values()].sort((a,b)=>b.date.localeCompare(a.date)||((Date.parse(a.tip)||Infinity)-(Date.parse(b.tip)||Infinity))||a.key.localeCompare(b.key))
+}

@@ -1,1 +1,4 @@
 .v3-matchup-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 24px}.v3-matchup-actions .record-more{min-height:44px;max-width:100%;white-space:normal;margin:0;flex:0 1 auto}.v3-matchup-actions button:focus-visible{outline:2px solid #84e8c4;outline-offset:3px}@media(max-width:600px){.v3-matchup-actions{flex-direction:column}.v3-matchup-actions .record-more{width:100%}}
+
+.v3-compact-pick.is-expanded>.v3-compact-toggle{order:0;border-top:0;border-bottom:1px solid #483853}.v3-compact-pick .v3-analysis>summary{min-height:44px}.v3-game-group .v3-panel{min-width:0}.v3-game-group{scroll-margin-top:80px}
+@media(max-width:650px){.v3-game-group .v3-group-heading{align-items:flex-start;flex-wrap:wrap;gap:6px}.v3-game-group .v3-group-heading>div{flex-wrap:wrap;gap:6px}.v3-game-group .v3-group-heading small{font-size:11px;text-align:left}.v3-compact-toggle{font-size:14px}.v3-card-bar .v3-tier.research{white-space:normal;text-align:right}}

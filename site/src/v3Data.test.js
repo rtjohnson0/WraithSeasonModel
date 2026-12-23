@@ -148,3 +148,15 @@ test('related alternative remains in research and leans but never qualifies as a
  assert.deepEqual(v3BoardRows(report,'props','main',date),[])
  assert.deepEqual(v3BoardRows(report,'props','leans',date),[r])
 })
+
+
+test('saved forecasts share matchup navigation without becoming qualifying plays',async()=>{
+ const {v3GameGroups,v3MergeSavedGroups}=await import('./v3Data.js')
+ const date='2026-12-22',games=[{id:1,home:'BOS',away:'NYK'},{id:2,home:'LAL',away:'DEN'}]
+ const forecast=(id,game,hour)=>({entry:{date,game_id:game,player_id:id,player:'Player '+id,stat:'points',tip:date+'T'+hour+':00:00Z',prob:.60,side:'OVER',tier:'PAPER'}})
+ const main=forecast(1,1,'20'),saved=[forecast(2,1,'20'),forecast(3,2,'21')]
+ const original=v3GameGroups([main],games),groups=v3MergeSavedGroups(original,saved,games)
+ assert.deepEqual(groups.map(g=>[g.matchup,g.rows.length,g.saved.length]),[['NYK @ BOS',1,1],['DEN @ LAL',0,1]])
+ assert.equal(original[0].saved,undefined)
+ assert.equal(groups[0].rows[0],main)
+})
