@@ -42,8 +42,8 @@ assert(groups()[0].querySelector('.v3-pick').textContent.includes('Player 199'))
 click('Show 6 more for NYK @ BOS (196 remaining)');assert.deepEqual(counts(),[10,4]);click('Show 6 more for LAL @ DEN (196 remaining)');assert.deepEqual(counts(),[10,10]);
 const collapse=groups()[0].querySelectorAll('.v3-matchup-actions button')[1];assert.equal(collapse.textContent,'Collapse matchup');act(()=>collapse.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.deepEqual(counts(),[4,10]);
 select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);select('Minimum Wraith Score','55');assert.deepEqual(counts(),[4,4]);
-click('Research pool');assert.equal(document.querySelectorAll('.v3-pick').length,6);assert(document.querySelector('.v3-section-heading h2').textContent.includes('400'));
-click('Show 6 more forecasts (394 remaining)');assert.equal(document.querySelectorAll('.v3-pick').length,12);
+click('Research pool');assert.deepEqual(counts(),[4,4]);assert(document.querySelector('.v3-section-heading h2').textContent.includes('400'));
+click('Show 6 more for NYK @ BOS (196 remaining)');assert.deepEqual(counts(),[10,4]);
 const archived=structuredClone(source);archived.v3.archive=structuredClone(source.v3);archived.v3.props=shortlist.v3.props.slice(0,20);archived.v3.props[0].entry.date='2026-12-15';archived.v3.archive.props[0].actualMinutes=0;
 act(()=>root.render(React.createElement(V3,{site:archived,initialView:'record',key:'record-route'})));
 assert.equal(document.querySelectorAll('.v3-pick').length,0);assert.equal(document.querySelectorAll('.result-card').length,2);click('Current V3 revision');assert.equal(document.querySelectorAll('.result-card').length,1);click('Earlier V3 record');assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');assert(document.querySelector('.result-card').textContent.includes('Minutes played0'));
@@ -86,6 +86,12 @@ assert(document.querySelector('.v3-slate-status').textContent.includes('Quotes e
 assert.equal(document.querySelectorAll('.v3-pick').length,0);
 assert.equal(document.querySelectorAll('[aria-label="Expired quote research"] .compact-forecast').length,4);
 assert(document.querySelector('[aria-label="Expired quote research"]').textContent.includes('Not current plays'));
+assert.equal(groups().length,3);
+const expiredToggle=document.querySelector('[aria-label="Expired quote research"] .v3-compact-toggle');
+act(()=>expiredToggle.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
+assert(document.querySelector('[aria-label="Expired quote research"] .v3-analysis').open);
+assert(document.querySelector('[aria-label="Expired quote research"] .v3-tier').textContent.includes('Expired quote research'));
+
 Date.now=realNow;
 window.matchMedia=()=>({matches:true});
 // The archive tests above mutate a shared shortlist row's date. Isolate this slate.
@@ -94,6 +100,12 @@ act(()=>root.render(React.createElement(V3,{site:mobileSlate,key:'mobile-board'}
 assert.equal(document.querySelectorAll('.compact-forecast').length,8);
 const matchup=document.querySelector('select[aria-label="Matchup filter"]');assert.equal(matchup.options.length,3);
 select('Matchup filter',matchup.options[2].value);assert.equal(groups().length,1);assert.equal(document.querySelectorAll('.compact-forecast').length,4);
-const toggle=()=>document.querySelector('.v3-compact-toggle');act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.v3-pick').length,1);act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.compact-forecast').length,4);
+const toggle=()=>document.querySelector('.v3-compact-toggle');act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.v3-pick').length,1);assert(document.querySelector('.v3-analysis').open);assert(document.querySelector('.v3-prop-analysis'));act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.compact-forecast').length,4);
 select('Matchup filter','all');assert.equal(groups().length,2);
+click('Research pool');assert.equal(groups().length,2);assert.equal(document.querySelectorAll('.compact-forecast').length,8);
+click('Show 6 more for NYK @ BOS (196 remaining)');
+assert.deepEqual(groups().map(g=>g.querySelectorAll('.compact-forecast').length),[10,4]);
+click('Results & record');assert.equal(groups().length,2);assert.deepEqual(groups().map(g=>g.querySelectorAll('.result-card').length),[6,6]);
+
 act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI passed: 400 qualifying rows, four initially per matchup, independent expansion, frozen records, actuals/minutes, latest completed defaults, combos, game markets, filters, Last 10 and direct record mode.');
+
