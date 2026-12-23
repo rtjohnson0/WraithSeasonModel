@@ -47,6 +47,7 @@ timed_stage python3 scripts/calibrate_games.py --force --season "$((SEASON-1))"
 echo "== snapshot lines and injuries =="
 # Required current roster: never generate fresh picks from cached trade membership.
 timed_stage go run ./cmd/pull players
+timed_stage python3 scripts/active_roster_cache.py record
 timed_stage go run ./cmd/pull snapshot
 if python3 scripts/verify_pregame_injuries.py --empty-slate; then
   echo "No scheduled NBA games; original board preserved."

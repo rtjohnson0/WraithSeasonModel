@@ -17,9 +17,13 @@ func main() {
 	dir := flag.String("data", "data", "data directory")
 	date := flag.String("date", "", "slate date, Eastern")
 	settle := flag.Bool("settle", false, "grade existing forecasts only; never capture historical forecasts")
+	quick := flag.Bool("quick", false, "settle only: skip duplicate diagnostics and full report assembly before pregame capture")
 	review := flag.Bool("review", false, "read-only loss diagnostics and walk-forward game score review; never capture or settle")
 	output := flag.String("out", "", "optional read-only review JSON output path")
 	flag.Parse()
+	if *quick && (!*settle || *review) {
+		fail(fmt.Errorf("-quick requires -settle without -review"))
+	}
 	now := time.Now()
 	loc, _ := time.LoadLocation("America/New_York")
 	if *date == "" {
@@ -72,6 +76,10 @@ func main() {
 	}
 	if e := gameboard.SettlePolicy(*dir, v3.GamePolicy); e != nil {
 		fail(e)
+	}
+	if *quick {
+		fmt.Println("V3 frozen results settled; diagnostics and full report deferred to final capture")
+		return
 	}
 	if !*settle {
 		if e := v3.CaptureGames(*dir, *date, time.Now); e != nil {
