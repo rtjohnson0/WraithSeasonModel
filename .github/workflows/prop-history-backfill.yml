@@ -63,6 +63,7 @@ jobs:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
           WRAITH_PROP_BACKFILL_MINUTES: ${{ vars.WRAITH_PROP_BACKFILL_MINUTES || '15' }}
         run: |
+          python3 scripts/provider_background_window.py --minutes 35 || exit 0
           test -n "$BALLDONTLIE_API_KEY" || { echo "BALLDONTLIE_API_KEY missing"; exit 1; }
           if ! [[ "$WRAITH_PROP_BACKFILL_MINUTES" =~ ^[0-9]+$ ]] || [ "$WRAITH_PROP_BACKFILL_MINUTES" -lt 1 ] || [ "$WRAITH_PROP_BACKFILL_MINUTES" -gt 24 ]; then
             echo "WRAITH_PROP_BACKFILL_MINUTES must be an integer from 1 to 24"; exit 1

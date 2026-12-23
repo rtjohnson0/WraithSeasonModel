@@ -44,6 +44,23 @@ class FastPregamePathTests(unittest.TestCase):
                         script.index("go run ./cmd/games\n"))
         self.assertIn("set -euo pipefail", script)
 
+    def test_verified_roster_cache_and_quick_settlement(self):
+        script = (ROOT / "scripts/fast_pregame.sh").read_text()
+        self.assertIn("go run ./cmd/v3 -settle -quick", script)
+        self.assertLess(script.index("active_roster_cache.py reuse"),
+                        script.index("go run ./cmd/pull players"))
+        self.assertLess(script.index("go run ./cmd/pull players"),
+                        script.index("active_roster_cache.py record"))
+        self.assertLess(script.index("active_roster_cache.py record"),
+                        script.index("go run ./cmd/pull snapshot"))
+        self.assertNotIn("go run ./cmd/pull players ||", script)
+        workflow = (ROOT / ".github/workflows/daily.yml").read_text()
+        self.assertEqual(workflow.count("path: data/roster_cache.json"), 2)
+        # Do not invalidate the version of the much larger season input cache.
+        self.assertEqual(workflow.count("data/players_active.jsonl"), 2)
+        self.assertIn('active-roster-v1-', workflow)
+        self.assertIn("mode != 'fast' && steps.mode.outputs.mode != 'pretip'", workflow)
+
     def test_manual_fast_and_scheduled_pretip_share_fast_route(self):
         workflow = (ROOT / ".github/workflows/daily.yml").read_text(encoding="utf-8")
         self.assertIn("default: fast", workflow)

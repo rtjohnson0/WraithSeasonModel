@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPaginationProgressCountsReceivedRows(t *testing.T) {
@@ -37,5 +38,22 @@ func TestPaginationProgressCountsReceivedRows(t *testing.T) {
 	}
 	if strings.Contains(logs, "private-test-key") || strings.Contains(logs, "private-query") {
 		t.Fatal("progress exposed credentials or query values")
+	}
+}
+
+func TestRetryAfterHonorsProviderWait(t *testing.T) {
+	now := time.Date(2026, 12, 23, 19, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		header string
+		want   time.Duration
+	}{
+		{"60", 60 * time.Second}, {"180", 180 * time.Second},
+		{now.Add(75 * time.Second).Format(http.TimeFormat), 75 * time.Second},
+		{"garbage", 2 * time.Second}, {"0", 2 * time.Second},
+		{now.Add(-time.Minute).Format(http.TimeFormat), 2 * time.Second},
+	} {
+		if got := retryDelay(tc.header, now, 2*time.Second); got != tc.want {
+			t.Errorf("Retry-After %q = %s; want %s", tc.header, got, tc.want)
+		}
 	}
 }

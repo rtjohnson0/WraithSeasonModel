@@ -127,8 +127,9 @@ jobs:
             go-build-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Check source and merge regression tests
-        # Fast mode uses already-reviewed main and runs only the live data path.
-        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'fast'
+        # Fast and pretip run the same already-reviewed source. Validate the
+        # merged code before export (below), not twice before requesting live prices.
+        if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode != 'fast' && steps.mode.outputs.mode != 'pretip'
         run: |
           go test ./...
           python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -150,6 +151,17 @@ jobs:
             data/opening_games_*.jsonl
           key: inputs-v2-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: inputs-v2-${{ github.ref_name }}-
+
+      # Separate tiny cache deliberately preserves the existing large inputs
+      # cache version. The embedded timestamp/hash, not cache restore time,
+      # determines whether the complete directory is reusable.
+      - name: Restore verified active roster cache
+        if: steps.mode.outputs.active == 'true' && contains(fromJSON('["fast","pretip","daily"]'), steps.mode.outputs.mode)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/roster_cache.json
+          key: active-roster-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: active-roster-v1-${{ github.ref_name }}-
 
       # Separate, resumable historical sportsbook openings; never restores an
       # old model or calibration. Raw opening prices stay in ignored caches.
@@ -390,6 +402,13 @@ jobs:
             data/opening_odds_*.jsonl
             data/opening_games_*.jsonl
           key: inputs-v2-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save verified active roster cache
+        if: always() && steps.mode.outputs.active == 'true' && contains(fromJSON('["fast","pretip","daily"]'), steps.mode.outputs.mode)
+        uses: actions/cache/save@v4
+        with:
+          path: data/roster_cache.json
+          key: active-roster-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Synchronize state with latest branch
         if: steps.mode.outputs.active == 'true'

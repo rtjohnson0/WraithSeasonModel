@@ -33,7 +33,9 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
-        run: go run ./cmd/minutescontext -days 120 -maxgames 35
+        run: |
+          python3 scripts/provider_background_window.py --minutes 30 || exit 0
+          go run ./cmd/minutescontext -days 120 -maxgames 35
       - uses: actions/cache/save@v4
         if: always() && github.event_name != 'pull_request'
         with:
