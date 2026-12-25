@@ -22,6 +22,7 @@ import (
 	"propsmodel/internal/pipeline"
 	"propsmodel/internal/quarter"
 	"propsmodel/internal/runlog"
+	"propsmodel/internal/v3"
 )
 
 func main() {
@@ -73,7 +74,7 @@ func main() {
 			*date = latestDate(entries)
 		}
 	}
-	form, abbr, v3Form := loadForm(*dir)
+	form, abbr, v3Form, opponentForm := loadFormWithOpponentHistory(*dir)
 	res := newMatchupResolver(*dir, abbr)
 	fixed := res.fill(entries)
 	for i := range settled {
@@ -186,7 +187,7 @@ func main() {
 		site.V2 = nil
 	}
 	enrichMatchups(&site, *dir)
-	if err := attachV3(&site, *dir, *date, v3Form); err != nil {
+	if err := attachV3(&site, *dir, *date, v3Form, opponentForm); err != nil {
 		fmt.Println("V3 record export unavailable; primary V2 retained:", err)
 	}
 	// Source-only deployments must not replace a published slate with missing state.
@@ -207,17 +208,17 @@ func main() {
 		}
 	}
 	site.ModelHealth = modelHealth(*dir, time.Now(), &site)
- if research, e := loadPlayerResearch(*dir, *date); e != nil {
-  fmt.Println("Player research cache unavailable:", e)
- } else {
-  // The same authenticated payload serves private deployments. Keep headroom
-  // under the existing 25 MiB gateway limit; never block a valid forecast export.
-  site.PlayerResearch = research
-  if compact, e := json.Marshal(site); e != nil || len(compact) > 24*1024*1024 {
-   site.PlayerResearch = nil
-   fmt.Println("Player research omitted to preserve board publication size.")
-  }
- }
+	if research, e := loadPlayerResearch(*dir, *date); e != nil {
+		fmt.Println("Player research cache unavailable:", e)
+	} else {
+		// The same authenticated payload serves private deployments. Keep headroom
+		// under the existing 25 MiB gateway limit; never block a valid forecast export.
+		site.PlayerResearch = research
+		if compact, e := json.Marshal(site); e != nil || len(compact) > 24*1024*1024 {
+			site.PlayerResearch = nil
+			fmt.Println("Player research omitted to preserve board publication size.")
+		}
+	}
 	if err := attachResultMinutes(&site, *dir); err != nil {
 		fmt.Println("Verified result minutes unavailable:", err)
 	}
@@ -245,10 +246,17 @@ func fatal(err error) {
 // loadForm reads the stats history so each play can show the player's last five games. If the
 // stats are not there the board still exports, just without the form charts.
 func loadForm(dir string) (Form, map[int]string, Form) {
+	a, b, c, _ := loadFormWithOpponentHistory(dir)
+	return a, b, c
+}
+
+type OpponentForm func(pid int, stat, date string, gameID int, opponent string) *v3.OpponentHistory
+
+func loadFormWithOpponentHistory(dir string) (Form, map[int]string, Form, OpponentForm) {
 	d, err := pipeline.Load(dir, false)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "note: no stats history, so the form charts are left out:", err)
-		return nil, nil, nil
+		return nil, nil, nil, nil
 	}
 	ix := d.Builder.Index()
 	abbr := map[int]string{}
@@ -298,5 +306,23 @@ func loadForm(dir string) (Form, map[int]string, Form) {
 			return out, avg, n
 		}
 	}
-	return makeForm(false), abbr, makeForm(true)
+	ids := map[string]int{}
+	for id, name := range abbr {
+		ids[name] = id
+	}
+	type historyKey struct {
+		pid, gameID          int
+		stat, date, opponent string
+	}
+	cache := map[historyKey]*v3.OpponentHistory{}
+	opponentForm := func(pid int, stat, date string, gameID int, opponent string) *v3.OpponentHistory {
+		k := historyKey{pid, gameID, stat, date, opponent}
+		if h, ok := cache[k]; ok {
+			return h
+		}
+		h := v3.OpponentHistoryFor(ix.History(pid), pid, ids[opponent], opponent, data.Stat(stat), date, gameID, time.Time{})
+		cache[k] = h
+		return h
+	}
+	return makeForm(false), abbr, makeForm(true), opponentForm
 }

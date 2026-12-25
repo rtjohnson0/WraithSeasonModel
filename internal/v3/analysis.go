@@ -31,12 +31,13 @@ type LineupDetails struct {
 	AllocationApplied    bool                   `json:"allocationApplied"`
 }
 type SourceDetails struct {
- Strength *TeamStrengthContext `json:"strength,omitempty"`
-	CapturedAt string            `json:"capturedAt"`
-	Recent     []RecentGame      `json:"recent,omitempty"`
-	Matchup    *matchupctx.Prop  `json:"matchup,omitempty"`
-	Lineup     *LineupDetails    `json:"lineup,omitempty"`
-	ModelNotes map[string]string `json:"modelNotes,omitempty"`
+	Strength        *TeamStrengthContext `json:"strength,omitempty"`
+	CapturedAt      string               `json:"capturedAt"`
+	OpponentHistory *OpponentHistory     `json:"opponentHistory,omitempty"`
+	Recent          []RecentGame         `json:"recent,omitempty"`
+	Matchup         *matchupctx.Prop     `json:"matchup,omitempty"`
+	Lineup          *LineupDetails       `json:"lineup,omitempty"`
+	ModelNotes      map[string]string    `json:"modelNotes,omitempty"`
 }
 type MinuteScenario struct {
 	Name        string  `json:"name"`
@@ -51,6 +52,7 @@ type Component struct {
 	V2PerMinute float64 `json:"v2PerMinute"`
 }
 type CardAnalysis struct {
+	OpponentHistory  *OpponentHistory `json:"opponentHistory,omitempty"`
 	Recent           []RecentGame     `json:"recent,omitempty"`
 	HistoryFrozen    bool             `json:"historyFrozen"`
 	Source           *SourceDetails   `json:"source,omitempty"`
@@ -77,8 +79,10 @@ func statMean(p predictor.Pred, s data.Stat) float64 {
 }
 func (e *Engine) sourceDetails(r replay.Record, at time.Time) *SourceDetails {
 	out := detailsFromRecord(r, e.m, at.UTC().Format(time.RFC3339Nano))
-	if v,ok:=teamStrengthContext(e.StrengthGames,r.Row.G.HomeTeamID,r.Row.G.VisitorTeamID,r.Date,at);ok{out.Strength=&v}
- rows := e.Earlier[r.Row.G.PlayerID]
+	if v, ok := teamStrengthContext(e.StrengthGames, r.Row.G.HomeTeamID, r.Row.G.VisitorTeamID, r.Date, at); ok {
+		out.Strength = &v
+	}
+	rows := e.Earlier[r.Row.G.PlayerID]
 	var hist []data.PlayerGame
 	seen := map[int]bool{}
 	for i := len(rows) - 1; i >= 0; i-- {
@@ -109,6 +113,7 @@ func (e *Engine) sourceDetails(r replay.Record, at time.Time) *SourceDetails {
 	if opp == r.Row.G.TeamID {
 		opp = r.Row.G.VisitorTeamID
 	}
+	out.OpponentHistory = OpponentHistoryFor(rows, r.Row.G.PlayerID, opp, e.Names[opp], r.Stat, r.Date, r.Row.G.GameID, at)
 	if e.Matchups != nil {
 		out.Matchup = e.Matchups.ForPlayer(r.Row.G.PlayerID, e.Names[opp])
 	}
@@ -139,6 +144,14 @@ func AnalysisFor(f Forecast) *CardAnalysis {
 				}
 			}
 			a.HistoryFrozen = len(a.Recent) > 0
+			if h := s.OpponentHistory; h != nil && h.Frozen {
+				a.OpponentHistory = &OpponentHistory{Opponent: h.Opponent, Games: []RecentGame{}, Frozen: true}
+				for _, g := range h.Games {
+					if g.Date < f.Date && g.GameID != f.GameID && finite(g.Value) && g.Value >= 0 && finite(g.Minutes) && g.Minutes > 0 {
+						a.OpponentHistory.Games = append(a.OpponentHistory.Games, g)
+					}
+				}
+			}
 		} else {
 			a.Source = nil
 		}

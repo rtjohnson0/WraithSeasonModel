@@ -18,15 +18,24 @@ function tab(label){const b=[...document.querySelectorAll('.v3-tabs button')].fi
 function select(label,value){const el=document.querySelector(`select[aria-label="${label}"]`);assert(el,label);act(()=>{el.value=value;el.dispatchEvent(new window.Event('change',{bubbles:true}));});}
 
 source.v3.props[0].actualMinutes=35;
+source.v3.props[0].analysis.opponentHistory={opponent:'BOS',frozen:true,games:[{date:'2025-11-01',gameId:100,opp:'BOS',value:25,minutes:32,home:false,prior:true},{date:'2026-11-01',gameId:101,opp:'BOS',value:19,minutes:29,home:true}]};
+source.v3.props[1].analysis.opponentHistory={opponent:'BOS',frozen:true,games:[]};
 act(()=>root.render(React.createElement(V3,{site:source})));
 assert.equal(document.querySelectorAll('.v3-tabs button').length,6);
 assert.equal(document.querySelectorAll('.v3-pick').length,1);
 assert(document.querySelector('a[href="#/v3-record"]'));
-assert(document.querySelector('.v3-wraith-score').textContent.includes('Wraith Model Score'));
-assert.equal(document.querySelector('.v3-pick details').open,false);
+assert(document.querySelector('.v3-board-score').textContent.includes('Wraith Score'));
+assert.equal(document.querySelector('.v3-pick .playbtn').getAttribute('aria-expanded'),'false');assert(!document.querySelector('.v3-prop-analysis'));
 assert.equal(document.querySelectorAll('.form-result').length,5);click('Last 10');assert.equal(document.querySelectorAll('.form-result').length,10);
+const expand=card=>act(()=>card.querySelector('.playbtn').dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
+expand(document.querySelector('.v3-pick'));
 assert(document.querySelector('.v3-prop-analysis').textContent.includes('Minutes → this exact line'));
-click('Riskier leans');assert.equal(document.querySelectorAll('.v3-pick').length,1);click('Main plays');
+assert(document.querySelector('.v3-opponent-history').textContent.includes('Last 5 vs BOS'));
+assert(document.querySelector('.v3-opponent-history').textContent.includes('2 games available'));
+assert.equal(document.querySelectorAll('.v3-h2h-table tbody tr').length,2);
+assert(document.querySelector('.v3-opponent-history').textContent.includes('1/2 hits'));
+expand(document.querySelector('.v3-pick'));assert(!document.querySelector('.v3-prop-analysis'));
+click('Riskier leans');assert.equal(document.querySelectorAll('.v3-pick').length,1);expand(document.querySelector('.v3-pick'));assert(document.querySelector('.v3-opponent-history').textContent.includes('No verified previous games'));click('Main plays');
 click('Results & record');assert.equal(document.querySelectorAll('.result-card').length,2);assert.equal(document.querySelectorAll('.v3-pick').length,0);
 assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');assert(document.querySelector('.result-card .result-values').textContent.includes('Minutes played35'));
 assert(document.body.textContent.includes('Finished with 25'));select('Result filter','LOSS');assert.equal(document.querySelectorAll('.result-card').length,1);assert(document.querySelector('.result-card').textContent.includes('Miss'));
@@ -72,7 +81,7 @@ assert(document.querySelector('.v3-slate-status').textContent.includes('Current 
 assert(document.querySelector('.v3-slate-status').textContent.includes('Model leans'));
 assert.equal(groups()[0].querySelectorAll('.v3-grid').length,2);
 assert(groups()[1].textContent.includes('Secondary matchup options'));
-assert(groups()[1].textContent.includes('Detailed joint-rotation evidence is unavailable for this capture'));
+expand(groups()[1].querySelector('.v3-pick'));assert(groups()[1].textContent.includes('Detailed joint-rotation evidence is unavailable for this capture'));assert(groups()[1].textContent.includes('Opponent history is unavailable'));
 assert(groups()[1].textContent.includes('Below main margin'));
 assert(groups()[2].textContent.includes('No qualifying main or secondary option'));
 select('Minimum Wraith Score','70');assert.equal(document.querySelectorAll('.v3-pick').length,0);
@@ -83,13 +92,13 @@ select('Minimum Wraith Score','55');click('Results & record');assert.equal(docum
 Date.now=()=>Date.parse('2026-12-14T18:31:00Z');
 act(()=>root.render(React.createElement(V3,{site:sparse,key:'expired-live'})));
 assert(document.querySelector('.v3-slate-status').textContent.includes('Quotes expired'));
-assert.equal(document.querySelectorAll('.v3-pick').length,0);
-assert.equal(document.querySelectorAll('[aria-label="Expired quote research"] .compact-forecast').length,4);
+assert.equal(document.querySelectorAll('.v3-pick').length,4);
+assert.equal(document.querySelectorAll('[aria-label="Expired quote research"] .v3-pick').length,4);
 assert(document.querySelector('[aria-label="Expired quote research"]').textContent.includes('Not current plays'));
 assert.equal(groups().length,3);
 const expiredToggle=document.querySelector('[aria-label="Expired quote research"] .v3-compact-toggle');
 act(()=>expiredToggle.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
-assert(document.querySelector('[aria-label="Expired quote research"] .v3-analysis').open);
+assert(document.querySelector('[aria-label="Expired quote research"] .v3-analysis'));
 assert(document.querySelector('[aria-label="Expired quote research"] .v3-tier').textContent.includes('Expired quote research'));
 
 Date.now=realNow;
@@ -97,14 +106,14 @@ window.matchMedia=()=>({matches:true});
 // The archive tests above mutate a shared shortlist row's date. Isolate this slate.
 const mobileSlate=structuredClone(shortlist);for(const r of mobileSlate.v3.props)r.entry.date='2026-12-14';
 act(()=>root.render(React.createElement(V3,{site:mobileSlate,key:'mobile-board'})));
-assert.equal(document.querySelectorAll('.compact-forecast').length,8);
+assert.equal(document.querySelectorAll('.v3-pick').length,8);
 const matchup=document.querySelector('select[aria-label="Matchup filter"]');assert.equal(matchup.options.length,3);
-select('Matchup filter',matchup.options[2].value);assert.equal(groups().length,1);assert.equal(document.querySelectorAll('.compact-forecast').length,4);
-const toggle=()=>document.querySelector('.v3-compact-toggle');act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.v3-pick').length,1);assert(document.querySelector('.v3-analysis').open);assert(document.querySelector('.v3-prop-analysis'));act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.compact-forecast').length,4);
+select('Matchup filter',matchup.options[2].value);assert.equal(groups().length,1);assert.equal(document.querySelectorAll('.v3-pick').length,4);
+const toggle=()=>document.querySelector('.v3-compact-toggle');act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.v3-pick').length,4);assert(document.querySelector('.v3-analysis'));assert(document.querySelector('.v3-prop-analysis'));act(()=>toggle().dispatchEvent(new window.MouseEvent('click',{bubbles:true})));assert.equal(document.querySelectorAll('.v3-pick').length,4);assert(!document.querySelector('.v3-analysis'));
 select('Matchup filter','all');assert.equal(groups().length,2);
-click('Research pool');assert.equal(groups().length,2);assert.equal(document.querySelectorAll('.compact-forecast').length,8);
+click('Research pool');assert.equal(groups().length,2);assert.equal(document.querySelectorAll('.v3-pick').length,8);
 click('Show 6 more for NYK @ BOS (196 remaining)');
-assert.deepEqual(groups().map(g=>g.querySelectorAll('.compact-forecast').length),[10,4]);
+assert.deepEqual(groups().map(g=>g.querySelectorAll('.v3-pick').length),[10,4]);
 click('Results & record');assert.equal(groups().length,2);assert.deepEqual(groups().map(g=>g.querySelectorAll('.result-card').length),[6,6]);
 
 act(()=>root.unmount());fs.rmSync(temp,{recursive:true,force:true});console.log('V3 UI passed: 400 qualifying rows, four initially per matchup, independent expansion, frozen records, actuals/minutes, latest completed defaults, combos, game markets, filters, Last 10 and direct record mode.');
