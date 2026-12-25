@@ -1,0 +1,37 @@
+/* V3 uses the V2 card layout; only the forecast content is V3-specific. */
+.v3-page .v3-prop-grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.v3-page .v3-prop-grid>.v3-board-play {display:block;min-width:0;max-width:100%;padding:0}
+.v3-page .v3-board-play .playbtn {display:grid;width:100%;background:none;border:0;margin:0;text-align:left;color:inherit;cursor:pointer;min-width:0}
+.v3-page .v3-board-play .playbtn:focus-visible {outline:2px solid #d2b0fb;outline-offset:-3px}
+.v3-board-play .who,.v3-board-play .meta {min-width:0;display:flex;flex-direction:column}
+.v3-board-play .meta {align-items:flex-end;text-align:right}
+.v3-board-play .name {overflow-wrap:anywhere}
+.v3-board-play .v3-board-score {font-size:10px;color:#d6b7f2}
+.v3-board-play .v3-board-score b {font-size:14px}
+.v3-board-play .strip-wrap {min-width:0;flex-wrap:wrap}
+.v3-board-play .recent-form {min-width:0;flex-wrap:wrap}
+.v3-board-play>.form-range {padding:9px 14px 0}
+.v3-board-play>.form-range button {min-height:36px}
+.v3-board-play .card-metrics b {overflow-wrap:anywhere}
+.v3-board-play .v3-analysis-body {min-width:0;max-width:100%;padding:16px}
+.v3-board-play .v3-board-result {display:flex;justify-content:space-between;gap:8px;padding:0 16px 14px;font-size:11px;color:#c8b4df}
+.v3-board-play.is-compact .playbtn {padding-top:12px;padding-bottom:12px}
+.v3-board-play .v3-h2h-summary {display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px;font-size:11px;color:#c5b1db}
+.v3-board-play .v3-h2h-summary span {flex:1 1 75px;padding:8px;border:1px solid #473452;border-radius:7px}
+.v3-board-play .v3-h2h-summary b {display:block;color:#eee0ff;font-size:17px}
+.v3-h2h-table table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;text-align:left}
+.v3-h2h-table th,.v3-h2h-table td {padding:9px 4px;border-bottom:1px solid #44304e;overflow-wrap:anywhere}
+.v3-h2h-table th:first-child {width:40%}
+.v3-h2h-table td small {display:block;font-size:9px;color:#b5a0c9;margin-top:3px}
+.v3-h2h-table td.hit {color:#8bddb9}.v3-h2h-table td.miss {color:#efb1bb}.v3-h2h-table td.push {color:#e9c68a}
+.v3-h2h-table+.v3-note {margin-top:12px}
+@media(max-width:800px){.v3-page .v3-prop-grid {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){
+ .v3-page .v3-board-play .playbtn {grid-template-columns:52px minmax(0,1fr) 77px;gap:9px;padding:12px}
+ .v3-page .v3-board-play .portrait-grade,.v3-page .v3-board-play .player-portrait {width:52px}
+ .v3-page .v3-board-play .player-portrait {height:66px}
+ .v3-page .v3-board-play .strip-wrap {grid-column:1/-1}
+ .v3-page .v3-board-play .meta .prob {font-size:23px}
+ .v3-page .v3-board-play .card-metrics b {font-size:14px}
+ .v3-page .v3-board-play .v3-analysis-body {padding:12px}
+}

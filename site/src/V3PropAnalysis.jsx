@@ -4,16 +4,28 @@ import {NextEvidence} from './V3Evidence.jsx'
 import {UpgradeDetails} from './V3Research.jsx'
 import {RecentForm,FormRange} from './PropVisuals.jsx'
 import {FormBars} from './Charts.jsx'
-import {v3Form,v3Reasons} from './v3Analysis.js'
+import {v3Form,v3Reasons,v3OpponentForm} from './v3Analysis.js'
 import {statLabel} from './format.js'
 import {defenseEffect} from './matchup.js'
 const dec=x=>Number.isFinite(x)?x.toFixed(1):'—'
 const pc=x=>Number.isFinite(x)?`${(100*x).toFixed(1)}%`:'—'
 export function V3RecentForm({row,value,onChange}){const p=v3Form(row,value),pushes=p.last5.filter(g=>g.value===p.line).length;return <section className="v3-form-block" aria-label={`${p.player} recent form`}><div className="v3-form-heading"><span>Recent form <small>at {p.line} {p.side.toLowerCase()}</small></span><FormRange p={p} value={value} onChange={onChange}/></div><RecentForm p={p}/>{p.last5.length>0&&<p><span><b>{p.l5Hits}/{p.last5.length}</b> hits{pushes?` · ${pushes} push${pushes>1?'es':''}`:''}</span><span>Avg {dec(p.l5Avg)} · oldest → newest</span></p>}</section>}
 export function V3ReasonHeadline({row,count}){const e=v3Reasons(row,v3Form(row,count));const text=e.sensitive?'Minutes-sensitive: compare lower and higher workloads.':e.support[0]||e.against[0];return text?<p className={`v3-reason-headline ${e.sensitive?'watch':''}`}>{text}</p>:null}
+export function V3OpponentHistory({row}){
+ const h=v3OpponentForm(row),p=row.entry
+ return <section className="v3-opponent-history">
+ <h4>{h?`Last 5 vs ${h.opponent}`:'Last 5 vs this opponent'}</h4>
+ {!h?<p className="v3-note">Opponent history is unavailable for this forecast.</p>:h.games.length===0?<p className="v3-note">No verified previous games against {h.opponent} in the available history.</p>:<>
+ <div className="v3-h2h-summary"><span><b>{h.games.length}</b> game{h.games.length!==1?'s':''} available</span><span><b>{h.hits}/{h.games.length}</b> hits at {p.line}{h.pushes?` · ${h.pushes} push${h.pushes!==1?'es':''}`:''}</span><span><b>{dec(h.avg)}</b> average</span></div>
+ <div className="v3-h2h-table"><table><thead><tr><th scope="col">Date / game</th><th scope="col">{statLabel[p.stat]||p.stat}</th><th scope="col">Min</th><th scope="col">At line</th></tr></thead><tbody>{[...h.games].reverse().map(g=><tr key={g.gameId||g.date}><td>{g.date}<small>{g.home?'vs':'@'} {h.opponent}{g.prior?' · prior season':''}</small></td><td>{dec(g.value)}</td><td>{dec(g.minutes)}</td><td className={g.outcome.toLowerCase()}>{g.outcome}</td></tr>)}</tbody></table></div>
+ <p className="v3-note">Compared with this forecast’s {p.side.toLowerCase()} {p.line} line, not historical market lines. {h.frozen?'Saved before the forecast.':'Refreshed from earlier final box scores; not frozen at capture.'} Past results are context, not a probability estimate.</p>
+ </>}
+ </section>
+}
 export default function V3PropAnalysis({row,count=5}){
  const p=v3Form(row,count),a=row.analysis,e=v3Reasons(row,p),source=a?.source,lineup=source?.lineup
  return <div className="v3-prop-analysis">
+ <V3OpponentHistory row={row}/>
  <V3ProjectionChart row={row}/>
  <section><h4>Why this {p.side==='UNDER'?'Under':'Over'} {p.line}?</h4><div className="v3-reason-grid">{[[e.support,'Supports this side','support'],[e.against,'Works against it','against']].map(([rows,label,tone])=><div key={tone} className={tone}><b>{label}</b>{rows.length?<ul>{rows.map((r,i)=><li key={i}>{r}</li>)}</ul>:<p>No additional {tone==='support'?'supporting':'opposing'} signal is available in these saved inputs.</p>}</div>)}</div></section>
  {p.last5.length>0&&<section className="v3-detail-charts"><figure><figcaption>Last {p.last5.length} · {statLabel[p.stat]} vs {p.line}</figcaption><FormBars games={p.last5} line={p.line} lineLabel={`line ${p.line}`} side={p.side}/></figure><figure><figcaption>Minutes played vs {dec(p.projMin)} projected</figcaption><FormBars games={p.last5.map(g=>({...g,value:g.minutes}))} line={p.projMin} lineLabel={`${dec(p.projMin)} min`} side={p.side} tone="minutes"/></figure><p className="v3-note">{a?.historyFrozen?'This history was saved before tip with the forecast.':'Earlier-game display history is refreshed from complete final box scores. It is not a reconstruction of the model’s knowledge at capture.'} Earlier seasons are marked on the charts. Historical hits do not establish the current probability.</p></section>}

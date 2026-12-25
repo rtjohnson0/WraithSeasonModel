@@ -17,3 +17,16 @@ export function v3Reasons(row,form){
  if(sensitive)against.push('The chosen direction falls below 50% in at least one saved minutes scenario. This line is workload-sensitive.')
  return {support,against,typical,pushes,sensitive}
 }
+
+// The exporter searches the entire available history, not just the recent-form window.
+export function v3OpponentForm(row){
+ const h=row.analysis?.opponentHistory,p=row.entry
+ if(!h?.opponent||!Array.isArray(h.games))return null
+ const seen=new Set()
+ const games=h.games.filter(g=>g.opp===h.opponent&&g.date<p.date&&g.gameId!==p.game_id&&Number.isFinite(g.value)&&g.value>=0&&Number.isFinite(g.minutes)&&g.minutes>0).sort((a,b)=>a.date.localeCompare(b.date)||(a.gameId||0)-(b.gameId||0)).filter(g=>{
+  const key=g.gameId||g.date
+  if(seen.has(key))return false
+  seen.add(key);return true
+ }).slice(-5).map(g=>({...g,outcome:g.value===p.line?'Push':(p.side==='OVER'?g.value>p.line:g.value<p.line)?'Hit':'Miss'}))
+ return {...h,games,hits:games.filter(g=>g.outcome==='Hit').length,pushes:games.filter(g=>g.outcome==='Push').length,avg:games.length?games.reduce((s,g)=>s+g.value,0)/games.length:null}
+}
