@@ -14,3 +14,9 @@ test('absent, slim and mismatched receipts never imply application',()=>{
  assert.equal(rows.filter(x=>x.state==='Applied').length,0)
  assert.equal(rows.find(x=>x.label==='Player-specific rate correction').state,'Research only')
 })
+
+test('unchanged allocation and absent uncertainty do not count as applied',()=>{
+ const rows=activationRows({entry:{player_id:4,stat:'points'},next:{team:{available:true,players:[{playerId:4,before:20,minutes:20}]}}})
+ assert.equal(rows.find(x=>x.label==='Joint team rotation').state,'Unchanged')
+ assert.equal(rows.find(x=>x.label==='Workload uncertainty').state,'Not recorded')
+})
