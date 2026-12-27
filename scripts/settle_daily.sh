@@ -14,7 +14,26 @@ if [ "$month" -ge 8 ]; then season=$year; else season=$((year-1)); fi
 # Do not fall back to a full-season download in the short settlement workflow.
 test -s "data/stats_${season}.jsonl" || { echo "Cached season missing; full Daily bootstrap required" >&2; exit 1; }
 echo "== SETTLE: refresh final stats with overlapping recent dates =="
-timed_stage timeout 720s go run ./cmd/pull stats -seasons "$season" -new
+# Retry only the incremental input stage. Never repeat settlement writes.
+refresh_finals() {
+  local attempt status
+  for attempt in 1 2 3; do
+    if go run ./cmd/pull stats -seasons "$season" -new; then
+      return 0
+    else
+      status=$?
+    fi
+    if (( attempt == 3 )); then
+      echo "::error::Final stats ingestion failed after three attempts; grading stopped"
+      return "$status"
+    fi
+    echo "::warning::Final stats attempt $attempt failed ($status), retrying"
+    sleep "$((30 * attempt))"
+  done
+}
+export -f refresh_finals
+export season
+timed_stage timeout 720s bash -eu -c refresh_finals
 echo "== SETTLE: verify and grade original forecasts =="
 timed_stage go run ./cmd/settle
 timed_stage go run ./cmd/combos settle
