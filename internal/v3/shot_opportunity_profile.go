@@ -10,6 +10,9 @@ import (
 // ShotOpportunityProfile separates opportunity volume from conversion.
 // It is descriptive, not an assumed independent-binomial scoring model.
 type ShotOpportunityProfile struct {
+ ExpectedAttempts float64 `json:"expectedThreeAttempts"`
+ AttemptSD float64 `json:"threeAttemptSD"`
+ ConversionSE float64 `json:"threeConversionSE,omitempty"`
  Games int `json:"games"`
  Minutes float64 `json:"minutes"`
  FGAPerMinute float64 `json:"fgaPerMinute"`
@@ -46,5 +49,13 @@ func shotOpportunityProfile(hist []data.PlayerGame,pid,team int,date string,at t
  if threea>=15{out.ThreePercent=threem/threea;out.ThreeConversionKnown=true}
  out.ThreeAttemptsVariance=math.Max(0,a2/weight-math.Pow(a1/weight,2))
  out.PointsRateVariance=math.Max(0,p2/weight-math.Pow(p1/weight,2))
+ // Descriptive dispersion across comparable games, not a forecast interval.
+ out.ExpectedAttempts=minutes*out.ThreeAPerMinute
+ out.AttemptSD=minutes*math.Sqrt(out.ThreeAttemptsVariance)
+ if out.ThreeConversionKnown{
+  // Jeffreys smoothing keeps uncertainty nonzero for perfect/empty shooting.
+  a,b:=threem+.5,threea-threem+.5
+  out.ConversionSE=math.Sqrt(a*b/((a+b)*(a+b)*(a+b+1)))
+ }
  return out
 }
