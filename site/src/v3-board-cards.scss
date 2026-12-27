@@ -35,3 +35,34 @@
  .v3-page .v3-board-play .card-metrics b {font-size:14px}
  .v3-page .v3-board-play .v3-analysis-body {padding:12px}
 }
+
+.v3-filter-panel>summary{cursor:pointer;padding:12px 0;overflow-wrap:anywhere}
+@media(max-width:650px){
+ body:has(.v3-page) .studio-bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px;border-radius:14px}
+ body:has(.v3-page) .studio-bottom>*{width:100%;min-width:0;padding:0 1px;font-size:11px;min-height:44px}
+ .v3-page{
+  .v3-tabs{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;margin:8px 0}
+  .v3-tabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;gap:2px;min-height:50px;padding:4px 1px;min-width:0}
+  .v3-tabs button b{font-size:11px;margin:0;background:none;padding:0;line-height:1.2}
+  .v3-tabs .v3-tab-icon,.v3-live-strip[data-view="board"],.v3-section-heading.compact .v3-eyebrow{display:none}
+  .v3-toolbar[data-mobile]{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:8px 0}
+  .v3-toolbar[data-mobile] .v3-date{display:flex;align-items:center;gap:6px;width:100%;margin:0}
+  .v3-date label{display:none}
+  .v3-toolbar .v3-date select{flex:1;min-width:0;width:0;font-size:16px;min-height:44px}
+  .v3-toolbar .v3-date .record-more{flex:0 0 auto;width:auto;white-space:nowrap;padding:0 14px;min-height:44px;font-size:14px;margin:0}
+  .v3-toolbar .v3-switch{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;gap:2px;padding:3px}
+  .v3-toolbar .v3-switch button{min-width:0;padding:4px 2px;white-space:normal;font-size:12px;line-height:1.2;min-height:44px}
+  .v3-slate-status{padding:12px;margin:10px 0}
+  .v3-slate-status header{display:block}
+  .v3-slate-status header h3{font-size:19px}
+  .v3-slate-status header p{font-size:13px;line-height:1.35;margin:4px 0}
+  .v3-slate-status-grid{gap:4px;margin-top:6px}
+  .v3-slate-status-grid>*{padding:6px;min-width:0}
+  .v3-slate-status-grid strong{font-size:18px}
+  .v3-slate-status-grid span{font-size:11px}
+  .v3-matchup-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:8px 0}
+  .v3-matchup-picker select{width:100%;min-width:0;min-height:46px;font-size:16px}
+  .v3-filter-panel{border-block:1px solid #393145;margin-bottom:10px}
+  .v3-filter-panel summary{min-height:44px;font-size:14px}
+ }
+}
