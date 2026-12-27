@@ -28,6 +28,8 @@ type PropCalibration struct {
 	ValidationDays int     `json:"validationDays"`
 	Gain           float64 `json:"gain"`
 	Reason         string  `json:"reason"`
+ MarketLogGain float64 `json:"marketLogGain"`
+ MarketBrierGain float64 `json:"marketBrierGain"`
  ValidationWinningDays int `json:"validationWinningDays,omitempty"`
  ValidationBrierGain float64 `json:"validationBrierGain,omitempty"`
  OverSupport int `json:"overSupport,omitempty"`
@@ -194,6 +196,9 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
             base := clamp(receipts[r.key].incumbent,.01,.99)
             loss := func(p float64) float64 { return -r.y*math.Log(p) - (1-r.y)*math.Log1p(-p) }
             delta:=loss(base)-loss(p)
+            market:=clamp(r.market,.01,.99)
+            c.MarketLogGain+=loss(market)-loss(p)
+            c.MarketBrierGain+=(market-r.y)*(market-r.y)-(p-r.y)*(p-r.y)
             gain += delta
             brier += (base-r.y)*(base-r.y) - (p-r.y)*(p-r.y)
             validationDates[r.date]+=delta
@@ -203,13 +208,17 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
         c.Gain = gain / float64(c.ValidationN)
         c.ValidationBrierGain=brier/float64(c.ValidationN)
         for _,gain:=range validationDates{if gain>0{c.ValidationWinningDays++}}
-        if calibrationPromotion(c) {
+        c.MarketLogGain/=float64(c.ValidationN)
+        c.MarketBrierGain/=float64(c.ValidationN)
+        if calibrationPromotion(c) && !(finite(c.MarketLogGain)&&finite(c.MarketBrierGain)&&c.MarketLogGain>0&&c.MarketBrierGain>0){
+            c.Reason="Incumbent retained: challenger did not beat the frozen market on both held-out scores"
+        } else if calibrationPromotion(c) {
             fit := calibrationFit(obs)
             c.Intercept = fit.Intercept
             c.Model = fit.Model
             c.Market = fit.Market
             c.Active = true
-            c.Reason = "Independent V3 calibration improved the frozen incumbent on later-date log loss, Brier and majority of dates"
+            c.Reason = "Independent V3 calibration improved the market and frozen incumbent on later-date log loss, Brier and majority of dates"
         }
 		out[stat] = c
 	}
