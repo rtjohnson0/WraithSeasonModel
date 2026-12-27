@@ -1,66 +1,66 @@
 {
   "activeStats": [],
-  "at": "2026-12-23T20:28:16Z",
-  "before": "2026-12-23",
+  "at": "2026-12-27T17:39:53Z",
+  "before": "2026-12-27",
   "byStat": {
     "pa": {
-      "eligibleDates": 32,
-      "eligibleRows": 2087,
-      "evaluationDates": 16,
-      "evaluationRows": 1116,
-      "requiredEvaluationDates": 30,
-      "requiredEvaluationRows": 200,
-      "requiredTrainingRows": 300,
-      "trainingRows": 971
-    },
-    "pr": {
-      "eligibleDates": 32,
-      "eligibleRows": 2421,
+      "eligibleDates": 35,
+      "eligibleRows": 2378,
       "evaluationDates": 16,
       "evaluationRows": 1269,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 1152
+      "trainingRows": 1109
+    },
+    "pr": {
+      "eligibleDates": 35,
+      "eligibleRows": 2759,
+      "evaluationDates": 16,
+      "evaluationRows": 1449,
+      "requiredEvaluationDates": 30,
+      "requiredEvaluationRows": 200,
+      "requiredTrainingRows": 300,
+      "trainingRows": 1310
     },
     "pra": {
-      "eligibleDates": 32,
-      "eligibleRows": 2147,
+      "eligibleDates": 35,
+      "eligibleRows": 2445,
       "evaluationDates": 16,
-      "evaluationRows": 1138,
+      "evaluationRows": 1292,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 1009
+      "trainingRows": 1153
     },
     "ra": {
-      "eligibleDates": 32,
-      "eligibleRows": 2027,
+      "eligibleDates": 35,
+      "eligibleRows": 2314,
       "evaluationDates": 16,
-      "evaluationRows": 1076,
+      "evaluationRows": 1224,
       "requiredEvaluationDates": 30,
       "requiredEvaluationRows": 200,
       "requiredTrainingRows": 300,
-      "trainingRows": 951
+      "trainingRows": 1090
     }
   },
-  "calibratedLogLoss": 0.6963763668061724,
-  "eligibleDates": 32,
-  "eligibleRows": 8682,
+  "calibratedLogLoss": 0.6969769188564762,
+  "eligibleDates": 35,
+  "eligibleRows": 9896,
   "evaluationDates": 16,
-  "evaluationRows": 4599,
+  "evaluationRows": 5234,
   "evidenceUnit": "date-clustered paired log-loss improvement; each slate counts once",
   "excluded": {
     "different model version": 2089,
-    "final actuals pending or identity review": 461,
-    "forecast date not completed": 586,
+    "final actuals pending or identity review": 490,
+    "forecast date not completed": 423,
     "quote timing or book checks": 1037
   },
-  "gainVsBook": -0.0004268118513021704,
-  "loadedRows": 12855,
+  "gainVsBook": -0.0017991177573982383,
+  "loadedRows": 13935,
   "qualifiedStats": [],
-  "rawLogLoss": 0.7293925058278755,
+  "rawLogLoss": 0.7337652513040506,
   "status": "More forward data needed",
-  "trainingRows": 4083,
-  "zVsBook": -0.1952226535253583
+  "trainingRows": 4662,
+  "zVsBook": -0.8183573193392971
 }
