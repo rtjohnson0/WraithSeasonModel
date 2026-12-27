@@ -22,10 +22,24 @@ export function V3OpponentHistory({row}){
  </>}
  </section>
 }
+function WorkloadReview({row}){
+ const risk=row.next?.minuteRisk,s=row.next?.shotProfile,m=row.entry?.proj_min
+ const nodes=Array.isArray(risk?.nodes)?risk.nodes.filter(Number.isFinite).sort((a,b)=>a-b):[]
+ const show=nodes.length===21&&nodes[0]>=0&&nodes[20]>0&&risk.n>0
+ const shooting=Number.isFinite(m)&&m>0&&s?.games>0&&Number.isFinite(s.fgaPerMinute)&&Number.isFinite(s.threeAPerMinute)
+ return <section><h4>Minutes and shot volume</h4>
+ <p>Projected minutes <b>{dec(m)}</b></p>
+ {show?<p>Research range (10th–90th percentile) <b>{dec(nodes[2])}–{dec(nodes[18])} min</b> · {risk.n} observations over {risk.days} days</p>:<p>Workload range unavailable for this capture.</p>}
+ {shooting&&<><p>At these minutes, rates from {s.games} comparable games imply {dec(m*s.fgaPerMinute)} field goal attempts, including {dec(m*s.threeAPerMinute)} threes.</p>
+ <p>Three-point accuracy {s.threeConversionKnown?pc(s.threePercent):'unavailable'}{Number.isFinite(s.threeAttemptSD)&&<> · Attempt standard deviation {dec(s.threeAttemptSD)}</>}</p>
+ <small>Historical rates only. These figures do not establish a change to the pick.</small></>}
+ </section>
+}
 export default function V3PropAnalysis({row,count=5}){
  const p=v3Form(row,count),a=row.analysis,e=v3Reasons(row,p),source=a?.source,lineup=source?.lineup
  return <div className="v3-prop-analysis">
  <V3OpponentHistory row={row}/>
+ <WorkloadReview row={row}/>
  <V3ProjectionChart row={row}/>
  <section><h4>Why this {p.side==='UNDER'?'Under':'Over'} {p.line}?</h4><div className="v3-reason-grid">{[[e.support,'Supports this side','support'],[e.against,'Works against it','against']].map(([rows,label,tone])=><div key={tone} className={tone}><b>{label}</b>{rows.length?<ul>{rows.map((r,i)=><li key={i}>{r}</li>)}</ul>:<p>No additional {tone==='support'?'supporting':'opposing'} signal is available in these saved inputs.</p>}</div>)}</div></section>
  {p.last5.length>0&&<section className="v3-detail-charts"><figure><figcaption>Last {p.last5.length} · {statLabel[p.stat]} vs {p.line}</figcaption><FormBars games={p.last5} line={p.line} lineLabel={`line ${p.line}`} side={p.side}/></figure><figure><figcaption>Minutes played vs {dec(p.projMin)} projected</figcaption><FormBars games={p.last5.map(g=>({...g,value:g.minutes}))} line={p.projMin} lineLabel={`${dec(p.projMin)} min`} side={p.side} tone="minutes"/></figure><p className="v3-note">{a?.historyFrozen?'This history was saved before tip with the forecast.':'Earlier-game display history is refreshed from complete final box scores. It is not a reconstruction of the model’s knowledge at capture.'} Earlier seasons are marked on the charts. Historical hits do not establish the current probability.</p></section>}
