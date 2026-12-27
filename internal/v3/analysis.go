@@ -82,12 +82,25 @@ func (e *Engine) sourceDetails(r replay.Record, at time.Time) *SourceDetails {
 	if v, ok := teamStrengthContext(e.StrengthGames, r.Row.G.HomeTeamID, r.Row.G.VisitorTeamID, r.Date, at); ok {
 		out.Strength = &v
 	}
-	rows := e.Earlier[r.Row.G.PlayerID]
+	rows := append([]data.PlayerGame(nil), e.Earlier[r.Row.G.PlayerID]...)
+ sort.SliceStable(rows,func(i,j int)bool{
+  if rows[i].Date!=rows[j].Date{return rows[i].Date<rows[j].Date}
+  if rows[i].GameID!=rows[j].GameID{return rows[i].GameID<rows[j].GameID}
+  return rows[i].SourceFetchedAt<rows[j].SourceFetchedAt
+ })
 	var hist []data.PlayerGame
 	seen := map[int]bool{}
 	for i := len(rows) - 1; i >= 0; i-- {
 		g := rows[i]
-		if g.Date < r.Date && g.GameID != r.Row.G.GameID && g.Minutes > 0 && !seen[g.GameID] {
+		if g.PlayerID!=r.Row.G.PlayerID || g.GameID<=0 || data.DayNumber(g.Date)==0 || !finite(g.Minutes) {continue}
+        if !at.IsZero(){
+            t,err:=time.Parse(time.RFC3339Nano,g.SourceFetchedAt)
+            if err!=nil || !t.Before(at) || !g.SourceFinal || !g.BoxScoreComplete || !g.AnalyticsReady {continue}
+        }
+        valid:=true
+        for _,stat:=range parts(r.Stat){if v:=g.Value(stat);!finite(v)||v<0{valid=false}}
+        if !valid{continue}
+        if g.Date < r.Date && g.GameID != r.Row.G.GameID && g.Minutes > 0 && !seen[g.GameID] {
 			seen[g.GameID] = true
 			hist = append(hist, g)
 		}
