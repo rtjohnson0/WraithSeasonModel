@@ -34,7 +34,21 @@ func recentActiveMinutes(hist []data.PlayerGame, team int, date string) (float64
 // appearances. A tightly clustered, recent active sample can support only
 // a wider reconciliation bound, never independently approve a large shift.
 func reconciliationWorkload(hist []data.PlayerGame, team int, date string) (float64,float64,bool){
- if median,ok:=recentActiveMinutes(hist,team,date);ok{return median,5,true}
+ if median,ok:=recentActiveMinutes(hist,team,date);ok{
+  // A stable pair can signal a new role before it controls the median.
+  // Require consecutive appearances on different dates in the last week.
+  rows:=currentRoleHistory(hist,team,date)
+  if len(rows)>=2{
+   a,b:=rows[len(rows)-1],rows[len(rows)-2]
+   age:=data.DayNumber(date)-data.DayNumber(b.Date)
+   if a.Date>b.Date && a.Date<date && age>=1 && age<=7 && a.GameID>0 && b.GameID>0 && a.GameID!=b.GameID &&
+    a.Minutes>=8 && b.Minutes>=8 && a.Minutes<=48 && b.Minutes<=48 && math.Abs(a.Minutes-b.Minutes)<=4 {
+    center:=(a.Minutes+b.Minutes)/2
+    if math.Abs(center-median)>=8{return (median+center)/2,5,true}
+   }
+  }
+  return median,5,true
+ }
  vals:=activeWorkloadSample(hist,team,date,21)
  if len(vals)<3{return 0,0,false}
  sort.Float64s(vals)
