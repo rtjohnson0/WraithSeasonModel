@@ -28,6 +28,8 @@ type PropCalibration struct {
 	ValidationDays int     `json:"validationDays"`
 	Gain           float64 `json:"gain"`
 	Reason         string  `json:"reason"`
+ MarketLogGain float64 `json:"marketLogGain"`
+ MarketBrierGain float64 `json:"marketBrierGain"`
  ValidationWinningDays int `json:"validationWinningDays,omitempty"`
  ValidationBrierGain float64 `json:"validationBrierGain,omitempty"`
  OverSupport int `json:"overSupport,omitempty"`
@@ -113,6 +115,34 @@ func solve3(a [3][3]float64, b [3]float64) ([3]float64, bool) {
 func (c PropCalibration) probability(raw, market float64) float64 {
 	return clamp(logistic(c.Intercept+c.Model*logit(raw)+c.Market*logit(market)), .01, .99)
 }
+// Fit a convex log-odds blend on earlier settled dates only. Constraining
+// the slopes to sum to one avoids amplifying two correlated signals.
+func fitMarketResidual(rows []calObservation) PropCalibration {
+ best:=PropCalibration{Market:1}
+ minimum:=math.Inf(1)
+ for step:=0;step<=20;step++ {
+  w:=float64(step)/20
+  bias:=0.
+  for iter:=0;iter<10;iter++ {
+   grad,curvature:=50*bias,50.
+   for _,r:=range rows {
+    p:=logistic(bias+w*logit(clamp(r.raw,.01,.99))+(1-w)*logit(clamp(r.market,.01,.99)))
+    grad+=p-r.y
+    curvature+=p*(1-p)
+   }
+   bias=clamp(bias-grad/curvature,-.25,.25)
+  }
+  c:=PropCalibration{Intercept:bias,Model:w,Market:1-w}
+  score:=25*bias*bias+w*w
+  for _,r:=range rows {
+   p:=c.probability(clamp(r.raw,.01,.99),clamp(r.market,.01,.99))
+   score-=r.y*math.Log(p)+(1-r.y)*math.Log1p(-p)
+  }
+  if score<minimum {minimum=score;best=c}
+ }
+ return best
+}
+
 func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]PropCalibration {
 	groups := map[string][]calObservation{}
  type receipt struct{ captured, settled time.Time; incumbent float64; side string }
@@ -124,7 +154,7 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
 		f := r.Forecast
 		u := f.Next
 		stamp, err := time.Parse(time.RFC3339Nano, r.Grade.SourceFetchedAt)
-		if u == nil || u.Policy != NextPolicy || f.Date >= date || err != nil || !stamp.Before(at) || !Valid(f) || !r.Grade.Verified() || (r.Grade.Result != "WIN" && r.Grade.Result != "LOSS") || r.Grade.GameID != f.GameID || r.Grade.PlayerID != f.PlayerID || r.Grade.Stat != f.Stat || r.Grade.Line != f.Line || r.Grade.LoggedAt != f.LoggedAt || seen[key(f)] || !finite(u.RawOver) || u.RawOver < 0 || u.RawOver > 1 {
+		if !finite(f.MarketOver)||f.MarketOver<=0||f.MarketOver>=1||u == nil || u.Policy != NextPolicy || f.Date >= date || err != nil || !stamp.Before(at) || !Valid(f) || !r.Grade.Verified() || (r.Grade.Result != "WIN" && r.Grade.Result != "LOSS") || r.Grade.GameID != f.GameID || r.Grade.PlayerID != f.PlayerID || r.Grade.Stat != f.Stat || r.Grade.Line != f.Line || r.Grade.LoggedAt != f.LoggedAt || seen[key(f)] || !finite(u.RawOver) || u.RawOver < 0 || u.RawOver > 1 {
 			continue
 		}
 		tip, te := time.Parse(time.RFC3339Nano, f.Tip)
@@ -184,7 +214,7 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
         train:=[]calObservation{}
         for _,r:=range obs[:cut]{if receipts[r.key].settled.Before(cutoff){train=append(train,r)}}
         if len(train)<100 {out[stat]=c;continue}
-        candidate := calibrationFit(train)
+        candidate := fitMarketResidual(train)
         validationDates := map[string]float64{}
         gain, brier := 0., 0.
         for _, r := range obs[cut:] {
@@ -194,6 +224,9 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
             base := clamp(receipts[r.key].incumbent,.01,.99)
             loss := func(p float64) float64 { return -r.y*math.Log(p) - (1-r.y)*math.Log1p(-p) }
             delta:=loss(base)-loss(p)
+            market:=clamp(r.market,.01,.99)
+            c.MarketLogGain+=loss(market)-loss(p)
+            c.MarketBrierGain+=(market-r.y)*(market-r.y)-(p-r.y)*(p-r.y)
             gain += delta
             brier += (base-r.y)*(base-r.y) - (p-r.y)*(p-r.y)
             validationDates[r.date]+=delta
@@ -203,13 +236,17 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
         c.Gain = gain / float64(c.ValidationN)
         c.ValidationBrierGain=brier/float64(c.ValidationN)
         for _,gain:=range validationDates{if gain>0{c.ValidationWinningDays++}}
-        if calibrationPromotion(c) {
-            fit := calibrationFit(obs)
+        c.MarketLogGain/=float64(c.ValidationN)
+        c.MarketBrierGain/=float64(c.ValidationN)
+        if calibrationPromotion(c) && !(finite(c.MarketLogGain)&&finite(c.MarketBrierGain)&&c.MarketLogGain>0&&c.MarketBrierGain>0){
+            c.Reason="Incumbent retained: challenger did not beat the frozen market on both held-out scores"
+        } else if calibrationPromotion(c) {
+            fit := candidate // deploy the exact coefficients evaluated on the holdout
             c.Intercept = fit.Intercept
             c.Model = fit.Model
             c.Market = fit.Market
             c.Active = true
-            c.Reason = "Independent V3 calibration improved the frozen incumbent on later-date log loss, Brier and majority of dates"
+            c.Reason = "Independent V3 calibration improved the market and frozen incumbent on later-date log loss, Brier and majority of dates"
         }
 		out[stat] = c
 	}

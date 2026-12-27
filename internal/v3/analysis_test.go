@@ -83,8 +83,11 @@ func TestFrozenHistoryRefusesSameDayFutureAndWrongGame(t *testing.T) {
 func TestSourceHistoryUsesTenDistinctEarlierComboGames(t *testing.T) {
 	e := &Engine{Earlier: map[int][]data.PlayerGame{}, Names: map[int]string{2: "NYK"}, m: &predictor.Model{}}
 	for i := 1; i <= 12; i++ {
-		g := data.PlayerGame{PlayerID: 1, GameID: i, Date: "2026-11-01", Minutes: 30, Pts: 10, Reb: 5, Ast: 3, HomeTeamID: 1, VisitorTeamID: 2, TeamID: 1}
-		e.Earlier[1] = append(e.Earlier[1], g, g)
+		g := data.PlayerGame{PlayerID: 1, GameID: i, SourceFinal:true, BoxScoreComplete:true, AnalyticsReady:true, SourceFetchedAt:"2026-11-02T02:00:00Z", Date: "2026-11-01", Minutes: 30, Pts: 10, Reb: 5, Ast: 3, HomeTeamID: 1, VisitorTeamID: 2, TeamID: 1}
+		late:=g
+        late.SourceFetchedAt="2026-12-11T02:00:00Z"
+        late.Pts=99
+        e.Earlier[1] = append([]data.PlayerGame{g,g,late},e.Earlier[1]...)
 	}
 	r := replay.Record{Date: "2026-12-10", Row: replay.Row{G: data.PlayerGame{PlayerID: 1, GameID: 100}}, Stat: data.PR}
 	d := e.sourceDetails(r, time.Date(2026, 12, 10, 18, 0, 0, 0, time.UTC))
