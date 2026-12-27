@@ -87,3 +87,14 @@ func TestShortCurrentRoleSampleRequiresRecentConsistentMinutes(t *testing.T){
  if _,_,ok:=reconciliationWorkload(h,1,"2026-12-10");ok{t.Fatal("inconsistent sample accepted")}
  if _,_,ok:=reconciliationWorkload(h[:3],1,"2026-12-10");ok{t.Fatal("two samples accepted")}
 }
+
+func TestRecentRolePairVersusOneOff(t *testing.T) {
+ var h []data.PlayerGame
+ for i,d:=range []string{"2026-12-01","2026-12-03","2026-12-05","2026-12-07","2026-12-09"}{
+  h=append(h,data.PlayerGame{TeamID:1,GameID:i+1,Date:d,SourceFinal:true,BoxScoreComplete:true,Minutes:12})
+ }
+ h[4].Minutes=30
+ if m,_,ok:=reconciliationWorkload(h,1,"2026-12-10");!ok||m!=12{t.Fatal(m)}
+ h[3].Minutes=28
+ if m,_,ok:=reconciliationWorkload(h,1,"2026-12-10");!ok||m!=20.5{t.Fatal(m)}
+}
