@@ -74,7 +74,7 @@ func selectionEvidenceFromHistory(f Forecast,h selectionHistory)*SelectionEviden
 // probability model. Weak evidence can demote but cannot promote a forecast.
 // The price threshold and workload stress are explicit provisional safety
 // rules; their effectiveness must be measured on future frozen forecasts.
-const MainGuardVersion = "v3-main-risk-v1"
+const MainGuardVersion = "v3-main-risk-v2"
 
 func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHistory) {
  if out==nil{return}
@@ -113,7 +113,8 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
   if out.Edge>=.015 && (out.Edge<.05 || (combo && ModelScore(f)>=MainScoreFloor)) {
    if stress,ok:=stressedSideProbability(f,target);ok{
     out.StressProbability=&stress
-    priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08\n    if combo && stress<out.BreakEven && fragile {priceFragile=true}
+    priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08
+    if combo && stress<out.BreakEven && fragile {priceFragile=true}
    }
   }
  }
