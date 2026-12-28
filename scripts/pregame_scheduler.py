@@ -16,7 +16,9 @@ EARLY = timedelta(minutes=90)
 LATE = timedelta(minutes=40)
 FINAL_EARLY = timedelta(minutes=40)
 FINAL_LATE = timedelta(minutes=12)
-FRESHNESS_LEAD = timedelta(minutes=15)\n# Leave time for the next 15-minute tick and publication before the 30-minute cutoff.\nMAX_CAPTURE_AGE = timedelta(minutes=10)
+FRESHNESS_LEAD = timedelta(minutes=15)
+# Leave time for the next 15-minute tick and publication before the 30-minute cutoff.
+MAX_CAPTURE_AGE = timedelta(minutes=10)
 ACTIVE_START_HOUR = 11
 MAX_SOURCE_AGE = timedelta(hours=6)
 
