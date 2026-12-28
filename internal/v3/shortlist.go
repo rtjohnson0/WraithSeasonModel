@@ -34,6 +34,18 @@ func FreezeFirstShortlist(dir string, rows []Forecast) error {
 	markFirstShortlist(rows)
 	return nil
 }
+// Rank already qualified forecasts by the lower of conservative and
+// adverse-workload price margins. Never use later results or change tiers.
+func shortlistMargin(f Forecast)float64{
+ if f.Next==nil||f.Next.SelectionEvidence==nil{return -2}
+ e:=f.Next.SelectionEvidence
+ if !finite(e.Edge)||e.BreakEven<=0||e.BreakEven>=1||!finite(e.BreakEven){return -2}
+ margin:=e.Edge
+ if e.StressProbability!=nil&&finite(*e.StressProbability)&&*e.StressProbability-e.BreakEven<margin{
+  margin=*e.StressProbability-e.BreakEven
+ }
+ return margin
+}
 func markFirstShortlist(rows []Forecast) {
 	groups := map[bool][]int{}
 	for i := range rows {
@@ -47,7 +59,8 @@ func markFirstShortlist(rows []Forecast) {
 	for _, ids := range groups {
 		sort.SliceStable(ids,func(i,j int)bool{
 			a,b := rows[ids[i]],rows[ids[j]]
-			if ModelScore(a)!=ModelScore(b) { return ModelScore(a)>ModelScore(b) }
+			if x,y:=shortlistMargin(a),shortlistMargin(b);x!=y{return x>y}
+            if ModelScore(a)!=ModelScore(b) { return ModelScore(a)>ModelScore(b) }
 			if a.Prob!=b.Prob { return a.Prob>b.Prob }
 			ak,bk:=fmt.Sprintf("%d/%s",a.PlayerID,a.Stat),fmt.Sprintf("%d/%s",b.PlayerID,b.Stat)
 			if ak!=bk {return ak<bk}

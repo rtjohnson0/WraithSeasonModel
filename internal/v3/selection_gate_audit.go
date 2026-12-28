@@ -15,7 +15,7 @@ const marginGuardReason = "Conservative probability does not clear the quoted pr
 func gateAuditArms(f Forecast) []string {
  if f.Next==nil || f.Next.SelectionEvidence==nil || f.Tier=="CHECK" || !finite(ModelScore(f)) || ModelScore(f)<MainScoreFloor || math.Abs(float64(f.Odds))<100 { return nil }
  e:=f.Next.SelectionEvidence
- if e.GuardVersion!=MainGuardVersion || !finite(e.Edge) || !finite(e.ConservativeProbability) {return nil}
+ if (e.GuardVersion!=MainGuardVersion && e.GuardVersion!="v3-main-risk-v1") || !finite(e.Edge) || !finite(e.ConservativeProbability) {return nil}
  arms:=[]string{"score-qualified"}
  if !e.MainBlocked {arms=append(arms,"incumbent-pass")}
  if e.MainBlocked && e.GuardReason==marginGuardReason && e.Edge>=0 {
@@ -25,6 +25,8 @@ func gateAuditArms(f Forecast) []string {
  }
  if e.MainBlocked && e.GuardReason!=marginGuardReason {arms=append(arms,"other-guard-rejected")}
  if !e.MainBlocked && e.Edge>=.025 {arms=append(arms,"incumbent-pass-2.5pp")}
+ if f.Tier=="PAPER"{arms=append(arms,"selected-paper")}else{arms=append(arms,"score-qualified-unselected")}
+ if e.GuardVersion=="v3-main-risk-v1"{for i:=range arms{arms[i]="prior-v1/"+arms[i]}}
  return arms
 }
 

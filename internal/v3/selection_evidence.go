@@ -74,7 +74,7 @@ func selectionEvidenceFromHistory(f Forecast,h selectionHistory)*SelectionEviden
 // probability model. Weak evidence can demote but cannot promote a forecast.
 // The price threshold and workload stress are explicit provisional safety
 // rules; their effectiveness must be measured on future frozen forecasts.
-const MainGuardVersion = "v3-main-risk-v1"
+const MainGuardVersion = "v3-main-risk-v2"
 
 func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHistory) {
  if out==nil{return}
@@ -86,7 +86,7 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
  p:=out.ConservativeProbability
  if out.Support<100||out.Dates<7 {
   if directional.Support>=30&&directional.Dates>=3&&finite(directional.Gap){
-   out.DirectionalPenalty=clamp(-math.Min(0,directional.Gap)*float64(directional.Support)/float64(directional.Support+100),0,.06)
+   out.DirectionalPenalty=clamp(-math.Min(0,directional.Gap-directional.SE)*float64(directional.Support)/float64(directional.Support+100),0,.06)
    p=clamp(p-out.DirectionalPenalty,0,1)
   }
  }
@@ -104,25 +104,37 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
    nodes:=f.Next.MinuteRisk.Nodes
    if f.Side=="OVER"{target=math.Min(target,nodes[5])}else if f.Side=="UNDER"{target=math.Max(target,nodes[15])}
   }
+  // A single minutes miss moves all combo components together. Use the
+  // outer empirical workload scenario only with sufficient prior evidence.
+  if data.Stat(f.Stat).IsCombo() && f.Next!=nil {
+   if risk:=f.Next.MinuteRisk;risk!=nil && risk.Before==f.Date && risk.AsOf==f.Next.AsOf && risk.N>=80 && risk.Days>=7 {
+    if f.Side=="UNDER"{target=math.Max(target,risk.Nodes[18])}else if f.Side=="OVER"{target=math.Min(target,risk.Nodes[2])}
+   }
+  }
+  target=clamp(target,0,48)
   out.StressMinutes=target
   out.StressMean=f.ProjMean*target/f.ProjMin
   fragile=(f.Side=="OVER"&&out.StressMean<=f.Line)||(f.Side=="UNDER"&&out.StressMean>=f.Line)
-  // Reprice marginal single-stat candidates at the same line and book
-  // calibration under adverse workload. No extra combo simulation cost.
-  if out.Edge>=.015&&out.Edge<.05&&!data.Stat(f.Stat).IsCombo(){
+  // Stress candidates that could reach main. forecastPrice retains the
+  // saved calibration and shared combo simulation for the exact line.
+  combo:=data.Stat(f.Stat).IsCombo()
+  if out.Edge>=.015 && (out.Edge<.05 || (combo && ModelScore(f)>=MainScoreFloor)) {
    if stress,ok:=stressedSideProbability(f,target);ok{
     out.StressProbability=&stress
     priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08
+    if combo && stress<out.BreakEven && (fragile || f.Prob-stress>=.08) {priceFragile=true}
    }
   }
  }
  switch {
  case out.Support>=100&&out.Dates>=7&&!out.Eligible:
   out.MainBlocked=true;out.GuardReason="Matched forward evidence did not clear the conservative price gate"
+ case data.Stat(f.Stat).IsCombo() && out.Edge>=.015 && ModelScore(f)>=MainScoreFloor && out.StressProbability==nil:
+  out.MainBlocked=true;out.GuardReason="Combo workload repricing unavailable"
  case out.Edge<.015:
   out.MainBlocked=true;out.GuardReason="Conservative probability does not clear the quoted price by 1.5 percentage points"
  case priceFragile:
-  out.MainBlocked=true;out.GuardReason="Adverse workload repricing materially reduces the already marginal price advantage"
+  out.MainBlocked=true;out.GuardReason="Adverse workload repricing materially reduces the quoted price advantage"
  case fragile&&out.Edge<.05:
   out.MainBlocked=true;out.GuardReason="Pick is sensitive to adverse workload and conservative price margin is below five points"
  default:
