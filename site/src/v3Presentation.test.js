@@ -23,3 +23,14 @@ test('unknown price remains accessible but cannot pass a restrictive price filte
  assert.equal(passesPriceFilter(a),true);assert.equal(passesPriceFilter(a,'all','200'),false)
  assert.deepEqual(orderMatchup([a,b]).map(r=>r.entry.player_id),[2,1])
 })
+
+test('balanced uses downside receipts while manual modes preserve raw order',()=>{
+ const combo=row(1,'pra',.70,-110),single=row(2,'points',.63,-110)
+ const receipt=(edge,stressProbability)=>({selectionEvidence:{guardVersion:'v3-main-risk-v2',breakEven:110/210,edge,stressProbability}})
+ combo.next=receipt(.12,.51)
+ single.next=receipt(.04,.57)
+ const rows=[combo,single]
+ assert.equal(orderMatchup(rows)[0],single)
+ for(const mode of ['confidence','value'])assert.equal(orderMatchup(rows,mode)[0],combo)
+ assert.equal(rows[0],combo)
+})
