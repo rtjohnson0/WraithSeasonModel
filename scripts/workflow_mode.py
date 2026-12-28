@@ -1,8 +1,11 @@
 """Select DST-correct Eastern run slots, using cron rather than queue start hour."""
 # Maintainers can explicitly request full Daily on a push using the
 # [refresh-models] commit marker, or a tested pretip path with [refresh-fast].
-# Otherwise pushes remain site-only.
+# During slate hours, V3 runtime changes request a cached refresh.
+import json
 import os
+import re
+import subprocess
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -36,10 +39,36 @@ def select(event, requested, schedule, branch, default_branch, now=None):
 
 
 
+def push_refresh(paths, now):
+    return 11 <= now.hour <= 23 and any(
+        path.startswith(('internal/v3/', 'cmd/v3/', 'internal/rotation/', 'internal/predictor/'))
+        and path.endswith('.go') and not path.endswith('_test.go')
+        or path in ('scripts/fast_pregame.sh', 'scripts/pregame_scheduler.py')
+        for path in paths)
+
+
+def engine_push():
+    try:
+        with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as stream:
+            before = json.load(stream).get('before', '')
+        if not re.fullmatch('[0-9a-f]{40}', before) or before == '0'*40:
+            return False
+        diff = subprocess.check_output(
+            ['git', 'diff', '--name-only', '-z', before, 'HEAD', '--'],
+            timeout=20).decode('utf-8', 'replace')
+        return push_refresh(diff.split(chr(0)), datetime.now(ZoneInfo('America/New_York')))
+    except (KeyError, ValueError, OSError, subprocess.SubprocessError):
+        print('::warning::Cannot identify changed engine files; retaining site build')
+        return False
+
+
 if __name__ == '__main__':
     mode, active = select(os.environ['EVENT_NAME'], os.environ.get('REQUESTED_MODE', ''),
                           os.environ.get('EVENT_SCHEDULE', ''), os.environ['RUN_BRANCH'],
                           os.environ['DEFAULT_BRANCH'])
+    if os.environ['EVENT_NAME']=='push' and mode=='site' and engine_push():
+        mode='fast'
+        print('V3 runtime changed during slate hours; refreshing cached forecasts')
     # Bootstrap downloads inputs; it intentionally does not deploy an untrained site.
     publish = active and mode != 'bootstrap'
     with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:

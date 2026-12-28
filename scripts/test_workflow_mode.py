@@ -4,6 +4,14 @@ from zoneinfo import ZoneInfo
 from workflow_mode import select
 
 class ModeTests(unittest.TestCase):
+    def test_engine_push_window(self):
+        from workflow_mode import push_refresh
+        now = datetime(2026,12,28,16,tzinfo=ZoneInfo('America/New_York'))
+        self.assertFalse(push_refresh(['site/src/V3.jsx','internal/v3/engine_test.go','data/live.json'],now))
+        for path in ['internal/v3/selection_overlap.go','scripts/pregame_scheduler.py','cmd/v3/main.go']:
+            self.assertTrue(push_refresh([path],now))
+            self.assertFalse(push_refresh([path],now.replace(hour=10)))
+
     def test_dst_pair_and_queue_delay(self):
         for month, accepted, rejected in [(7,13,14),(11,14,13)]:
             # An evening queue start still resolves the intended morning cron slot.
