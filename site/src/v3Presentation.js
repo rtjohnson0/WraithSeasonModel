@@ -12,10 +12,20 @@ export function passesPriceFilter(row,filter='all',maxJuice='all'){
  return (filter!=='positive'||edge!==null&&edge>1e-9)&&(maxJuice==='all'||edge!==null&&odds>=-Number(maxJuice))
 }
 function bucket(row){const e=priceContext(row).edge;return e===null?2:e>1e-9?0:1}
+// Keep explicit model-confidence and quoted-value views independent.
+export function downsideMargin(row){
+ const e=row?.next?.selectionEvidence
+ if(e?.guardVersion!=='v3-main-risk-v2'||!Number.isFinite(e.edge)||!Number.isFinite(e.breakEven)||e.breakEven<=0||e.breakEven>=1)return null
+ return Number.isFinite(e.stressProbability)?Math.min(e.edge,e.stressProbability-e.breakEven):e.edge
+}
 export function orderMatchup(rows,mode='balanced'){
  const ranked=[...rows].sort(compareV3Strength)
  if(mode==='confidence')return ranked
  if(mode==='value')return ranked.sort((a,b)=>(priceContext(b).edge??-Infinity)-(priceContext(a).edge??-Infinity)||compareV3Strength(a,b))
+ if(ranked.some(r=>downsideMargin(r)!==null)){
+  return ranked.sort((a,b)=>bucket(a)-bucket(b)||
+   (downsideMargin(b)??-Infinity)-(downsideMargin(a)??-Infinity)||compareV3Strength(a,b))
+ }
  ranked.sort((a,b)=>bucket(a)-bucket(b)||compareV3Strength(a,b))
  const first=[],seen=new Set()
  while(ranked.length&&first.length<4){

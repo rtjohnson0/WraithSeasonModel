@@ -11,3 +11,15 @@ func TestDiversifyMainKeepsBestSharedComponentAndIndependentMarkets(t *testing.T
  if rows[1].Next.SelectionEvidence.Overlap.PrimaryStat!="pra"{t.Fatal("missing explanation")}
  if marketsOverlap(data.Assists,data.Rebounds)||!marketsOverlap(data.Points,data.Threes){t.Fatal("incorrect component mapping")}
 }
+
+func TestOverlapAccountsForAdverseMinutes(t *testing.T){
+ combo:=fixture(t,data.PRA,25.5)
+ single:=fixture(t,data.Points,17.5)
+ stress:=.51
+ combo.Next=&NextEvidence{SelectionEvidence:&SelectionEvidence{Edge:.12,BreakEven:.52,StressProbability:&stress}}
+ single.Next=&NextEvidence{SelectionEvidence:&SelectionEvidence{Edge:.04,BreakEven:.52}}
+ rows:=[]Forecast{combo,single}
+ for i:=range rows{rows[i].Tier="PAPER"}
+ diversifyMain(rows)
+ if rows[0].Tier!="LEAN" || rows[1].Tier!="PAPER" || rows[0].Next.SelectionEvidence.Overlap==nil{t.Fatal("fragile combo displaced the stronger single")}
+}

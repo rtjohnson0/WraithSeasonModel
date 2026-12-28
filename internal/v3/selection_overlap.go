@@ -36,7 +36,11 @@ func diversifyMain(rows []Forecast){
  // Favor the strongest conservative margin, not simply the most optimistic probability.
  sort.SliceStable(indices,func(i,j int)bool{
   a,b:=rows[indices[i]],rows[indices[j]]
-  x,y:=a.Next.SelectionEvidence.Edge,b.Next.SelectionEvidence.Edge
+  x,y:=shortlistMargin(a),shortlistMargin(b)
+  if x == -2 && y == -2 {
+   // Older captures have no saved break-even price.
+   x,y=a.Next.SelectionEvidence.Edge,b.Next.SelectionEvidence.Edge
+  }
   if finite(x)&&finite(y)&&x!=y{return x>y}
   if ModelScore(a)!=ModelScore(b){return ModelScore(a)>ModelScore(b)}
   return key(a)<key(b)
@@ -48,7 +52,7 @@ func diversifyMain(rows []Forecast){
    p:=&rows[j]
    if marketsOverlap(data.Stat(f.Stat),data.Stat(p.Stat)){
     f.Tier="LEAN"
-    f.Next.SelectionEvidence.Overlap=&SelectionOverlap{PrimaryStat:p.Stat,PrimarySide:p.Side,Reason:"Related alternative: shares a statistical component with a higher conservative-margin main forecast"}
+    f.Next.SelectionEvidence.Overlap=&SelectionOverlap{PrimaryStat:p.Stat,PrimarySide:p.Side,Reason:"Related alternative: shares a statistical component with a higher downside-adjusted main forecast"}
     break
    }
   }
