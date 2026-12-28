@@ -104,6 +104,20 @@ func guardStructuralRoster(roster []rotation.Replacement, wants map[int]float64,
 // playing time cannot corroborate it. Keep the forecast for research.
 func guardUnverifiedWorkload(f Forecast, before float64, hist []data.PlayerGame, team int, unresolved bool) {
  if f.Next==nil||f.Next.SelectionEvidence==nil{return}
+ // Baseline and final may both lag a role change. Only guard the
+ // vulnerable direction, and require two corroborating recent games.
+ if !unresolved && team>0 && finite(f.ProjMin) && f.ProjMin>0 {
+  vals:=activeWorkloadSample(hist,team,f.Date,10)
+  if len(vals)>=2 && math.Abs(vals[0]-vals[1])<=6 &&
+   ((f.Side=="UNDER" && math.Min(vals[0],vals[1])>=f.ProjMin+8) ||
+    (f.Side=="OVER" && math.Max(vals[0],vals[1])<=f.ProjMin-8)) {
+   s:=f.Next.SelectionEvidence
+   if !s.MainBlocked{s.GuardReason="Two recent same-team workloads contradict the selected direction by at least eight minutes"}
+   s.MainBlocked=true
+   s.Eligible=false
+   return
+  }
+ }
  if !unresolved{
   if !finite(before)||before<=0||math.Abs(f.ProjMin-before)<=8{return}
   if median,ok:=recentActiveMinutes(hist,team,f.Date);ok&&math.Abs(f.ProjMin-median)<=5{return}
