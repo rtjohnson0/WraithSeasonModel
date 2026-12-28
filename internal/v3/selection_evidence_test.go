@@ -56,3 +56,16 @@ func TestAdverseWorkloadRepricingUsesSavedDistributionAndDirection(t *testing.T)
  f.Distributions=nil
  if _,ok:=stressedSideProbability(f,20);ok{t.Fatal("missing distribution treated as evidence")}
 }
+
+func TestHighMarginComboStress(t *testing.T){
+ f:=fixture(t,data.PRA,27.5)
+ f.Next=&NextEvidence{}
+ f.Side="OVER";f.Prob=.70
+ ev:=selectionEvidenceFromHistory(f,selectionHistory{})
+ applyMainGuard(f,ev,selectionHistory{})
+ if ev.StressProbability==nil||!ev.MainBlocked||ev.StressMinutes!=26{t.Fatal(ev)}
+ f.Distributions=nil
+ ev=selectionEvidenceFromHistory(f,selectionHistory{})
+ applyMainGuard(f,ev,selectionHistory{})
+ if !ev.MainBlocked||ev.StressProbability!=nil{t.Fatal(ev)}
+}
