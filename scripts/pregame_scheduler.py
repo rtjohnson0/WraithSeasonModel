@@ -39,15 +39,14 @@ def live_refresh_due(board, live, now):
     captures = {}
     if live.get("date") == slate_date:
         for row in live.get("rows") or []:
-            q, u = stamp(row.get("quote_at")), stamp(row.get("source_updated_at"))
             if not isinstance(row, dict):
                 continue
+            q, u = stamp(row.get("quote_at")), stamp(row.get("source_updated_at"))
             # A refresh should start before the 30-minute hard expiry.
             if q is None or u is None or q > now or u > now:
                 captures.setdefault(str(row.get("game_id")), []).append(False)
                 continue
-            if q is not None and u is not None and q <= now and u <= now:
-                captures.setdefault(str(row.get("game_id")), []).append(
+            captures.setdefault(str(row.get("game_id")), []).append(
                     now - q < MAX_CAPTURE_AGE and now - u < MAX_SOURCE_AGE - FRESHNESS_LEAD)
     for game in board.get("games") or []:
         tip = stamp(game.get("tip"))
