@@ -86,7 +86,7 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
  p:=out.ConservativeProbability
  if out.Support<100||out.Dates<7 {
   if directional.Support>=30&&directional.Dates>=3&&finite(directional.Gap){
-   out.DirectionalPenalty=clamp(-math.Min(0,directional.Gap)*float64(directional.Support)/float64(directional.Support+100),0,.06)
+   out.DirectionalPenalty=clamp(-math.Min(0,directional.Gap-directional.SE)*float64(directional.Support)/float64(directional.Support+100),0,.06)
    p=clamp(p-out.DirectionalPenalty,0,1)
   }
  }
@@ -104,6 +104,14 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
    nodes:=f.Next.MinuteRisk.Nodes
    if f.Side=="OVER"{target=math.Min(target,nodes[5])}else if f.Side=="UNDER"{target=math.Max(target,nodes[15])}
   }
+  // A single minutes miss moves all combo components together. Use the
+  // outer empirical workload scenario only with sufficient prior evidence.
+  if data.Stat(f.Stat).IsCombo() && f.Next!=nil {
+   if risk:=f.Next.MinuteRisk;risk!=nil && risk.Before==f.Date && risk.AsOf==f.Next.AsOf && risk.N>=80 && risk.Days>=7 {
+    if f.Side=="UNDER"{target=math.Max(target,risk.Nodes[18])}else if f.Side=="OVER"{target=math.Min(target,risk.Nodes[2])}
+   }
+  }
+  target=clamp(target,0,48)
   out.StressMinutes=target
   out.StressMean=f.ProjMean*target/f.ProjMin
   fragile=(f.Side=="OVER"&&out.StressMean<=f.Line)||(f.Side=="UNDER"&&out.StressMean>=f.Line)
@@ -114,7 +122,7 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
    if stress,ok:=stressedSideProbability(f,target);ok{
     out.StressProbability=&stress
     priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08
-    if combo && stress<out.BreakEven && fragile {priceFragile=true}
+    if combo && stress<out.BreakEven && (fragile || f.Prob-stress>=.08) {priceFragile=true}
    }
   }
  }
