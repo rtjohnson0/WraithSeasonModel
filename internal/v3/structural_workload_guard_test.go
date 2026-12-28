@@ -98,3 +98,20 @@ func TestRecentRolePairVersusOneOff(t *testing.T) {
  h[3].Minutes=28
  if m,_,ok:=reconciliationWorkload(h,1,"2026-12-10");!ok||m!=20.5{t.Fatal(m)}
 }
+
+func TestAlignedBaselineCanStillLagRole(t *testing.T){
+ f:=fixture(t,data.Assists,4.5)
+ f.ProjMin=15;f.Side="UNDER"
+ f.Next=&NextEvidence{SelectionEvidence:&SelectionEvidence{Eligible:true}}
+ h:=[]data.PlayerGame{}
+ for i,d:=range []string{"2026-12-05","2026-12-08"}{
+  h=append(h,data.PlayerGame{GameID:i+1,TeamID:1,Date:d,Minutes:26,SourceFinal:true,BoxScoreComplete:true})
+ }
+ guardUnverifiedWorkload(f,15,h[:1],1,false)
+ if f.Next.SelectionEvidence.MainBlocked{t.Fatal("one game")}
+ guardUnverifiedWorkload(f,15,h,1,false)
+ if !f.Next.SelectionEvidence.MainBlocked||f.Next.SelectionEvidence.Eligible{t.Fatal("stale baseline")}
+ f.Side="OVER";f.Next.SelectionEvidence=&SelectionEvidence{}
+ guardUnverifiedWorkload(f,15,h,1,false)
+ if f.Next.SelectionEvidence.MainBlocked{t.Fatal("wrong direction")}
+}
