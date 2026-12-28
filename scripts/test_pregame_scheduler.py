@@ -65,5 +65,17 @@ class SchedulerTests(unittest.TestCase):
         self.now = datetime(2026, 12, 16, 15, tzinfo=timezone.utc)
         self.assertFalse(decision("schedule", NEAR_TIP, self.board([180]), self.now, {})[0])
 
+    def test_publication_buffer_and_partial_feed(self):
+        self.now = datetime(2026, 12, 16, 16, 30, tzinfo=timezone.utc)
+        board = self.board([240])
+        row = {"game_id": 0, "source_updated_at": self.now.isoformat(),
+               "quote_at": (self.now-timedelta(minutes=10)).isoformat()}
+        live = {"date": board["date"], "rows": [row]}
+        self.assertTrue(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+        row["quote_at"] = self.now.isoformat()
+        self.assertFalse(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+        live["rows"].append({"game_id": 0})
+        self.assertTrue(decision("schedule", NEAR_TIP, board, self.now, live)[0])
+
 if __name__ == "__main__":
     unittest.main()

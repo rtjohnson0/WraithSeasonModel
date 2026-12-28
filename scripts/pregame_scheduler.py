@@ -17,7 +17,9 @@ LATE = timedelta(minutes=40)
 FINAL_EARLY = timedelta(minutes=40)
 FINAL_LATE = timedelta(minutes=12)
 FRESHNESS_LEAD = timedelta(minutes=15)
-ACTIVE_START_HOUR = 12
+# Leave time for the next 15-minute tick and publication before the 30-minute cutoff.
+MAX_CAPTURE_AGE = timedelta(minutes=10)
+ACTIVE_START_HOUR = 11
 MAX_SOURCE_AGE = timedelta(hours=6)
 
 
@@ -39,11 +41,15 @@ def live_refresh_due(board, live, now):
     captures = {}
     if live.get("date") == slate_date:
         for row in live.get("rows") or []:
+            if not isinstance(row, dict):
+                continue
             q, u = stamp(row.get("quote_at")), stamp(row.get("source_updated_at"))
             # A refresh should start before the 30-minute hard expiry.
-            if q is not None and u is not None and q <= now and u <= now:
-                captures.setdefault(str(row.get("game_id")), []).append(
-                    now - q < FRESHNESS_LEAD and now - u < MAX_SOURCE_AGE - FRESHNESS_LEAD)
+            if q is None or u is None or q > now or u > now:
+                captures.setdefault(str(row.get("game_id")), []).append(False)
+                continue
+            captures.setdefault(str(row.get("game_id")), []).append(
+                    now - q < MAX_CAPTURE_AGE and now - u < MAX_SOURCE_AGE - FRESHNESS_LEAD)
     for game in board.get("games") or []:
         tip = stamp(game.get("tip"))
         if tip is None or tip - now < FINAL_LATE:
