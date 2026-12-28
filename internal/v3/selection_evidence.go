@@ -107,22 +107,25 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
   out.StressMinutes=target
   out.StressMean=f.ProjMean*target/f.ProjMin
   fragile=(f.Side=="OVER"&&out.StressMean<=f.Line)||(f.Side=="UNDER"&&out.StressMean>=f.Line)
-  // Reprice marginal single-stat candidates at the same line and book
-  // calibration under adverse workload. No extra combo simulation cost.
-  if out.Edge>=.015&&out.Edge<.05&&!data.Stat(f.Stat).IsCombo(){
+  // Stress candidates that could reach main. forecastPrice retains the
+  // saved calibration and shared combo simulation for the exact line.
+  combo:=data.Stat(f.Stat).IsCombo()
+  if out.Edge>=.015 && (out.Edge<.05 || (combo && ModelScore(f)>=MainScoreFloor)) {
    if stress,ok:=stressedSideProbability(f,target);ok{
     out.StressProbability=&stress
-    priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08
+    priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08\n    if combo && stress<out.BreakEven && fragile {priceFragile=true}
    }
   }
  }
  switch {
  case out.Support>=100&&out.Dates>=7&&!out.Eligible:
   out.MainBlocked=true;out.GuardReason="Matched forward evidence did not clear the conservative price gate"
+ case data.Stat(f.Stat).IsCombo() && out.Edge>=.015 && ModelScore(f)>=MainScoreFloor && out.StressProbability==nil:
+  out.MainBlocked=true;out.GuardReason="Combo workload repricing unavailable"
  case out.Edge<.015:
   out.MainBlocked=true;out.GuardReason="Conservative probability does not clear the quoted price by 1.5 percentage points"
  case priceFragile:
-  out.MainBlocked=true;out.GuardReason="Adverse workload repricing materially reduces the already marginal price advantage"
+  out.MainBlocked=true;out.GuardReason="Adverse workload repricing materially reduces the quoted price advantage"
  case fragile&&out.Edge<.05:
   out.MainBlocked=true;out.GuardReason="Pick is sensitive to adverse workload and conservative price margin is below five points"
  default:
