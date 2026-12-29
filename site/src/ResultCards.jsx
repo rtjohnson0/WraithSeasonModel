@@ -6,7 +6,7 @@ import './result-terminal.scss'
 const num=x=>Number.isFinite(x)?Number.isInteger(x)?String(x):x.toFixed(1):'—'
 const delta=(actual,projected)=>Number.isFinite(actual)&&Number.isFinite(projected)?`${actual-projected>0?'+':''}${(actual-projected).toFixed(1)}`:'—'
 export const resultLabels={WIN:'Hit',LOSS:'Miss',PUSH:'Push',PENDING:'Awaiting final',REVIEW:'In review',VOID:'Did not play'}
-export function v3ResultRow(r){const p=r.entry;return {date:p.date,player:p.player,team:p.team,matchup:p.matchup,stat:p.stat,side:p.side,line:p.line,result:r.result,actual:r.actual,proj:p.proj_mean,projectedMinutes:p.proj_min,actualMinutes:r.actualMinutes,tier:p.tier,prob:p.prob}}
+export function v3ResultRow(r){const p=r.entry;return {date:p.date,player:p.player,team:p.team,matchup:p.matchup,stat:p.stat,side:p.side,line:p.line,result:r.result,actual:r.actual,proj:p.proj_mean,projectedMinutes:p.proj_min,actualMinutes:r.actualMinutes,tier:p.tier,prob:p.prob,capture:{book:p.book,odds:p.odds,at:p.logged_at,rank:r.shortlistRank,reason:r.reason}}}
 function OutcomeComparison({r,final}){
  const prob=Number.isFinite(r.prob)&&r.prob>=0&&r.prob<=1?r.prob:null
  const sign=r.side==='UNDER'?-1:1,margin=final&&Number.isFinite(r.line)?sign*(r.actual-r.line):null
@@ -16,13 +16,19 @@ function OutcomeComparison({r,final}){
 }
 export function ResultCards({rows=[]}){return <ul className="prop-result-cards result-cards">{rows.map((r,i)=>{
  const final=['WIN','LOSS','PUSH'].includes(r.result)&&Number.isFinite(r.actual),label=resultLabels[r.result]||'In review'
- return <li key={`${r.date}/${r.player}/${r.stat}/${r.side}/${i}`} className={`result-card ${r.result?.toLowerCase()}`}>
+ return <li key={`${r.date}/${r.player}/${r.stat}/${r.side}/${r.line}/${i}`} className={`result-card ${r.result?.toLowerCase()}`}>
   <PlayerPortrait name={r.player} team={r.team}/><span className="res">{label}</span><span className="what"><strong>{r.player}</strong><small>{r.side==='UNDER'?'Under':'Over'} {r.line} {statLabel[r.stat]||r.stat}</small></span>
   <span className="result-matchup">{shortDate(r.date)} · {r.matchup||r.team||'Matchup unavailable'}</span>
   <p className="result-verdict">{final?`Finished with ${num(r.actual)} · line ${r.line}`:r.result==='VOID'?'No played result.':r.result==='REVIEW'?'Final result awaiting verification.':'Game has not been graded yet.'}</p>
   <div className="result-values"><span>Final result<b>{final?num(r.actual):'—'}</b></span><span>Model projection<b>{num(r.proj)}</b></span><span>Minutes played<b>{final?num(r.actualMinutes):'—'}</b></span><span>Minutes projected<b>{num(r.projectedMinutes)}</b></span></div>
   {final&&<div className="result-values" aria-label="Actual minus model projection"><span>Stat difference<b>{delta(r.actual,r.proj)}</b></span><span>Minutes difference<b>{delta(r.actualMinutes,r.projectedMinutes)}</b></span></div>}
   <OutcomeComparison r={r} final={final}/>
+  {r.capture&&<details className="v3-original-play"><summary>Original pick details</summary>
+   <p>{r.tier==='PAPER'?'Paper selection':r.tier==='LEAN'?'Model lean':'Tracked forecast'}{r.capture.rank>0?` · Shortlist #${r.capture.rank}`:''}</p>
+   <p>{r.capture.book||'Book unavailable'} · {Number.isFinite(r.capture.odds)&&r.capture.odds!==0?(r.capture.odds>0?'+':'')+r.capture.odds:'Odds unavailable'}</p>
+   <p>Captured {Number.isFinite(Date.parse(r.capture.at))?new Date(r.capture.at).toLocaleString('en-US',{timeZone:'America/New_York',timeZoneName:'short'}):'time unavailable'}</p>
+   {!final&&r.capture.reason&&<p>{r.capture.reason}</p>}
+  </details>}
   <span className="result-stake-note">{Number.isFinite(r.actualMinutes)&&final?`${num(r.actualMinutes)} actual vs ${num(r.projectedMinutes)} projected min`:'Actual minutes unavailable until verified'} · {r.tier==='PICK'?'Posted stake':'Paper / lean tracking'}</span>
  </li>})}</ul>}
 export default function ResultsExplorer({rows=[],title='Player prop results',className='',combo=false}){

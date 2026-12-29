@@ -66,3 +66,13 @@
   .v3-filter-panel summary{min-height:44px;font-size:14px}
  }
 }
+
+.v3-page {
+ .v3-history-links {display:flex;justify-content:flex-end}
+ .v3-history-links a,.v3-history-days button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #55456d;border-radius:12px;background:#1d1729;color:#e9defc;font-size:14px;white-space:nowrap}
+ .v3-history-days{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:3px 0 10px;margin-bottom:10px}
+ .v3-history-days button[aria-pressed=true]{background:#a7efd6;color:#181327}
+ .v3-original-play{grid-column:1/-1;width:100%;overflow-wrap:anywhere}
+ .v3-original-play summary{cursor:pointer;padding:13px 0;color:#a7efd6}
+ .v3-original-play p{margin:4px 0;font-size:14px}
+}

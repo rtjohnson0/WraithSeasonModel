@@ -60,6 +60,17 @@ click('Current V3 revision');assert.equal(document.querySelector('.v3-summary st
 // Records default to a completed date instead of hiding last night's results behind today's pending slate.
 const completed=structuredClone(source);completed.v3.props.push({...row(99,'LEAN','PENDING'),entry:{...row(99,'LEAN','PENDING').entry,date:'2026-12-15'}});
 act(()=>root.render(React.createElement(V3,{site:completed,initialView:'record',key:'completed-default'})));assert.equal(document.querySelectorAll('.result-card').length,2);assert.equal(document.querySelector('.v3-summary strong').textContent,'1–1');
+const days=document.querySelectorAll('.v3-history-days button')
+assert.equal(days.length,2)
+assert.equal(days[1].getAttribute('aria-pressed'),'true')
+const original=document.querySelector('.v3-original-play')
+assert(original)
+act(()=>original.querySelector('summary').click())
+assert(original.open)
+act(()=>days[0].click())
+assert.equal(document.querySelectorAll('.result-card').length,1)
+act(()=>days[1].click())
+assert.equal(document.querySelectorAll('.result-card').length,2)
 tab('Insights');assert(document.body.textContent.includes('Minutes, opportunities or conversion?'));
 const zero=structuredClone(source);zero.v3.props=[{...source.v3.props[0],actual:0,actualMinutes:undefined,entry:{...source.v3.props[0].entry,side:'UNDER',line:1.5}}];
 act(()=>root.render(React.createElement(V3,{site:zero,initialView:'record',key:'zero-actual'})));assert(document.querySelector('.result-card').textContent.includes('Finished with 0'));assert(document.querySelector('.result-card').textContent.includes('Minutes played—'));assert(document.querySelector('.result-card').textContent.includes('Actual minutes unavailable'));
