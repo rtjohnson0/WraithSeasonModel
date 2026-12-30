@@ -269,7 +269,7 @@ jobs:
 
       - name: Fast cached pregame refresh
         if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode == 'fast'
-        timeout-minutes: 32
+        timeout-minutes: 42
         env:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
           SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
@@ -284,7 +284,7 @@ jobs:
 
       - name: Pre-tip run (same cached fast path)
         if: steps.mode.outputs.active == 'true' && steps.mode.outputs.mode == 'pretip'
-        timeout-minutes: 32
+        timeout-minutes: 42
         env:
           BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
           SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
