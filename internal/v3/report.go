@@ -122,7 +122,7 @@ func ReportFor(dir, date string) (Report, error) {
 		if len(rows) == 0 {
 			continue
 		}
-		next, err := reportRevision(dir, date, cohort.log, cohort.settled)
+		next, err := reportFromRows(dir, date, rows, cohort.settled)
 		if err != nil {
 			return old, err
 		}
@@ -136,11 +136,15 @@ func ReportFor(dir, date string) (Report, error) {
  return old, nil
 }
 func reportRevision(dir, date, logName, settledName string) (Report, error) {
-	out := Report{Policy: Policy, Date: date, GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano), Props: []PublicPick{}, Combos: []PublicPick{}, Losses: map[string]int{}}
 	rows, e := Read[Forecast](filepath.Join(dir, logName))
 	if e != nil {
-		return out, e
+		return Report{}, e
 	}
+	return reportFromRows(dir, date, rows, settledName)
+}
+
+func reportFromRows(dir, date string, rows []Forecast, settledName string) (Report, error) {
+	out := Report{Policy: Policy, Date: date, GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano), Props: []PublicPick{}, Combos: []PublicPick{}, Losses: map[string]int{}}
 	settled, e := Read[Result](filepath.Join(dir, settledName))
 	if e != nil {
 		return out, e
@@ -155,8 +159,13 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	scores, abl := map[string]*Score{}, map[string]*Score{}
 	pairs := map[string]*RepairScore{}
 	seen := map[string]bool{}
+	// Keep valid duplicates until each shadow has chosen its own earliest
+	// available observation. The public board deduplicates separately.
+	validRows := make([]Forecast,0,len(rows))
 	for _, f := range rows {
-		if !Valid(f) || seen[key(f)] {
+		if !Valid(f) { continue }
+		validRows = append(validRows,f)
+		if seen[key(f)] {
 			continue
 		}
 		seen[key(f)] = true
@@ -290,17 +299,18 @@ func reportRevision(dir, date, logName, settledName string) (Report, error) {
 	out.Scores = finish(scores)
 	out.Ablations = finish(abl)
 	out.ForwardRepairs = finishRepairScores(pairs)
-	out.WorkloadComparison = scoreWorkloadShadow(rows, grades, actualMinutes, date)
-	out.StarterComparison = scoreSelectedWorkload(rows, grades, actualMinutes, date, func(f Forecast)*WorkloadShadow {if f.Next==nil||f.Next.StarterWorkload==nil{return nil}; return &f.Next.StarterWorkload.WorkloadShadow})
+	ordered := orderedWorkloadRows(validRows)
+	out.WorkloadComparison = ordered.score(grades, actualMinutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil{return nil};return f.Next.WorkloadShadow})
+	out.StarterComparison = ordered.score( grades, actualMinutes, date, func(f Forecast)*WorkloadShadow {if f.Next==nil||f.Next.StarterWorkload==nil{return nil}; return &f.Next.StarterWorkload.WorkloadShadow})
 	out.MarketBenchmark = marketBenchmark(rows, grades, date)
 	out.MinutesAudit = auditMinutes(rows, grades, actualMinutes, date)
 	out.MinuteRiskScores = scoreMinuteRisk(rows, grades, actualMinutes, date)
  out.EnsembleScores=scoreEnsembles(rows,grades,date)
- out.GameScriptComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.Minutes,Over:s.Over}})
- out.GameScriptControl=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.ControlMinutes,Over:s.ControlOver}})
- out.LearnedTeamComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedTeam==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedTeam.Target,Over:f.Next.LearnedTeam.Over}})
- out.LearnedMinutesComparison=scoreSelectedWorkload(rows,grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedMinutes==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedMinutes.Target,Over:f.Next.LearnedMinutes.Over}})
-	out.TeamWorkloadComparison = scoreSelectedWorkload(rows, grades, actualMinutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.TeamWorkload==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.TeamWorkload.Target,Over:f.Next.TeamWorkload.Over}})
+ out.GameScriptComparison=ordered.score(grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.Minutes,Over:s.Over}})
+ out.GameScriptControl=ordered.score(grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.GameScript==nil{return nil};s:=f.Next.GameScript;return &WorkloadShadow{TargetMinutes:s.ControlMinutes,Over:s.ControlOver}})
+ out.LearnedTeamComparison=ordered.score(grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedTeam==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedTeam.Target,Over:f.Next.LearnedTeam.Over}})
+ out.LearnedMinutesComparison=ordered.score(grades,actualMinutes,date,func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.LearnedMinutes==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.LearnedMinutes.Target,Over:f.Next.LearnedMinutes.Over}})
+	out.TeamWorkloadComparison = ordered.score( grades, actualMinutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil||f.Next.TeamWorkload==nil{return nil};return &WorkloadShadow{TargetMinutes:f.Next.TeamWorkload.Target,Over:f.Next.TeamWorkload.Over}})
 	sortRows := func(rows []PublicPick) {
 		sort.Slice(rows, func(i, j int) bool {
 			a, b := rows[i].Entry, rows[j].Entry
