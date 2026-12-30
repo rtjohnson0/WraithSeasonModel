@@ -33,6 +33,10 @@ timed_stage go run ./cmd/games -settle || echo "Game-market settlement unavailab
 
 echo "== FAST: refresh independent V3 recipe (cached when inputs match) =="
 timed_stage python3 scripts/auto_train_v3.py --timeout 90 --reuse-verified
+# Keep Go compilation outside the quote age and prediction budgets.
+predict_bin=$(mktemp)
+trap 'rm -f "$predict_bin"' EXIT
+timed_stage go build -o "$predict_bin" ./cmd/predict
 echo "== FAST: fetch NEW pregame sportsbook lines, game odds and injury statuses =="
 # Do not fall back to yesterday's sportsbook odds if this fails.
 # Only a complete roster with a verified capture <=30 minutes old can be reused.
@@ -67,7 +71,16 @@ echo "== FAST: generate current player props, combos and V2 =="
 # Skip only research-only alternative scenario simulations. Same quotes, rotations, primary and V5 probabilities.
 timed_stage python3 scripts/verify_pregame_injuries.py
 capture_started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-timed_stage timeout 900s go run ./cmd/predict -rotationpolicy "$policy" -fastdetails
+export WRAITH_FAST_SKIP_V22=1
+if timed_stage timeout --kill-after=30s 1260s "$predict_bin" -rotationpolicy "$policy" -fastdetails; then
+  echo "Prediction completed"
+else
+  status=$?
+  if [ "$status" -eq 124 ]; then
+    echo "::error::Prediction exceeded 21 minutes. Inspect the retained model-run artifact before recovering frozen forecasts via recover_v3_run."
+  fi
+  exit "$status"
+fi
 if [ "$policy" = rotation-v5 ]; then
   python3 scripts/verify_fast_capture.py "$capture_started"
 fi

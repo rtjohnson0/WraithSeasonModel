@@ -1171,12 +1171,14 @@ func main() {
 				} else {
 					fmt.Printf("V3: %d new frozen questions, %d ineligible; V2 unchanged.\n", n3, skipped3)
 				}
-				n, skipped, err := captureV22Shadow(*dir, m, rotationRecords, time.Now().UTC())
+				if os.Getenv("WRAITH_FAST_SKIP_V22") != "1" {
+                n, skipped, err := captureV22Shadow(*dir, m, rotationRecords, time.Now().UTC())
 				if err != nil {
 					fmt.Println("note: V2.2 shadow capture unavailable:", err)
 				} else {
 					fmt.Printf("V2.2 minutes shadow: %d frozen forecasts, %d ineligible; live picks unchanged.\n", n, skipped)
 				}
+                } else { fmt.Println("Fast: deferring V2.2 research simulation to full runs") }
 			}
 			if len(fallbackRecords) > 0 {
 				shadowDir := filepath.Join(*dir, rotation.EvidenceDirectory(rotation.FallbackPolicy))

@@ -22,12 +22,14 @@ class FastPregamePathTests(unittest.TestCase):
         self.assertIn("go run ./cmd/games -settle",script)
         self.assertIn("go run ./cmd/gamepace -fast",script)
         self.assertLess(script.index("go run ./cmd/v2 settle"),script.index('--empty-slate'))
-        self.assertLess(script.index("go run ./cmd/v2 settle"),script.index("go run ./cmd/predict"))
+        self.assertLess(script.index("go run ./cmd/v2 settle"),script.index("1260s"))
 
     def test_fast_predict_skips_only_non_selection_scenarios(self):
         script = (ROOT / "scripts/fast_pregame.sh").read_text(encoding="utf-8")
         self.assertIn('-fastdetails', script)
-        self.assertIn('go run ./cmd/predict', script)
+        self.assertIn('1260s "$predict_bin" -rotationpolicy', script)
+        self.assertLess(script.index('go build -o "$predict_bin" ./cmd/predict'), script.index('go run ./cmd/pull snapshot'))
+        self.assertIn('WRAITH_FAST_SKIP_V22=1', script)
         self.assertIn('cmd/pull snapshot', script)
         # Only diagnostic scenario fields are optional; current injury check
         # remains mandatory and is never masked by an echo fallback.
@@ -39,7 +41,7 @@ class FastPregamePathTests(unittest.TestCase):
         self.assertLess(script.index("go run ./cmd/pull snapshot"),
                         script.index("python3 scripts/verify_pregame_injuries.py"))
         self.assertLess(script.index("verify_pregame_injuries.py"),
-                        script.index("go run ./cmd/predict"))
+                        script.index("1260s"))
         self.assertLess(script.index("verify_pregame_injuries.py"),
                         script.index("go run ./cmd/games\n"))
         self.assertIn("set -euo pipefail", script)
