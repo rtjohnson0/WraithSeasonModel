@@ -36,3 +36,18 @@ export function orderMatchup(rows,mode='balanced'){
  }
  return [...first,...ranked]
 }
+
+// Input is already ranked and filtered. Keep every row reachable on expansion.
+export function matchupPreview(rows,cap=4){
+ const seen=new Set(),first=[],rest=[]
+ for(const row of rows){
+  const p=row.entry,id=p.player_id??p.player
+  if(first.length>=cap||id==null||seen.has(id)||row.next?.selectionEvidence?.overlap){
+   rest.push(row)
+  }else{
+   seen.add(id)
+   first.push(row)
+  }
+ }
+ return {rows:[...first,...rest],size:first.length}
+}
