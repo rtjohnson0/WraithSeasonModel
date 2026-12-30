@@ -12,6 +12,10 @@ import (
 // PropCalibration learns each exact stat/combination separately from the new
 // revision's own frozen raw predictions. No previous policy wins are imported.
 type PropCalibration struct {
+ SingleOverN int `json:"singleOverN,omitempty"`
+ SingleUnderN int `json:"singleUnderN,omitempty"`
+ SingleOverGain float64 `json:"singleOverGain,omitempty"`
+ SingleUnderGain float64 `json:"singleUnderGain,omitempty"`
  ComboOverN int `json:"comboOverN,omitempty"`
  ComboUnderN int `json:"comboUnderN,omitempty"`
  ComboOverGain float64 `json:"comboOverGain,omitempty"`
@@ -237,6 +241,9 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
                 case "UNDER": c.ComboUnderN++; c.ComboUnderGain+=delta
                 }
             }
+            if !data.Stat(stat).IsCombo() {
+                c.recordSingleGain(receipts[r.key].side,delta)
+            }
             gain += delta
             brier += (base-r.y)*(base-r.y) - (p-r.y)*(p-r.y)
             validationDates[r.date]+=delta
@@ -250,7 +257,9 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
         c.MarketBrierGain/=float64(c.ValidationN)
         if c.ComboOverN>0{c.ComboOverGain/=float64(c.ComboOverN)}
         if c.ComboUnderN>0{c.ComboUnderGain/=float64(c.ComboUnderN)}
-        if calibrationPromotion(c) && data.Stat(stat).IsCombo() && !comboDirectionCheck(c) {
+        if calibrationPromotion(c) && !data.Stat(stat).IsCombo() && !c.singleDirectionsOK() {
+            c.Reason="Incumbent retained: singles need 20 holdout forecasts per frozen side and nonnegative log-loss gain on each"
+        } else if calibrationPromotion(c) && data.Stat(stat).IsCombo() && !comboDirectionCheck(c) {
             c.Reason="Incumbent retained: combo needs 20 holdout forecasts per side and nonnegative log-loss gain on both sides"
         } else if calibrationPromotion(c) && !(finite(c.MarketLogGain)&&finite(c.MarketBrierGain)&&c.MarketLogGain>0&&c.MarketBrierGain>0){
             c.Reason="Incumbent retained: challenger did not beat the frozen market on both held-out scores"
@@ -302,4 +311,24 @@ func statOf(f Forecast) data.Stat { return data.Stat(f.Stat) }
 
 func comboDirectionCheck(c PropCalibration) bool {
  return c.ComboOverN>=20 && c.ComboUnderN>=20 && finite(c.ComboOverGain) && finite(c.ComboUnderGain) && c.ComboOverGain>=0 && c.ComboUnderGain>=0
+}
+
+// Use the incumbent side frozen at capture, never the outcome or the
+// challenger's preferred direction. Maintain means for audit serialization.
+func (c *PropCalibration) recordSingleGain(side string, delta float64) {
+ switch side {
+ case "OVER":
+  c.SingleOverN++
+  c.SingleOverGain+=(delta-c.SingleOverGain)/float64(c.SingleOverN)
+ case "UNDER":
+  c.SingleUnderN++
+  c.SingleUnderGain+=(delta-c.SingleUnderGain)/float64(c.SingleUnderN)
+ }
+}
+
+func (c PropCalibration) singleDirectionsOK() bool {
+ return c.SingleOverN>=20 && c.SingleUnderN>=20 &&
+  c.SingleOverN+c.SingleUnderN==c.ValidationN &&
+  finite(c.SingleOverGain) && finite(c.SingleUnderGain) &&
+  c.SingleOverGain>=0 && c.SingleUnderGain>=0
 }
