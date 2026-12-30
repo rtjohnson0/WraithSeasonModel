@@ -56,6 +56,21 @@ func reconciliationWorkload(hist []data.PlayerGame, team int, date string) (floa
  return vals[len(vals)/2],6,true
 }
 
+// A three-game stable role can reveal a stale inherited target. Move at
+// most four minutes per reconciliation and keep the same team constraints.
+func roleAnchor(current float64, recent []float64) float64 {
+ if current<=0 || len(recent)<3{return current}
+ low,high:=48.,0.
+ for _,m:=range recent[:3]{
+  if !finite(m)||m<8||m>48{return current}
+  low=math.Min(low,m);high=math.Max(high,m)
+ }
+ if high-low>5{return current}
+ if low-current>=6{return current+math.Min(4,(low-current)/2)}
+ if current-high>=6{return current-math.Min(4,(current-high)/2)}
+ return current
+}
+
 // Reconcile structural allocations against two independent signals: the
 // inherited per-player target and the median of five verified active games.
 // Both must disagree before a structural target is changed. The five-minute
@@ -72,12 +87,15 @@ func guardStructuralRoster(roster []rotation.Replacement, wants map[int]float64,
   hi[i]=math.Min(48,p.Projected+5)
   if p.Projected==0{hi[i]=0} // confirmed outs/zero workload stay zero
   if w,ok:=wants[p.PlayerID];ok && w>0 && w<=48 && finite(w) && p.Projected>0{
+   recent:=activeWorkloadSample(hist[p.PlayerID],team,date,14)
+   w=roleAnchor(w,recent)
+   if adjusted:=roleAnchor(p.Projected,recent);adjusted!=p.Projected && math.Abs(adjusted-w)<math.Abs(p.Projected-w){out[i].Projected=adjusted}
    if m,tolerance,ok:=reconciliationWorkload(hist[p.PlayerID],team,date);ok{
     lo[i]=clamp(math.Min(w,m)-tolerance,0,48)
     hi[i]=clamp(math.Max(w,m)+tolerance,lo[i],48)
    }
   }
-  out[i].Projected=clamp(p.Projected,lo[i],hi[i])
+  out[i].Projected=clamp(out[i].Projected,lo[i],hi[i])
   changed=changed||math.Abs(out[i].Projected-p.Projected)>1e-8
   sum+=out[i].Projected
  }

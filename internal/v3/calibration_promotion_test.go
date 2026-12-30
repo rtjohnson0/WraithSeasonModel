@@ -20,3 +20,12 @@ func TestMarketResidualRejectsReversedSignal(t *testing.T) {
  good:=fitMarketResidual(rows)
  if good.Model<=0 || good.Model>1 || good.Model+good.Market!=1 || good.probability(.9,.5)<=.5 {t.Fatal(good)}
 }
+
+func TestComboDirectionCheck(t *testing.T){
+ c:=PropCalibration{ComboOverN:25,ComboUnderN:24,ComboOverGain:.02,ComboUnderGain:-.001}
+ if comboDirectionCheck(c){t.Fatal("aggregate gain masked losing side")}
+ c.ComboUnderGain=.001
+ if !comboDirectionCheck(c){t.Fatal("supported directions rejected")}
+ c.ComboOverN=19
+ if comboDirectionCheck(c){t.Fatal("thin over sample")}
+}

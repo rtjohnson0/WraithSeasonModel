@@ -16,14 +16,27 @@ test -s "data/stats_${season}.jsonl" || { echo "Cached season missing; full Dail
 echo "== SETTLE: refresh final stats with overlapping recent dates =="
 # Retry only the incremental input stage. Never repeat settlement writes.
 refresh_finals() {
-  local attempt status
+  local attempt status usable=0
   for attempt in 1 2 3; do
     if go run ./cmd/pull stats -seasons "$season" -new; then
-      return 0
+      usable=1
+      if python3 scripts/final_coverage.py "data/stats_${season}.jsonl"; then
+        return 0
+      else
+        status=$?
+      fi
+      if (( status != 3 )); then
+        echo "::warning::Final coverage could not be verified. Keeping strict graders enabled."
+        return 0
+      fi
     else
       status=$?
     fi
     if (( attempt == 3 )); then
+      if (( usable )); then
+        echo "::warning::Incomplete final coverage after three attempts. Grade verified rows only."
+        return 0
+      fi
       echo "::error::Final stats ingestion failed after three attempts; grading stopped"
       return "$status"
     fi
