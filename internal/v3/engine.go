@@ -116,7 +116,7 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 	training := map[string]*Training{}
 	lineupTraining := map[string]*LineupTraining{}
 	for _, f := range frozen {
-		if f.Date >= date || !Valid(f) || data.Stat(f.Stat).IsCombo() {
+		if f.Date >= date || data.Stat(f.Stat).IsCombo() || !Valid(f) {
 			continue
 		}
 		g := finals.Grade(f.Entry, 0)
@@ -176,7 +176,8 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 	if e != nil {
 		return nil, e
 	}
-	ownCal := fitPropCalibrations(graded, date, at)
+	fitStarted:=time.Now()
+    ownCal := fitPropCalibrations(graded, date, at)
 	transferred, _, err := TransferCalibrations(dir, date, at, finals)
 	if err != nil {
 		return nil, err
@@ -187,6 +188,8 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
 		}
 	}
 	minutesRev:="joint";if settledFile==ProductionSettledFile{minutesRev="production"}
+ fmt.Printf("V3 calibration and transfer: %s\n",time.Since(fitStarted))
+ fitStarted=time.Now()
  minutesModel:=fitLearnedMinutes(graded,date,at,minutesRev)
  fmt.Printf("Learned minutes shadow: %s / %d player-games / %d dates / active=%t\n",minutesRev,minutesModel.N,minutesModel.Days,len(minutesModel.Coef)>0)
  scripts:=fitGameScripts(graded,available,date,at,minutesRev)
@@ -196,9 +199,12 @@ func New(dir, date string, m *predictor.Model, at time.Time) (*Engine, error) {
  if err:=writeContextGateReceipt(dir,date,at,minutesRev,competitive,headToHead);err!=nil{fmt.Printf("Context receipt unavailable: %v\n",err)}
  profileGames,_:=gamepace.Build(available)
  rotationRows:=rotationSamples(available)
+ fmt.Printf("V3 minutes and matchup fits: %s\n",time.Since(fitStarted))
+ fitStarted=time.Now()
  residualFit:=fitResidualContext(graded,date,at,minutesRev)
  residualGate:=fitResidualMinutesGate(graded,date,at,minutesRev)
  contextGates:=fitContextGates(graded,date,at,minutesRev)
+ fmt.Printf("V3 residual and context fits: %s\n",time.Since(fitStarted))
  if err:=writeResidualUpgradeReceipt(dir,date,at,minutesRev,residualFit,residualGate,contextGates);err!=nil{fmt.Printf("Residual upgrade receipt unavailable: %v\n",err)}
  return &Engine{ResidualFit:residualFit,ResidualMinutesGate:residualGate,RotationGate:fitTeamRotationGate(graded,rotationRows,date,at,minutesRev),RotationSamples:rotationRows,ContextGates:contextGates,SelectionResults:graded,Ensemble:fitEnsembles(graded,date,at,minutesRev),GameScripts:scripts,StrengthGames:strengthGames(available),OpponentProfiles:opponentProfiles(profileGames,date,at),LineupHistory:lineupHistory(available),Competitive:competitive,HeadToHead:headToHead,MatchupMinutes:fitMatchupMinutes(graded,earlier,date,at,minutesRev),LearnedMinutes:minutesModel,MinuteRisk:fitMinuteRisk(graded,date,at),Correlation: combo.Load(filepath.Join(dir, "combocorr.json")), Production: plan, Fresh: fresh, PropCal: ownCal, Lineups: fitLineups(lineupRows, date), Priors: ix.ConversionPriors(date), cache: map[[2]int]Context{}, Earlier: earlier, Opportunity: ix, Minutes: rateupgrade.Fit(history, date, at), Learned: Fit(train, date), m: m, at: at, Names: names, Matchups: matchupctx.Build(available, date)}, nil
 }
