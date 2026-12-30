@@ -105,7 +105,7 @@ act(()=>root.render(React.createElement(V3,{site:sparse,key:'expired-live'})));
 assert(document.querySelector('.v3-slate-status').textContent.includes('Quotes expired'));
 assert.equal(document.querySelectorAll('.v3-pick').length,0);
 const researchButtons=[...document.querySelectorAll('.v3-matchup-actions button')].filter(b=>b.textContent.startsWith('Show research for '));
-assert.equal(researchButtons.length,3);
+assert.equal(researchButtons.length,2); // Third game has no quotes.
 for(const button of researchButtons){
  assert.equal(button.getAttribute('aria-expanded'),'false');
  act(()=>button.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
