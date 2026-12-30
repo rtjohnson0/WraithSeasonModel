@@ -69,3 +69,10 @@ func TestHighMarginComboStress(t *testing.T){
  applyMainGuard(f,ev,selectionHistory{})
  if !ev.MainBlocked||ev.StressProbability!=nil{t.Fatal(ev)}
 }
+
+func TestSelectionIndexStableAndReadOnly(t *testing.T) {
+ rows:=make([]Result,3)
+ rows[0].LoggedAt="b";rows[1].LoggedAt="a";rows[2].LoggedAt="a"
+ ordered:=orderSelectionResults(rows)
+ if ordered[0]!=&rows[1]||ordered[1]!=&rows[2]||ordered[2]!=&rows[0]||rows[0].LoggedAt!="b"{t.Fatal("unstable capture index")}
+}
