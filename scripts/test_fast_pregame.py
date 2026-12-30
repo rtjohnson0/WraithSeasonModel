@@ -7,7 +7,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class FastPregamePathTests(unittest.TestCase):
     def test_no_slow_downloads_or_retraining_in_fast_run(self):
         script = (ROOT / "scripts/fast_pregame.sh").read_text(encoding="utf-8")
-        for forbidden in ("cmd/pull stats", "cmd/pull advanced",
+        pulls = [line.strip() for line in script.splitlines() if 'cmd/pull stats' in line]
+        self.assertEqual(len(pulls), 1)
+        self.assertTrue(pulls[0].startswith('timed_stage timeout 120s go run ./cmd/pull stats -seasons "$season" -new ||'))
+        self.assertLess(script.index('if [ "$coverage_status" = 3 ]'), script.index('cmd/pull stats'))
+        self.assertLess(script.index('cmd/pull stats'), script.index('cmd/pull snapshot'))
+        for forbidden in ("cmd/pull advanced",
                           "cmd/pull context -seasons", "refresh_models.py",
                           "calibrate_games.py", "cmd/rotationaudit",
                           "cmd/minutesaudit", "cmd/accuracy",
@@ -79,7 +84,7 @@ class V3ForwardWorkflowTests(unittest.TestCase):
     def test_v3_grades_off_nights_and_captures_after_current_game_model(self):
         from pathlib import Path
         script=(Path(__file__).resolve().parent/'fast_pregame.sh').read_text()
-        self.assertLess(script.index('go run ./cmd/v3 -settle'),script.index('if python3'))
+        self.assertLess(script.index('go run ./cmd/v3 -settle'),script.index('if python3 scripts/verify_pregame_injuries.py --empty-slate'))
         self.assertGreater(script.index('go run ./cmd/v3 ||'),script.index('go run ./cmd/gamepace -fast'))
         for name in ('daily.sh','pretip.sh','daily.ps1','pretip.ps1'):
             text=(Path(__file__).resolve().parent/name).read_text()
