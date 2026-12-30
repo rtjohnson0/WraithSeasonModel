@@ -115,3 +115,11 @@ func TestAlignedBaselineCanStillLagRole(t *testing.T){
  guardUnverifiedWorkload(f,15,h,1,false)
  if f.Next.SelectionEvidence.MainBlocked{t.Fatal("wrong direction")}
 }
+
+func TestRoleAnchorLimits(t *testing.T){
+ for _,c:=range []struct{start,want float64; recent []float64}{
+  {15,19,[]float64{26,25,27}}, {36,32,[]float64{23,25,26}},
+  {0,0,[]float64{25,25,25}}, {15,15,[]float64{28,25}},
+  {15,15,[]float64{30,15,30}}, {15,15,[]float64{52,51,53}},
+ }{if got:=roleAnchor(c.start,c.recent);got!=c.want{t.Fatalf("%v => %v",c,got)}}
+}
