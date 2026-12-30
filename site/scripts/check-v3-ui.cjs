@@ -103,6 +103,14 @@ select('Minimum Wraith Score','55');click('Results & record');assert.equal(docum
 Date.now=()=>Date.parse('2026-12-14T18:31:00Z');
 act(()=>root.render(React.createElement(V3,{site:sparse,key:'expired-live'})));
 assert(document.querySelector('.v3-slate-status').textContent.includes('Quotes expired'));
+assert.equal(document.querySelectorAll('.v3-pick').length,0);
+const researchButtons=[...document.querySelectorAll('.v3-matchup-actions button')].filter(b=>b.textContent.startsWith('Show research for '));
+assert.equal(researchButtons.length,3);
+for(const button of researchButtons){
+ assert.equal(button.getAttribute('aria-expanded'),'false');
+ act(()=>button.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
+ assert.equal(button.getAttribute('aria-expanded'),'true');
+}
 assert.equal(document.querySelectorAll('.v3-pick').length,4);
 assert.equal(document.querySelectorAll('[aria-label="Expired quote research"] .v3-pick').length,4);
 assert(document.querySelector('[aria-label="Expired quote research"]').textContent.includes('Not current plays'));
