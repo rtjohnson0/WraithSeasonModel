@@ -85,7 +85,13 @@ class V3ForwardWorkflowTests(unittest.TestCase):
         from pathlib import Path
         script=(Path(__file__).resolve().parent/'fast_pregame.sh').read_text()
         self.assertLess(script.index('go run ./cmd/v3 -settle'),script.index('if python3 scripts/verify_pregame_injuries.py --empty-slate'))
-        self.assertGreater(script.index('go run ./cmd/v3 ||'),script.index('go run ./cmd/gamepace -fast'))
+        self.assertGreater(script.index('go run ./cmd/v3 -defer-report ||'),script.index('go run ./cmd/gamepace -fast'))
+        root=Path(__file__).resolve().parents[1]
+        capture=(root/'cmd/v3/main.go').read_text()
+        self.assertLess(capture.index('v3.CaptureGames('),capture.index('v3.WriteDiagnostics('))
+        self.assertLess(capture.index('v3.WriteDiagnostics('),capture.index('if *deferReport {'))
+        self.assertLess(capture.index('if *deferReport {'),capture.index('v3.ReportFor('))
+        self.assertIn('v3.ReportFor(', (root/'cmd/export/v3.go').read_text())
         for name in ('daily.sh','pretip.sh','daily.ps1','pretip.ps1'):
             text=(Path(__file__).resolve().parent/name).read_text()
             self.assertIn('go run ./cmd/v3',text,name)

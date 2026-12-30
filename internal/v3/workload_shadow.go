@@ -114,17 +114,30 @@ func scoreWorkloadShadow(rows []Forecast, grades map[string]picklog.Settled, min
  return scoreSelectedWorkload(rows, grades, minutes, date, func(f Forecast)*WorkloadShadow{if f.Next==nil{return nil};return f.Next.WorkloadShadow})
 }
 func scoreSelectedWorkload(rows []Forecast, grades map[string]picklog.Settled, minutes map[string]*float64, date string, selectShadow func(Forecast)*WorkloadShadow)*WorkloadComparison{
-	out:=&WorkloadComparison{}
-	old,newScores:=map[string]*Score{},map[string]*Score{}
-	seen,players,days:=map[string]bool{},map[string]bool{},map[string]bool{}
+ valid:=make([]Forecast,0,len(rows))
+ for _,f:=range rows{if Valid(f){valid=append(valid,f)}}
+ return orderedWorkloadRows(valid).score(grades,minutes,date,selectShadow)
+}
+
+// One stable ordering per report. Never sort the frozen input in place.
+type workloadRows []Forecast
+
+func orderedWorkloadRows(rows []Forecast) workloadRows {
 	ordered:=append([]Forecast(nil),rows...)
 	sort.SliceStable(ordered,func(i,j int)bool{
 		if ordered[i].LoggedAt!=ordered[j].LoggedAt{return ordered[i].LoggedAt<ordered[j].LoggedAt}
 		return key(ordered[i])<key(ordered[j])
 	})
+	return ordered
+}
+
+func (ordered workloadRows) score(grades map[string]picklog.Settled, minutes map[string]*float64, date string, selectShadow func(Forecast)*WorkloadShadow)*WorkloadComparison{
+	out:=&WorkloadComparison{}
+	old,newScores:=map[string]*Score{},map[string]*Score{}
+	seen,players,days:=map[string]bool{},map[string]bool{},map[string]bool{}
 	for _,f:=range ordered{
 		s:=selectShadow(f)
-		if f.Date>date||s==nil||seen[key(f)]||!Valid(f){continue}
+		if f.Date>date||s==nil||seen[key(f)]{continue}
 		seen[key(f)]=true
 		g:=grades[key(f)]
 		stamp,err:=time.Parse(time.RFC3339Nano,g.SourceFetchedAt)

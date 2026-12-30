@@ -56,3 +56,17 @@ func TestWorkloadComparisonCountsOnePlayerGame(t *testing.T){
 	pending:=scoreWorkloadShadow([]Forecast{f,f},map[string]picklog.Settled{},nil,"2026-12-11")
 	if pending==nil||pending.Players!=0||pending.Incumbent[0].Pending!=1{t.Fatal(pending)}
 }
+
+func TestWorkloadOrderingKeepsDuplicateCandidatesAndInputOrder(t *testing.T) {
+ f:=fixture(t,data.Points,17.5)
+ late:=f
+ late.LoggedAt="2099-01-01T00:00:00Z"
+ rows:=[]Forecast{late,f,f}
+ ordered:=orderedWorkloadRows(rows)
+ if len(ordered)!=3||ordered[0].LoggedAt!=f.LoggedAt||ordered[1].LoggedAt!=f.LoggedAt||ordered[2].LoggedAt!=late.LoggedAt||rows[0].LoggedAt!=late.LoggedAt{
+  t.Fatal("shared ordering must retain duplicates without mutating the ledger")
+ }
+ calls:=0
+ scoreSelectedWorkload([]Forecast{{}},nil,nil,"2099-01-01",func(Forecast)*WorkloadShadow{calls++;return nil})
+ if calls!=0{t.Fatal("unvalidated standalone row reached workload comparison")}
+}
