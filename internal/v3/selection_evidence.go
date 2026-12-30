@@ -127,7 +127,9 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
   // Stress candidates that could reach main. forecastPrice retains the
   // saved calibration and shared combo simulation for the exact line.
   combo:=data.Stat(f.Stat).IsCombo()
-  if out.Edge>=.015 && (out.Edge<.05 || (combo && ModelScore(f)>=MainScoreFloor)) {
+  // A large estimated edge is not evidence of workload stability.
+  // Include every promotable single, even at the five-point boundary.
+  if out.Edge>=.015 && (out.Edge<.05 || ModelScore(f)+1e-9>=MainScoreFloor) {
    if stress,ok:=stressedSideProbability(f,target);ok{
     out.StressProbability=&stress
     priceFragile=stress<out.BreakEven-.04&&f.Prob-stress>=.08
@@ -138,7 +140,9 @@ func applyMainGuard(f Forecast, out *SelectionEvidence, directional selectionHis
  switch {
  case out.Support>=100&&out.Dates>=7&&!out.Eligible:
   out.MainBlocked=true;out.GuardReason="Matched forward evidence did not clear the conservative price gate"
- case data.Stat(f.Stat).IsCombo() && out.Edge>=.015 && ModelScore(f)>=MainScoreFloor && out.StressProbability==nil:
+ case !data.Stat(f.Stat).IsCombo() && out.Edge>=.05 && ModelScore(f)+1e-9>=MainScoreFloor && out.StressProbability==nil:
+  out.MainBlocked=true;out.GuardReason="High-margin single workload repricing unavailable"
+ case data.Stat(f.Stat).IsCombo() && out.Edge>=.015 && ModelScore(f)+1e-9>=MainScoreFloor && out.StressProbability==nil:
   out.MainBlocked=true;out.GuardReason="Combo workload repricing unavailable"
  case out.Edge<.015:
   out.MainBlocked=true;out.GuardReason="Conservative probability does not clear the quoted price by 1.5 percentage points"
