@@ -4,7 +4,7 @@ import V3DailyRecap from './V3DailyRecap.jsx'
 import {LossDiagnostics} from './V3Research.jsx'
 import ChallengerOverview from './ChallengerOverview.jsx'
 import {v3Report,v3Rows,v3ResearchRows,v3SavedRows,partitionV3LiveReport,v3SelectionFunnel,v3HasLiveRows,v3BoardRows,v3GameGroups,v3MergeSavedGroups,v3CoverageGroups,v3CompletedDate,v3Revisions,v3ResultRevision,v3Summary,v3Dates,filterV3Rows} from './v3Data.js'
-import {priceContext,orderMatchup,passesPriceFilter} from './v3Presentation.js'
+import {priceContext,orderMatchup,passesPriceFilter,matchupPreview} from './v3Presentation.js'
 import GameResearchCenter from './GameResearchCenter.jsx'
 import V3SlateOverview from './V3SlateOverview.jsx'
 import RotationIntelligence from './RotationIntelligence.jsx'
@@ -66,19 +66,26 @@ function ResearchCards({rows,label,combo,children}){
 }
 // Expand one matchup without changing the rest of the slate or any saved selection.
 function MatchupCards({group,combo,scope,board,date,compact=false,liveResearch=false,record=false}){
- const initial=record?6:4
- const [limit,setLimit]=useState(initial)
+ const preview=board?matchupPreview(group.rows,combo?2:4):null
+ const initial=preview?.size??(record?6:4)
+ const [extra,setExtra]=useState(0)
+ const [researchOpen,setResearchOpen]=useState(false)
+ const researchSize=(group.watchlist?.length||0)+(group.researchOnly?.length||0)+(group.saved?.length||0)
+ const limit=initial+extra
  const count=Math.min(limit,group.rows.length),remaining=group.rows.length-count
  const label=record?'results':board?'qualifying':'research'
  return <section className="v3-game-group" aria-label={group.matchup}>
   <div className="v3-group-heading"><div><span className="v3-dot"/><b>{group.matchup}</b><span>{clock(group.tip)}</span></div><small>{date==='ALL'?prettyDate(group.date)+' · ':''}{count} of {group.rows.length} {label} shown{group.secondary?.length>0?' · '+group.secondary.length+' secondary':''}{group.saved?.length>0?' · '+group.saved.length+' expired':''}</small></div>
-  {record?<div className="v3-results-cards result-explorer"><ResultCards rows={group.rows.slice(0,count).map(r=>({...v3ResultRow(r),matchup:group.matchup}))}/></div>:<div className="v3-grid prop-grid v3-prop-grid">{group.rows.slice(0,count).map(row=>compact?<CompactPick key={pickKey(row)} row={row} combo={combo} scope={board?scope:undefined} researchLabel={board?undefined:'Research forecast'} liveResearch={liveResearch}/>:<Pick liveResearch={liveResearch} riskView={board&&scope==='leans'} mainView={board&&scope==='main'} key={pickKey(row)} row={row} combo={combo}/>)}</div>}
+  {record?<div className="v3-results-cards result-explorer"><ResultCards rows={group.rows.slice(0,count).map(r=>({...v3ResultRow(r),matchup:group.matchup}))}/></div>:<div className="v3-grid prop-grid v3-prop-grid">{(preview?.rows??group.rows).slice(0,count).map(row=>compact?<CompactPick key={pickKey(row)} row={row} combo={combo} scope={board?scope:undefined} researchLabel={board?undefined:'Research forecast'} liveResearch={liveResearch}/>:<Pick liveResearch={liveResearch} riskView={board&&scope==='leans'} mainView={board&&scope==='main'} key={pickKey(row)} row={row} combo={combo}/>)}</div>}
   {group.secondary?.length>0&&<div className="v3-panel"><h3>Secondary matchup options <small>· Model leans</small></h3><p className="v3-note">Lower-confidence leans, not main plays. These did not clear every main selection rule. Review the saved price and risk.</p><div className="v3-grid prop-grid v3-prop-grid">{group.secondary.map(row=>compact?<CompactPick key={pickKey(row)} row={row} combo={combo} scope="leans"/>:<Pick key={pickKey(row)} row={row} combo={combo} riskView/>)}</div></div>}
+  {board&&researchSize>0&&<div className="v3-matchup-actions"><button type="button" className="record-more" aria-expanded={researchOpen} onClick={()=>setResearchOpen(v=>!v)}>{researchOpen?'Hide':'Show'} research for {group.matchup} ({researchSize})</button></div>}
+  {(!board||researchOpen)&&<>
   {group.watchlist?.length>0&&<ResearchCards rows={group.watchlist} label="Watchlist research" combo={combo}><p className="v3-note">These have not cleared the price or evidence rules. They are not recommendations.</p></ResearchCards>}
   {group.researchOnly?.length>0&&<ResearchCards rows={group.researchOnly} label="Additional matchup projections" combo={combo}><p className="v3-note">Research only. No positive-edge recommendation is implied.</p></ResearchCards>}
   {group.saved?.length>0&&<ResearchCards rows={group.saved} label="Expired quote research" combo={combo}><p className="v3-note">Original same-day capture. Lines and availability may have changed. Not current plays or secondary recommendations.</p></ResearchCards>}
+  </>}
   {group.secondary&&group.rows.length===0&&group.secondary.length===0&&<p className="v3-note">No qualifying main or secondary option at this capture. See Research pool for forecasts that did not pass the selection rules.</p>}
-  {group.rows.length>initial&&<div className="v3-matchup-actions">{remaining>0&&<button type="button" className="record-more" aria-expanded={limit>initial} onClick={()=>setLimit(n=>n+6)}>Show {Math.min(6,remaining)} more for {group.matchup} ({remaining} remaining)</button>}{limit>initial&&<button type="button" className="record-more" onClick={()=>setLimit(initial)}>Collapse matchup</button>}</div>}
+  {group.rows.length>initial&&<div className="v3-matchup-actions">{remaining>0&&<button type="button" className="record-more" aria-expanded={limit>initial} onClick={()=>setExtra(n=>n+6)}>Show {Math.min(6,remaining)} more for {group.matchup} ({remaining} remaining)</button>}{limit>initial&&<button type="button" className="record-more" onClick={()=>setExtra(0)}>Collapse matchup</button>}</div>}
  </section>
 }
 function ForwardRepairs({report}){
@@ -161,7 +168,7 @@ export default function V3({site,initialView="board",initialTab="props",onLoadHi
    </details>
    {view==='board'&&(compact?<details className="v3-mobile-research"><summary>Game research & context</summary><GameResearchCenter report={report} date={date}/></details>:<GameResearchCenter report={report} date={date}/>)}
    {view==='board'&&(compact?<details className="v3-mobile-research"><summary>Slate coverage &amp; card display</summary><V3SlateOverview groups={shown} compact={compact} onCompact={setCompact}/></details>:<V3SlateOverview groups={shown} compact={compact} onCompact={setCompact}/>)}
-   <p className="v3-pool-note">{view==='record'?'Visibility changes do not rewrite the record. All tracked forecasts remain available in this view.':view==='research'?(liveCapture?'Includes the current main board and unselected forecasts. Older tracked forecasts are in Results & record.':'These forecasts are preserved at their original capture; open Results & record for outcomes.'):'Four qualifying cards per matchup are visible first. On the unfiltered current main board, sparse matchups can show separately labeled secondary options (up to two combined with main plays). No forced picks; the frozen record remains separate.'}</p>
+   <p className="v3-pool-note">{view==='record'?'Visibility changes do not rewrite the record. All tracked forecasts remain available in this view.':view==='research'?(liveCapture?'Includes the current main board and unselected forecasts. Older tracked forecasts are in Results & record.':'These forecasts are preserved at their original capture; open Results & record for outcomes.'):'Each game opens with up to four different players for singles or two for combos. Expand for more picks or open research separately. On the unfiltered current main board, sparse matchups can show separately labeled secondary options (up to two combined with main plays). No forced picks; the frozen record remains separate.'}</p>
    {visibleGroups.length?visibleGroups.map(g=><MatchupCards key={filterKey+'/'+g.key} group={g} liveResearch={view==='research'&&liveCapture} compact={compact} board={view==='board'} record={view==='record'} scope={scope} combo={combo} date={date}/>):<div className="v3-empty"><span>◇</span><h3>{view==='record'?'No results match this view.':'No plays match this view.'}</h3><p>{liveCapture?'No current forecasts match these filters. Clear filters or explore the research pool. Older picks are never substituted.':'Try another date, market or direction.'}</p></div>}
    {view==='board'&&filtered.length>0&&<p className="v3-featured-note">{filtered.length} qualifying {combo?'combos':'props'} across {shown.filter(g=>g.rows.length>0).length} matchups · expand each game for more. Ranking never uses results. Full tracked pool: {researchCount}.</p>}
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {priceContext,passesPriceFilter,orderMatchup} from './v3Presentation.js'
+import {priceContext,passesPriceFilter,orderMatchup,matchupPreview} from './v3Presentation.js'
 const row=(id,stat,prob,odds)=>({entry:{player_id:id,stat,prob,odds},variants:{minutes:prob,context:prob,opportunity:prob,full:prob}})
 test('price comparison is against actual quoted break-even, not no-vig probability',()=>{
  assert.equal(priceContext(row(1,'threes',.7,-250)).breakEven,250/350)
@@ -33,4 +33,18 @@ test('balanced uses downside receipts while manual modes preserve raw order',()=
  assert.equal(orderMatchup(rows)[0],single)
  for(const mode of ['confidence','value'])assert.equal(orderMatchup(rows,mode)[0],combo)
  assert.equal(rows[0],combo)
+})
+
+test('preview limits exposure without losing ranked alternatives or using outcomes',()=>{
+ const rows=[1,1,2,3,4,5,6].map(id=>row(id,'points',.6,-110))
+ rows[2].next={selectionEvidence:{overlap:{}}}
+ rows[1].result='WIN'
+ const preview=matchupPreview(rows)
+ assert.equal(preview.size,4)
+ assert.deepEqual(preview.rows.map(r=>r.entry.player_id),[1,3,4,5,1,2,6])
+ assert.equal(new Set(preview.rows).size,rows.length)
+ assert.equal(matchupPreview(rows,2).size,2)
+ assert.equal(matchupPreview([rows[2]]).size,0)
+ assert.equal(matchupPreview([]).size,0)
+ assert.equal(rows[1].result,'WIN')
 })
