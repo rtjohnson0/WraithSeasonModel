@@ -17,10 +17,14 @@ func main() {
 	dir := flag.String("data", "data", "data directory")
 	date := flag.String("date", "", "slate date, Eastern")
 	settle := flag.Bool("settle", false, "grade existing forecasts only; never capture historical forecasts")
+	deferReport := flag.Bool("defer-report", false, "capture and write diagnostics, leaving full report assembly to the site export")
 	quick := flag.Bool("quick", false, "settle only: skip duplicate diagnostics and full report assembly before pregame capture")
 	review := flag.Bool("review", false, "read-only loss diagnostics and walk-forward game score review; never capture or settle")
 	output := flag.String("out", "", "optional read-only review JSON output path")
 	flag.Parse()
+	if *deferReport && (*review || *settle) {
+		fail(fmt.Errorf("-defer-report is only valid during game capture"))
+	}
 	if *quick && (!*settle || *review) {
 		fail(fmt.Errorf("-quick requires -settle without -review"))
 	}
@@ -88,6 +92,10 @@ func main() {
 	}
 	if e := v3.WriteDiagnostics(*dir, *date, time.Now().UTC()); e != nil {
 		fail(e)
+	}
+	if *deferReport {
+		fmt.Println("V3 game capture and diagnostics complete; full report deferred to merged site export")
+		return
 	}
 	r, e := v3.ReportFor(*dir, *date)
 	if e != nil {
