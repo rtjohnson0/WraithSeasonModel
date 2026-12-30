@@ -33,12 +33,21 @@ func collectSelectionHistory(f Forecast, results []Result, at time.Time) selecti
  return collectMatchedSelectionHistory(f,results,at,true)
 }
 func collectMatchedSelectionHistory(f Forecast, results []Result, at time.Time, sameBand bool) selectionHistory {
+ return collectOrderedHistory(f,orderSelectionResults(results),at,sameBand)
+}
+func orderSelectionResults(results []Result) []*Result {
+ ordered:=make([]*Result,len(results))
+ for i:=range results{ordered[i]=&results[i]}
+ sort.SliceStable(ordered,func(i,j int)bool{return ordered[i].LoggedAt<ordered[j].LoggedAt})
+ return ordered
+}
+func collectOrderedHistory(f Forecast, ordered []*Result, at time.Time,sameBand bool) selectionHistory {
  out:=selectionHistory{}
  seen:=map[string]bool{};daily:=map[string]dayGap{}
- ordered:=append([]Result(nil),results...);sort.SliceStable(ordered,func(i,j int)bool{return ordered[i].LoggedAt<ordered[j].LoggedAt})
+
  sum:=0.
  for _,r:=range ordered{
-  g:=r.Forecast;age:=data.DayNumber(f.Date)-data.DayNumber(g.Date);ts,e:=time.Parse(time.RFC3339Nano,r.Grade.SourceFetchedAt)
+  if r.Stat!=f.Stat||r.Side!=f.Side{continue};g:=r.Forecast;age:=data.DayNumber(f.Date)-data.DayNumber(g.Date);ts,e:=time.Parse(time.RFC3339Nano,r.Grade.SourceFetchedAt)
   if age<1||age>60||e!=nil||!ts.Before(at)||minutesRevision(g)!=minutesRevision(f)||g.Stat!=f.Stat||g.Side!=f.Side||(sameBand&&reliabilityBand(g.Prob)!=reliabilityBand(f.Prob))||seen[key(g)]||!Valid(g)||!benchmarkGrade(g,r.Grade)||r.Grade.Result=="PUSH"{continue}
   seen[key(g)]=true;y:=0.;if r.Grade.Result=="WIN"{y=1}else if r.Grade.Result!="LOSS"{continue}
   d:=daily[g.Date];d.N++;d.Sum+=y-g.Prob;daily[g.Date]=d;sum+=y-g.Prob;out.Support++
