@@ -25,7 +25,18 @@ test -s data/model.json || { echo "Missing trained model; run the full Daily/boo
 test -s data/calibration.json || { echo "Missing calibration; run the full Daily/bootstrap." >&2; exit 1; }
 
 echo "== FAST: grade V2 singles and combos from cached final box scores =="
-# No download/backfill: reconcile only complete, identity-checked full-game finals.
+# Bounded recovery before quote capture if scheduled settlement missed games.
+if python3 scripts/final_coverage.py "data/stats_${season}.jsonl"; then
+  echo "No missing prior-slate games detected"
+else
+  coverage_status=$?
+  if [ "$coverage_status" = 3 ]; then
+    timed_stage timeout 120s go run ./cmd/pull stats -seasons "$season" -new || echo "::warning::Final stats refresh unavailable; grades may remain pending"
+    python3 scripts/final_coverage.py "data/stats_${season}.jsonl" || echo "::warning::Prior slate still incomplete; unresolved games remain pending"
+  else
+    echo "::warning::Could not check final coverage; using verified cached grades only"
+  fi
+fi
 # Run before the empty-slate exit so yesterday's combos still get graded off-night.
 timed_stage go run ./cmd/v2 settle || echo "V2 settlement unavailable; previous record retained"
 timed_stage go run ./cmd/v3 -settle -quick || echo "V3 settlement unavailable; record remains pending"
