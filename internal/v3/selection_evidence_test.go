@@ -76,3 +76,31 @@ func TestSelectionIndexStableAndReadOnly(t *testing.T) {
  ordered:=orderSelectionResults(rows)
  if ordered[0]!=&rows[1]||ordered[1]!=&rows[2]||ordered[2]!=&rows[0]||rows[0].LoggedAt!="b"{t.Fatal("unstable capture index")}
 }
+
+func TestHighMarginSingleRequiresAdverseRepricing(t *testing.T) {
+ for _,side:=range []string{"OVER","UNDER"} {
+  f:=fixture(t,data.Points,17.5)
+  f.Next=&NextEvidence{}
+  f.Side=side
+  f.Prob=.70
+  f.Odds=-110
+  f.Variants=map[string]float64{"minutes":.70,"context":.70,"opportunity":.70,"full":.70}
+  target:=f.ProjMin-4
+  if side=="UNDER"{target=f.ProjMin+4}
+  want,ok:=stressedSideProbability(f,target)
+  ev:=selectionEvidenceFromHistory(f,selectionHistory{})
+  applyMainGuard(f,ev,selectionHistory{})
+  if !ok||ev.StressProbability==nil||*ev.StressProbability!=want||ev.StressMinutes!=target{
+   t.Fatalf("%s missing adverse price: %+v",side,ev)
+  }
+  if want<ev.BreakEven-.04 && f.Prob-want>=.08 && !ev.MainBlocked{t.Fatal("fragile single passed")}
+  f.Distributions=nil
+  ev=selectionEvidenceFromHistory(f,selectionHistory{})
+  applyMainGuard(f,ev,selectionHistory{})
+  if !ev.MainBlocked||ev.Eligible||ev.StressProbability!=nil{t.Fatal(ev)}
+  f.Next.SelectionEvidence=ev
+  rows:=[]Forecast{f}
+  Rank(rows)
+  if rows[0].Tier=="PAPER"||rows[0].Prob!=.70{t.Fatal("missing stress promoted or probability changed")}
+ }
+}
