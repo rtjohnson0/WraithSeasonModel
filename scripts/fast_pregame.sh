@@ -103,6 +103,8 @@ timed_stage timeout 120s go run ./cmd/pull oddsrefresh || echo "Fresh game odds 
 timed_stage go run ./cmd/games
 timed_stage timeout 120s go run ./cmd/gamepace -fast || echo "V2 game model unavailable; no retired forecast substituted"
 
-timed_stage go run ./cmd/v3 || echo "V3 game capture unavailable; V2 remains active"
+# The merged export calls ReportFor after state synchronization. Avoid
+# assembling the entire archive here just to print three row counts.
+timed_stage go run ./cmd/v3 -defer-report || echo "V3 game capture unavailable; V2 remains active"
 
 echo "== FAST: current boards generated; V2 weights and historical quotes preserved =="
