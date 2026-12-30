@@ -12,6 +12,10 @@ import (
 // PropCalibration learns each exact stat/combination separately from the new
 // revision's own frozen raw predictions. No previous policy wins are imported.
 type PropCalibration struct {
+ ComboOverN int `json:"comboOverN,omitempty"`
+ ComboUnderN int `json:"comboUnderN,omitempty"`
+ ComboOverGain float64 `json:"comboOverGain,omitempty"`
+ ComboUnderGain float64 `json:"comboUnderGain,omitempty"`
 	SourceID       string  `json:"sourceID,omitempty"`
 	FittedThrough  string  `json:"fittedThrough,omitempty"`
 	Config         string  `json:"config,omitempty"`
@@ -227,6 +231,12 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
             market:=clamp(r.market,.01,.99)
             c.MarketLogGain+=loss(market)-loss(p)
             c.MarketBrierGain+=(market-r.y)*(market-r.y)-(p-r.y)*(p-r.y)
+            if data.Stat(stat).IsCombo(){
+                switch receipts[r.key].side {
+                case "OVER": c.ComboOverN++; c.ComboOverGain+=delta
+                case "UNDER": c.ComboUnderN++; c.ComboUnderGain+=delta
+                }
+            }
             gain += delta
             brier += (base-r.y)*(base-r.y) - (p-r.y)*(p-r.y)
             validationDates[r.date]+=delta
@@ -238,7 +248,11 @@ func fitPropCalibrations(rows []Result, date string, at time.Time) map[string]Pr
         for _,gain:=range validationDates{if gain>0{c.ValidationWinningDays++}}
         c.MarketLogGain/=float64(c.ValidationN)
         c.MarketBrierGain/=float64(c.ValidationN)
-        if calibrationPromotion(c) && !(finite(c.MarketLogGain)&&finite(c.MarketBrierGain)&&c.MarketLogGain>0&&c.MarketBrierGain>0){
+        if c.ComboOverN>0{c.ComboOverGain/=float64(c.ComboOverN)}
+        if c.ComboUnderN>0{c.ComboUnderGain/=float64(c.ComboUnderN)}
+        if calibrationPromotion(c) && data.Stat(stat).IsCombo() && !comboDirectionCheck(c) {
+            c.Reason="Incumbent retained: combo needs 20 holdout forecasts per side and nonnegative log-loss gain on both sides"
+        } else if calibrationPromotion(c) && !(finite(c.MarketLogGain)&&finite(c.MarketBrierGain)&&c.MarketLogGain>0&&c.MarketBrierGain>0){
             c.Reason="Incumbent retained: challenger did not beat the frozen market on both held-out scores"
         } else if calibrationPromotion(c) {
             fit := candidate // deploy the exact coefficients evaluated on the holdout
@@ -285,3 +299,7 @@ func forecastPrice(f Forecast, p predictor.Pred) (float64, error) {
 }
 
 func statOf(f Forecast) data.Stat { return data.Stat(f.Stat) }
+
+func comboDirectionCheck(c PropCalibration) bool {
+ return c.ComboOverN>=20 && c.ComboUnderN>=20 && finite(c.ComboOverGain) && finite(c.ComboUnderGain) && c.ComboOverGain>=0 && c.ComboUnderGain>=0
+}
