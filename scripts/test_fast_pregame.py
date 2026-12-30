@@ -7,7 +7,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class FastPregamePathTests(unittest.TestCase):
     def test_no_slow_downloads_or_retraining_in_fast_run(self):
         script = (ROOT / "scripts/fast_pregame.sh").read_text(encoding="utf-8")
-        for forbidden in ("cmd/pull stats", "cmd/pull advanced",
+        pulls = [line.strip() for line in script.splitlines() if 'cmd/pull stats' in line]
+        self.assertEqual(len(pulls), 1)
+        self.assertTrue(pulls[0].startswith('timed_stage timeout 120s go run ./cmd/pull stats -seasons "$season" -new ||'))
+        self.assertLess(script.index('if [ "$coverage_status" = 3 ]'), script.index('cmd/pull stats'))
+        self.assertLess(script.index('cmd/pull stats'), script.index('cmd/pull snapshot'))
+        for forbidden in ("cmd/pull advanced",
                           "cmd/pull context -seasons", "refresh_models.py",
                           "calibrate_games.py", "cmd/rotationaudit",
                           "cmd/minutesaudit", "cmd/accuracy",
